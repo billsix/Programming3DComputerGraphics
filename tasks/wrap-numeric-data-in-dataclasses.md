@@ -1,6 +1,6 @@
 # Wrap long numeric-data lists in dataclasses for readability
 
-**Status:** proposed — needs go-ahead
+**Status:** ready — go-ahead and answers 2026-12-01 (see "Decisions (2026-12-01)"); not started
 **Priority:** 7
 **Difficulty:** 6
 **Started:** 2026-11-03 (William Emerison Six <billsix@gmail.com>)
@@ -57,15 +57,15 @@ gates + renders still pass, and the skipped cases are noted with why.
       `tools/verify_render.sh` for any GL file whose authoring changed (prove the mesh is identical).
 - [ ] Report the bulk done vs the deliberate skips (the part worth reviewing).
 
+## Decisions (2026-12-01)
+
+(William Emerison Six <billsix@gmail.com>, 2026-12-01: questions 2 and 3, "yes" and "what you recommend".) Question 1 was answered 2026-11-24: only `src/` and the
+demos are in scope.
+
+2. **A shared value object only at the two-or-three-real-consumer bar** (`Rgb`, `Vertex` and the like); a single-use
+   dataclass otherwise, with no premature "types" module.
+3. **Colour stays a tuple alias** (`Color = tuple[float, float, float]`) unless a site reads unclearly.
+
 ## Open questions
 
-1. **ANSWERED 2026-11-24 (William Emerison Six <billsix@gmail.com>): no ports remain** — `ports/` moved to other repositories, so only `src/` and the demos are in scope. ~~**Include `ports/`?**~~ They deliberately mirror upstream, so restyling their data tables diverges
-   them from the checked-against source. Recommendation: **limit to `src/` (and demos)**; touch a
-   port only if a data blob is mvp-original (not from upstream) — confirm, or say to include ports
-   wholesale.
-2. **Still open.** **Shared common structures vs single-use?** The request allows both. Recommendation: introduce a
-   shared value object (e.g. `Rgb`, `Vertex`) only at the 2–3-real-consumer bar; single-use
-   dataclasses otherwise — avoids a premature "types" module.
-3. **Still open.** **Colour specifically:** promote the graphers' `Color = tuple[float, float, float]` alias to a
-   small `Rgb` dataclass (with named `r`/`g`/`b`), or leave the tuple alias (it already reads
-   fine)? Recommendation: leave tuples unless a site reads unclearly.
+None open.

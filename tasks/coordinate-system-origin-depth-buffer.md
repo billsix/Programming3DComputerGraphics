@@ -1,11 +1,9 @@
 # Coordinate-system demo: make the origin subject to the depth buffer
 
-**Status:** proposed — needs go-ahead
+**Status:** ready — go-ahead and answers 2026-12-01 (see "Decisions"); not started
 **Priority:** 6
 **Difficulty:** 3
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
-**Needs:** the maintainer's answers to the Open questions below (which origin; occlusion intent;
-target file).
 
 *(Was `**Status:** blocked` until 2026-09-08. Re-filed: `blocked` is for a concrete, **testable**
 gate outside our control, with a `Recheck:` someone can run — a decision the maintainer owes is the
@@ -30,9 +28,13 @@ scene geometry) rather than drawing always-on-top.
 
 - [ ] Depth-test the origin marker in `coordinatesystems.py` (per Q2/Q3).
 
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-01: "what you recommend")
+
+1. **The world origin marker,** not per-space axes at each node's origin.
+2. **Subject to the depth buffer:** the marker is drawn with the depth test on, so scene geometry hides it.
+3. **The target is `src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py`.** It is checked
+   headless (Xvfb screenshot); the maintainer looks at it on a display afterwards.
+
 ## Open questions
 
-1. **Which origin** — the world origin marker, or per-space axes at each node origin?
-2. **"Subject to depth buffer"** — should it be *occluded* by scene geometry (it's currently drawn
-   depth-test-off / always-on-top)?
-3. Confirm the target is `mvpvisualization/coordinatesystems.py`.
+None open.

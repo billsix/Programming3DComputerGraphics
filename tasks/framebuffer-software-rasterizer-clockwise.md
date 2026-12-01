@@ -1,6 +1,6 @@
 # Software rasterizer: framebuffer in perspective + clockwise winding test
 
-**Status:** proposed — needs go-ahead
+**Status:** declined 2026-12-01 (see "Decisions"); to be archived
 **Priority:** 6
 **Difficulty:** 5
 **Started:** 2026-09-17 (William Emerison Six <billsix@gmail.com>) — split out from
@@ -31,10 +31,13 @@ task).
 - Reference: `tasks/reference/notable-subsystems.md §1` (rasterizer design),
   `tasks/reference/book-figures-and-images.md §3` (notebook pipeline).
 
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-01: "what you recommend")
+
+1. **Not wanted.** The interactive framebuffer↔NDC bracket (`tasks/archive/2026/09/17/framebuffer-in-perspective.md`)
+   covers what the maintainer asked for; the software-rasterizer remainder is declined, and the task is archived as
+   declined. A note was added to `tasks/mvpvisualization-pedagogy-plan.md`.
+2. Moot, since question 1 is no.
+
 ## Open questions
 
-1. **Is this still wanted at all?** The interactive bracket may have satisfied the maintainer's
-   intent. Confirm before any code — if not wanted, archive this as declined.
-2. **What "framebuffer in perspective" means for the software rasterizer specifically** (as
-   opposed to the interactive demo already built) — the concrete deliverable is undefined until
-   Q1 is a yes.
+None open.

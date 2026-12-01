@@ -1,6 +1,6 @@
 # Write the book's functions as `f(x; constants)`, as geometricalgebra's book does
 
-**Status:** proposed — needs go-ahead; its two scheme questions were answered 2026-12-01 (see "Decisions")
+**Status:** ready — go-ahead given (William Emerison Six <billsix@gmail.com>, 2026-12-01), in the overnight batch on branch `overnight-2026-12-01`; not started
 **Priority:** 5
 **Difficulty:** 5
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>)

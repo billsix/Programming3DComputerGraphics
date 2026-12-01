@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** ready — go-ahead given (William Emerison Six <billsix@gmail.com>, 2026-12-01), in the overnight batch on branch `overnight-2026-12-01`; not started
 **Priority:** 7 (a readability sweep with no deadline)
 **Difficulty:** 3 (17 tracked files in the languages below; the judgment is in which leads to leave alone)
 **Created:** 2026-11-25 (William Emerison Six <billsix@gmail.com>: "make a task in all of my repos for my projects in /mnt/sda1 to apply them, per language", and the same day "make a task for all of them, but only start work on hanoi and spimulator").
