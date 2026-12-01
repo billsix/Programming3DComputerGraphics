@@ -6,12 +6,12 @@
 ## What was done
 
 The goal was readability only: wrap a blob of bare numbers in a dataclass where that makes it clearer, and leave it where
-it does not. Discovery (`tasks/adhoc/wrap-numeric-data/discover.sh`, lines with three or more numbers in a row, counted
-per file under `src/`; snapshot in `data/numeric-lines-2026-12-01.txt`) and a search for `list[tuple[Any, ...]]`
+it does not. Discovery (a one-shot `discover.sh`, lines with three or more numbers in a row, counted
+per file under `src/`; its snapshot and the codemod below are in git history under `tasks/adhoc/wrap-numeric-data/`) and a search for `list[tuple[Any, ...]]`
 tables found the candidates.
 
 **Converted** (each a frozen dataclass in its own file, read by attribute, by
-`tasks/adhoc/wrap-numeric-data/tuples_to_dataclass.py`): the tables typed `list[tuple[Any, ...]]` whose meaning lived only
+`tuples_to_dataclass.py`, one-shot): the tables typed `list[tuple[Any, ...]]` whose meaning lived only
 in a comment.
 
 | File | Table | Became |
