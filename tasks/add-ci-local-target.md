@@ -1,25 +1,24 @@
 # Add a local-only `make ci-local` target that runs every CI job
 
-**Status:** in progress
-**Priority:** 3
-**Difficulty:** 2
-**Part of:** github.com/billsix/runClaudeInContainer `tasks/run-ci-jobs-locally-before-merge.md` (the rule and the tool)
+**Archived:** 2026-12-01
+**Part of:** github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/01/run-ci-jobs-locally-before-merge.md` (the rule and the tool)
 
-## BLUF
+`make ci-local` runs every `make` line in `.github/workflows/` the way CI runs it, with each image
+built without the layer cache (`BUILDAH_LAYERS=false`; `CACHED=1` reuses the cache), and prints a
+PASS/FAIL line per job. No workflow calls it. `tools/ci_local.py` is vendored byte-identical from
+github.com/billsix/runClaudeInContainer `tasks/reference/ci_local.py`; it reads the workflow files
+each run, so a new CI job needs no change to the target. `CLAUDE.md`'s CI paragraph names it.
 
-Vendor the shared `tools/ci_local.py` and add `make ci-local`. The target runs every `make` line in
-`.github/workflows/`, with each image built without the layer cache, and prints a pass/fail summary
-per job. Done means the target exists and one full run is recorded here.
+`checks.yml` has two jobs (`format`, `type`). `release.yml` logs in with `secrets.GITHUB_TOKEN`,
+so the tool leaves it out by itself and the summary says so.
 
-## Context
+## First full run (2026-12-01, nested in the sandbox, no layer cache)
 
-- `checks.yml` has two jobs (`format`, `type`). `release.yml` logs in with `secrets.GITHUB_TOKEN`, so the tool leaves it out by itself.
-- The tool's rules (what it runs, what it reports as not run, `BUILDAH_LAYERS=false`) are in
-  runClaudeInContainer `tasks/reference/git-workflow-conventions.md`, "Run every CI job locally before
-  asking to merge".
+| job | command | time | result |
+|---|---|---|---|
+| `checks.yml:format` | `make check-format BUILD_DOCS=0 USE_EMACS=0 USE_JUPYTER=0 USE_X_WINDOWS=0` | 6.3 min | PASS |
+| `checks.yml:type` | `make type-check BUILD_DOCS=0 USE_EMACS=0 USE_JUPYTER=0 USE_X_WINDOWS=0` | 5.0 min | PASS |
+| `release.yml:release` | (uses secrets) | | NOT RUN |
 
-## Plan
-
-1. Copy `tools/ci_local.py` byte-identically from the canonical.
-2. Add the `ci-local` target.
-3. Run `make ci-local` and record the summary and timings.
+Exit 0. The work commit was made before the format gate ran; the `format` job above is that gate
+on the committed tree, and it passed.
