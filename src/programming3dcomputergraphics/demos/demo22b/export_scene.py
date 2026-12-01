@@ -123,53 +123,64 @@ _TEXTURE_FILES: tuple[tuple[str, str], ...] = (
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class CubeFace:
+    """One face of the cube: its four corners, counterclockwise seen from
+    outside, its outward normal, and the texture coordinate at each corner."""
+
+    corners: list[tuple[float, float, float]]
+    normal: tuple[float, float, float]
+    uvs: list[tuple[float, float]]
+
+
 def build_cube_solid() -> np.ndarray:
     s: float = 25.0
-    faces: list[tuple[Any, ...]] = [
+    faces: list[CubeFace] = [
         # +Z
-        (
-            [(-s, -s, +s), (+s, -s, +s), (+s, +s, +s), (-s, +s, +s)],
-            (0.0, 0.0, 1.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, +s), (+s, -s, +s), (+s, +s, +s), (-s, +s, +s)],
+            normal=(0.0, 0.0, 1.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -Z
-        (
-            [(+s, -s, -s), (-s, -s, -s), (-s, +s, -s), (+s, +s, -s)],
-            (0.0, 0.0, -1.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(+s, -s, -s), (-s, -s, -s), (-s, +s, -s), (+s, +s, -s)],
+            normal=(0.0, 0.0, -1.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # +Y
-        (
-            [(-s, +s, +s), (+s, +s, +s), (+s, +s, -s), (-s, +s, -s)],
-            (0.0, 1.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, +s, +s), (+s, +s, +s), (+s, +s, -s), (-s, +s, -s)],
+            normal=(0.0, 1.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -Y
-        (
-            [(-s, -s, -s), (+s, -s, -s), (+s, -s, +s), (-s, -s, +s)],
-            (0.0, -1.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, -s), (+s, -s, -s), (+s, -s, +s), (-s, -s, +s)],
+            normal=(0.0, -1.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # +X
-        (
-            [(+s, -s, +s), (+s, -s, -s), (+s, +s, -s), (+s, +s, +s)],
-            (1.0, 0.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(+s, -s, +s), (+s, -s, -s), (+s, +s, -s), (+s, +s, +s)],
+            normal=(1.0, 0.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -X
-        (
-            [(-s, -s, -s), (-s, -s, +s), (-s, +s, +s), (-s, +s, -s)],
-            (-1.0, 0.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, -s), (-s, -s, +s), (-s, +s, +s), (-s, +s, -s)],
+            normal=(-1.0, 0.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
     ]
 
     out: list[float] = []
-    for corners, normal, uvs in faces:
+    face: CubeFace
+    for face in faces:
         for i in (0, 1, 2, 0, 2, 3):
-            out.extend(corners[i])
-            out.extend(normal)
-            out.extend(uvs[i])
+            out.extend(face.corners[i])
+            out.extend(face.normal)
+            out.extend(face.uvs[i])
     return np.array(out, dtype=np.float32)
 
 

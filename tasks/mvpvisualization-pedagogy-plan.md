@@ -225,6 +225,12 @@ Camera; both trees.
    (camera place-then-reverse) → modelview (named 3-step inverse) →
    ortho (view-volume object + sliders) → perspective (frustum squash + trace).
 
+## Related decisions
+
+- **The software-rasterizer remainder is declined** (William Emerison Six <billsix@gmail.com>, 2026-12-01): the
+  interactive framebuffer↔NDC bracket in the perspective visualization (`tasks/archive/2026/09/17/framebuffer-in-perspective.md`)
+  covers it. Record: `tasks/archive/2026/12/01/framebuffer-software-rasterizer-clockwise.md`.
+
 ## Open questions
 
 - Per-demo: keep each visualization *minimal* (one idea) or let the later ones

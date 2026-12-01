@@ -96,7 +96,6 @@ import math
 import os
 import sys
 import typing
-from typing import Any
 
 import export_scene  # sibling module, resolved by run-by-path sys.path[0]
 import gacalc.gl.matrix_stack as ms
@@ -1179,7 +1178,8 @@ def draw_cube(stage: int) -> None:
             # share a texture, so the cube looks like a wooden block from
             # any angle.  Face vertex offsets in the solid VAO are 6
             # apart in the order:  +Z, -Z, +Y, -Y, +X, -X.
-            faces_to_draw: list[tuple[Any, ...]] = [
+            # (texture, first vertex of the face in the solid VAO)
+            faces_to_draw: list[tuple[int, int]] = [
                 (tex_block_front, 0),  # +Z front
                 (tex_block_front, 6),  # -Z back
                 (tex_block_top, 12),  # +Y top

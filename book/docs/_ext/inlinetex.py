@@ -39,12 +39,23 @@ def _hash_for(content: str, size: int) -> str:
     return h.hexdigest()[:12]
 
 
+# texExpToPng's LaTeX template loads neither latexsym nor amssymb, so it has no
+# \Box, the empty box the book writes for a function's unnamed input
+# (\vec{t}(\Box; \vec{p}_1)). A block that uses it gets this definition first: a
+# square frame about the height of a lowercase letter. The figure labels in
+# _static/*.tex start with the same line.
+BOX_MACRO = (
+    r"\def\Box{\mathord{\setlength{\fboxsep}{0pt}"
+    r"\fbox{\rule{0pt}{1.3ex}\hspace{1.3ex}}}}"
+)
+
+
 def _generate_png(latex: str, size: int, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".tex", delete=False, encoding="utf-8"
     ) as tmp:
-        tmp.write(latex)
+        tmp.write(BOX_MACRO + "\n" + latex if r"\Box" in latex else latex)
         tex_path = tmp.name
     try:
         result = subprocess.run(

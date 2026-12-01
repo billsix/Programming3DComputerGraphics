@@ -37,7 +37,6 @@ import dataclasses
 import math
 import sys
 import typing
-from typing import Any
 
 import glfw
 import OpenGL.GL as GL
@@ -109,44 +108,94 @@ def handle_inputs() -> None:
     walk_around_camera(window, camera, move_step=3.0)
 
 
-# Each planet:  (color, orbit_radius, orbit_speed, planet_radius, moons)
-# Each moon:    (color, orbit_radius, orbit_speed, moon_radius)
-PLANETS: list[tuple[Any, ...]] = [
-    (
-        (0.6, 0.9, 1.0),  # mercury-ish
-        12.0,
-        2.0,
-        1.2,
-        [],
+@dataclasses.dataclass(frozen=True)
+class Moon:
+    """A moon: its colour, and its orbit around its planet."""
+
+    color: tuple[float, float, float]
+    orbit_radius: float
+    orbit_speed: float
+    radius: float
+
+
+@dataclasses.dataclass(frozen=True)
+class Planet:
+    """A planet: its colour, its orbit around the sun, its size, and its
+    moons."""
+
+    color: tuple[float, float, float]
+    orbit_radius: float
+    orbit_speed: float
+    radius: float
+    moons: list[Moon]
+
+
+PLANETS: list[Planet] = [
+    Planet(  # mercury-ish
+        color=(0.6, 0.9, 1.0),
+        orbit_radius=12.0,
+        orbit_speed=2.0,
+        radius=1.2,
+        moons=[],
     ),
-    (
-        (0.2, 0.4, 1.0),  # earth
-        22.0,
-        1.0,
-        2.5,
-        [
-            ((0.85, 0.85, 0.85), 5.0, 6.0, 0.6),
+    Planet(  # earth
+        color=(0.2, 0.4, 1.0),
+        orbit_radius=22.0,
+        orbit_speed=1.0,
+        radius=2.5,
+        moons=[
+            Moon(
+                color=(0.85, 0.85, 0.85),
+                orbit_radius=5.0,
+                orbit_speed=6.0,
+                radius=0.6,
+            ),
         ],
     ),
-    (
-        (1.0, 0.3, 0.2),  # mars
-        34.0,
-        0.7,
-        2.0,
-        [
-            ((0.7, 0.7, 0.7), 4.0, 8.0, 0.4),
-            ((0.7, 0.7, 0.7), 6.5, 4.0, 0.5),
+    Planet(  # mars
+        color=(1.0, 0.3, 0.2),
+        orbit_radius=34.0,
+        orbit_speed=0.7,
+        radius=2.0,
+        moons=[
+            Moon(
+                color=(0.7, 0.7, 0.7),
+                orbit_radius=4.0,
+                orbit_speed=8.0,
+                radius=0.4,
+            ),
+            Moon(
+                color=(0.7, 0.7, 0.7),
+                orbit_radius=6.5,
+                orbit_speed=4.0,
+                radius=0.5,
+            ),
         ],
     ),
-    (
-        (1.0, 0.7, 0.3),  # jupiter
-        50.0,
-        0.4,
-        4.0,
-        [
-            ((0.85, 0.85, 0.85), 7.0, 5.0, 0.7),
-            ((0.85, 0.85, 0.85), 9.5, 3.0, 0.6),
-            ((0.85, 0.85, 0.85), 12.0, 2.0, 0.8),
+    Planet(  # jupiter
+        color=(1.0, 0.7, 0.3),
+        orbit_radius=50.0,
+        orbit_speed=0.4,
+        radius=4.0,
+        moons=[
+            Moon(
+                color=(0.85, 0.85, 0.85),
+                orbit_radius=7.0,
+                orbit_speed=5.0,
+                radius=0.7,
+            ),
+            Moon(
+                color=(0.85, 0.85, 0.85),
+                orbit_radius=9.5,
+                orbit_speed=3.0,
+                radius=0.6,
+            ),
+            Moon(
+                color=(0.85, 0.85, 0.85),
+                orbit_radius=12.0,
+                orbit_speed=2.0,
+                radius=0.8,
+            ),
         ],
     ),
 ]
@@ -194,20 +243,22 @@ while not glfw.window_should_close(window):
     # Each planet draws inside its own push/pop, independently of its
     # siblings.  Each moon draws inside its planet's push/pop, so its
     # frame inherits the planet's orbital position.
-    for planet_color, p_radius, p_speed, p_size, moons in PLANETS:
+    planet: Planet
+    for planet in PLANETS:
         GL.glPushMatrix()
-        GL.glRotatef(math.degrees(clock * p_speed), 0.0, 1.0, 0.0)
-        GL.glTranslatef(p_radius, 0.0, 0.0)
+        GL.glRotatef(math.degrees(clock * planet.orbit_speed), 0.0, 1.0, 0.0)
+        GL.glTranslatef(planet.orbit_radius, 0.0, 0.0)
 
-        GL.glColor3f(*planet_color)
-        draw_sphere(p_size)
+        GL.glColor3f(*planet.color)
+        draw_sphere(planet.radius)
 
-        for moon_color, m_radius, m_speed, m_size in moons:
+        moon: Moon
+        for moon in planet.moons:
             GL.glPushMatrix()
-            GL.glRotatef(math.degrees(clock * m_speed), 0.0, 1.0, 0.0)
-            GL.glTranslatef(m_radius, 0.0, 0.0)
-            GL.glColor3f(*moon_color)
-            draw_sphere(m_size)
+            GL.glRotatef(math.degrees(clock * moon.orbit_speed), 0.0, 1.0, 0.0)
+            GL.glTranslatef(moon.orbit_radius, 0.0, 0.0)
+            GL.glColor3f(*moon.color)
+            draw_sphere(moon.radius)
             GL.glPopMatrix()
 
         GL.glPopMatrix()

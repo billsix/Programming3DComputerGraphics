@@ -393,29 +393,16 @@ and to get it into NDC, we need to scale by dividing by 10
     :align: center
     :figclass: align-center
 
-    \[
-    \begin{bmatrix}
-    x_{w} \\
-    y_{w}
-    \end{bmatrix}  =
-    \vec{f}_{p1}^{w}(
-    \begin{bmatrix}
-    x_{p1} \\
-    y_{p1}
-    \end{bmatrix})  =
-    \begin{bmatrix}
-    x_{p1} \\
-    y_{p1}
-    \end{bmatrix} +
-    \begin{bmatrix}
-    {p1}_{x} \\
-    {p1}_{y}
-    \end{bmatrix}
-    \]
+    \begin{align*}
+    \vec{x} & = \begin{bmatrix} x_{p1} \\ y_{p1} \end{bmatrix}, \quad \vec{p}_1 = \begin{bmatrix} {p1}_{x} \\ {p1}_{y} \end{bmatrix} \\
+    \begin{bmatrix} x_{w} \\ y_{w} \end{bmatrix} & = \vec{f}_{p1}^{w}(\vec{x}) = \vec{t}(\vec{x}; \vec{p}_1) = \vec{x} + \vec{p}_1
+    \end{align*}
 
-where x_p1, y_p1  are the :term:`modelspace<Modelspace>` coordinates of the paddle's vertices,
-and where p1_center_x_worldspace, p1_center_y_worldspace,
-are the offset from the world space's :term:`origin <Origin>` to the center of the paddle, i.e. the :term:`translation <Translation>`.
+where the input :inlinetex:`\vec{x}` holds x_p1, y_p1, the :term:`modelspace<Modelspace>` coordinates of one of
+the paddle's vertices, and where :inlinetex:`\vec{p}_1`, which holds p1_center_x_worldspace,
+p1_center_y_worldspace, is the offset from the world space's :term:`origin <Origin>` to the center of the paddle, i.e. the :term:`translation <Translation>`. The translate
+:inlinetex:`\vec{t}(\vec{x}; \vec{p}_1) = \vec{x} + \vec{p}_1` holds :inlinetex:`\vec{p}_1` constant, which is
+why it follows the semicolon; the input :inlinetex:`\vec{x}` comes first.
 
 
 
@@ -424,25 +411,10 @@ are the offset from the world space's :term:`origin <Origin>` to the center of t
     :align: center
     :figclass: align-center
 
-    \[
-    \begin{bmatrix}
-    x_{w} \\
-    y_{w}
-    \end{bmatrix}  =
-    \vec{f}_{p2}^{w} (
-    \begin{bmatrix}
-    x_{p2} \\
-    y_{p2}
-    \end{bmatrix}) =
-    \begin{bmatrix}
-    x_{p2} \\
-    y_{p2}
-    \end{bmatrix} +
-    \begin{bmatrix}
-    {p2}_{x} \\
-    {p2}_{y}
-    \end{bmatrix}
-    \]
+    \begin{align*}
+    \vec{x} & = \begin{bmatrix} x_{p2} \\ y_{p2} \end{bmatrix}, \quad \vec{p}_2 = \begin{bmatrix} {p2}_{x} \\ {p2}_{y} \end{bmatrix} \\
+    \begin{bmatrix} x_{w} \\ y_{w} \end{bmatrix} & = \vec{f}_{p2}^{w}(\vec{x}) = \vec{t}(\vec{x}; \vec{p}_2) = \vec{x} + \vec{p}_2
+    \end{align*}
 
 Now, the coordinates for paddle 1 and for paddle 2 are in world
 space, and we need the match to take any world space coordinates
@@ -454,21 +426,10 @@ and convert them to NDC.
     :align: center
     :figclass: align-center
 
-    \[
-    \begin{bmatrix}
-    x_{ndc} \\
-    y_{ndc}
-    \end{bmatrix} =
-    \vec{f}_{w}^{ndc} (
-    \begin{bmatrix}
-    x_{w} \\
-    y_{w}
-    \end{bmatrix})  = 1/10 *
-    \begin{bmatrix}
-    x_{w} \\
-    y_{w}
-    \end{bmatrix}
-    \]
+    \begin{align*}
+    \vec{x} & = \begin{bmatrix} x_{w} \\ y_{w} \end{bmatrix} \\
+    \begin{bmatrix} x_{ndc} \\ y_{ndc} \end{bmatrix} & = \vec{f}_{w}^{ndc}(\vec{x}) = \vec{s}(\vec{x}; \frac{1}{10}) = \frac{1}{10} * \vec{x}
+    \end{align*}
 
 This book's package, ``programming3dcomputergraphics``, comes with a math library, the 2D version is
 named "mathutils.py".  The main class in this module is "Vector",
