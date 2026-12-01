@@ -48,7 +48,8 @@ Mechanics worth knowing before touching any of it:
   `Vector`/`InvertibleFunction`s, so the renderer runs *after* the editable install
   in `entrypoint.sh`; the 13 static coordinate plots use no `mathutils`. The build
   is gated by `USE_EPIX` (a Dockerfile LATE layer pinning `EPIX_COMMIT`, matching
-  the gacalc pin); with `USE_EPIX=0` the renderer exits 2 with a message rather than
+  the gacalc pin: `fd02850` since 2026-12-01, `tasks/archive/2026/12/01/bump-epix-mirror-to-newest.md`;
+  the package is installed in compat editable mode so type checkers can read its stubs); with `USE_EPIX=0` the renderer exits 2 with a message rather than
   failing cryptically. Shared scene helpers: `_scene2d.py` (framed plots, clipped
   rects, markers) and `_transform_sequence.py` (`transform_frame`).
 - **The ePiX outputs are not tracked** (`_static/epix/` is gitignored — the pdf+png
