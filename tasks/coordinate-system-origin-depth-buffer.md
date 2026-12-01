@@ -1,40 +1,32 @@
 # Coordinate-system demo: make the origin subject to the depth buffer
 
-**Status:** ready — go-ahead and answers 2026-12-01 (see "Decisions"); not started
-**Priority:** 6
-**Difficulty:** 3
-**Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
+**Status:** done 2026-12-01 — already met; nothing was changed (overnight batch, branch `overnight-2026-12-01`)
+**Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>: *"Coordinate system demo, origin should be subject to
+depth buffer."*)
 
-*(Was `**Status:** blocked` until 2026-09-08. Re-filed: `blocked` is for a concrete, **testable**
-gate outside our control, with a `Recheck:` someone can run — a decision the maintainer owes is the
-`proposed — needs go-ahead` state. `/recheck-blocked` had nothing to run for this one.)*
+## What was found
 
-## Goal
+The world origin marker in `src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py` is the white sphere
+`standard_objects.draw_axis()` draws with the world axes (`gacalc.gl.cayley_gl.StandardObjects.draw_axis`, in
+github.com/billsix/geometricalgebra). It already takes part in the depth buffer:
 
-Maintainer's idea, verbatim: *"Coordinate system demo, origin should be subject to depth buffer."*
+- `gacalc.gl._pipeline`'s setup enables `GL_DEPTH_TEST` with `GL_LESS` once, before the loop, and clears the depth buffer
+  every frame (`cayley_gl.clear_viewport`).
+- Nothing on the demo's path turns it off. The only other toggles in the GL toolkit are `gacalc.gl.labels` (TeX
+  billboards, which this demo does not use; it restores the previous state) and `grapher3d`. Dear ImGui's OpenGL3 back
+  end saves and restores the depth-test state around its own drawing, and the scene (`frame`) is drawn between
+  `begin_frame` and `end_frame`.
+- No shader writes `gl_FragDepth` or moves `gl_Position.z`.
+- The same held in the August 2026 code (no `glDisable(GL_DEPTH_TEST)` in the visualizations at `dc5431d1`), so the
+  question's "currently drawn depth-test-off / always-on-top" was a guess the task never checked.
 
-Make the origin marker in the coordinate-system demo participate in the depth buffer (be occluded by
-scene geometry) rather than drawing always-on-top.
-
-## Context (investigation 2026-08-27)
-
-- Target is the static explorer `src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py`
-  (`tasks/reference/notable-subsystems.md §2c` — "the odd one out — no timeline").
-- The big `mvpvisualization-pedagogy-plan.md §1` covers `coordinatesystems.py` improvements (focus-path
-  overlay, per-space axes) but **not** this depth-test change — so this is a small standalone bugfix-style
-  task, not part of that redesign. (`shadowmap-depth-discrimination.md` is a different depth concern.)
-
-## Plan (draft — after questions)
-
-- [ ] Depth-test the origin marker in `coordinatesystems.py` (per Q2/Q3).
+A headless render (`tools/verify_render.sh …/coordinatesystems.py 30`, Xvfb) drew the scene; its default view puts
+nothing between the camera and the origin, and the paddles move only by the on-screen sliders, so occlusion itself was
+not shown. To see it on a display: slide paddle 1's x to 0 (`p1x`) and orbit so the paddle is in front of the origin; the
+white sphere should disappear behind it.
 
 ## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-01: "what you recommend")
 
-1. **The world origin marker,** not per-space axes at each node's origin.
-2. **Subject to the depth buffer:** the marker is drawn with the depth test on, so scene geometry hides it.
-3. **The target is `src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py`.** It is checked
-   headless (Xvfb screenshot); the maintainer looks at it on a display afterwards.
-
-## Open questions
-
-None open.
+1. The world origin marker, not per-space axes.
+2. Subject to the depth buffer: scene geometry hides it.
+3. The target is `coordinatesystems.py`, checked headless; the maintainer looks on a display afterwards.
