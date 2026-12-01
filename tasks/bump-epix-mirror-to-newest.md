@@ -1,6 +1,6 @@
 # Bump `EPIX_COMMIT` to the newest epix-mirror, the same commit geometricalgebra pins
 
-**Status:** proposed — needs go-ahead
+**Status:** ready — go-ahead given (William Emerison Six <billsix@gmail.com>, 2026-12-01: "your recommendation to all"), after geometricalgebra's bump; not started
 **Priority:** 5
 **Difficulty:** 4
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>: "make a task in geometricalgebra and
