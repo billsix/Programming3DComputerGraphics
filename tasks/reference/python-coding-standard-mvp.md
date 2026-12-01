@@ -29,8 +29,8 @@ exemption covers only the fixed name: locals inside those methods follow house s
 
 ## Python naming wins over the book's mathematical shorthand — everywhere, including the demos
 
-The chapters' Cayley-graph edges are labelled in vector notation
-(`\vec{R}_<θ>`, `\vec{T}_<x,y>`, `\vec{S}_<s>`) and the demos used to alias
+The chapters' Cayley-graph edges are labelled as functions with their constants after a
+semicolon (`\vec{r}(\Box; θ)`, `\vec{t}(\Box; \vec{p}_1)`, `\vec{s}(\Box; m)`) and the demos used to alias
 `translate as T` / `rotate as R` / `uniform_scale as S` to match, with frustum bounds
 as `L,R,B,T,N,F` and a light position as `Lx,Ly,Lz,Lw`. **All of that is spelled out
 now**: `translate()`, `rotate()`, `uniform_scale()`, `left/right/bottom/top/near/far`,

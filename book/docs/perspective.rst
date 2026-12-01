@@ -49,6 +49,11 @@ Matrix form of perspective projection
 Scale Camera-space x by Camera-space z
 ######################################
 
+Each step below is a function of one input, a point in camera space, written as one vector,
+:inlinetex:`\vec{x}_c = \begin{bmatrix} x_c \\ y_c \\ z_c \\ w_c = 1 \end{bmatrix}`. What a step holds
+constant, such as the near plane's :inlinetex:`nearZ_c`, follows a semicolon:
+:inlinetex:`\vec{f}_{1}(\vec{x}_c; nearZ_c)`.
+
 
 .. inlinetex::
     :class: no-scale
@@ -56,12 +61,7 @@ Scale Camera-space x by Camera-space z
     :figclass: align-center
 
     \begin{align*}
-    \vec{f}_{1}(\begin{bmatrix}
-                              {x_c} \\
-                              {y_c} \\
-                              {z_c} \\
-                              {w_c=1} \\
-                    \end{bmatrix}; nearZ_c)   = \begin{bmatrix}
+    \vec{f}_{1}(\vec{x}_c; nearZ_c)   = \begin{bmatrix}
                {nearZ_c \over \textcolor{red}{z_c}} & 0 & 0 & 0 \\
                0  &               1 & 0 & 0 \\
                0  &               0 & 1 & 0 \\
@@ -96,12 +96,7 @@ Scale Camera-space y by Camera-space z
     :figclass: align-center
 
     \begin{align*}
-    (\vec{f}_{2} ; nearZ_c) ( \begin{bmatrix}
-                         {x_c} \\
-                         {y_c} \\
-                         {z_c} \\
-                         {w_c=1}
-               \end{bmatrix})  = \begin{bmatrix}
+    \vec{f}_{2}(\vec{x}_c; nearZ_c)  = \begin{bmatrix}
       1 & 0 &                  0 & 0 \\
       0 & {nearZ_c \over \textcolor{red}{z_c}}    &       0 & 0 \\
       0 & 0 &                  1 & 0 \\
@@ -146,12 +141,7 @@ Translate Rectangular Prism's Center to Center
     :figclass: align-center
 
     \[
-    (\vec{f}_{3} ; nearZ_c) ( \begin{bmatrix}
-                         {x_c} \\
-                         {y_c} \\
-                         {z_c} \\
-                         {w_c=1}
-               \end{bmatrix}) = \begin{bmatrix}
+    \vec{f}_{3}(\vec{x}_c; nearZ_c, farZ_c) = \begin{bmatrix}
           1 & 0 & 0 & 0 \\
           0 & 1 & 0 & 0 \\
           0 & 0 & 1 & {-{{farZ_c + nearZ_c} \over 2}} \\
@@ -191,12 +181,7 @@ Scale by inverse of the dimensions of the Rectangular Prism
     :figclass: align-center
 
     \begin{align*}
-    (\vec{f}_{4} ; nearZ_c, farZ_c) ( \begin{bmatrix}
-                         {x_c} \\
-                         {y_c} \\
-                         {z_c} \\
-                         {w_c=1}
-               \end{bmatrix})  = \begin{bmatrix}
+    \vec{f}_{4}(\vec{x}_c; nearZ_c, farZ_c, top, right)  = \begin{bmatrix}
      {1 \over right} &     0 &           0 &                  0 \\
      0 &           {1 \over top} &       0 &                  0 \\
      0 &           0 &           {2 \over {nearZ_c - farZ_c}} &   0 \\
@@ -232,12 +217,7 @@ Pre-multiply the matricies
       {y_{ndc}} \\
       {z_{ndc}} \\
       {w_{ndc}=1 } \\
-    \end{bmatrix}  = ( \vec{f}_{4} \circ  \vec{f}_{3} \circ \vec{f}_{2} \circ \vec{f}_{1}; farZ_c, nearZ_c, top, right ) \begin{bmatrix}
-                             {x_c} \\
-                             {y_c} \\
-                             {z_c} \\
-                             {w_c=1} \\
-                   \end{bmatrix}
+    \end{bmatrix}  = (\vec{f}_{4}(\Box; nearZ_c, farZ_c, top, right) \circ \vec{f}_{3}(\Box; nearZ_c, farZ_c) \circ \vec{f}_{2}(\Box; nearZ_c) \circ \vec{f}_{1}(\Box; nearZ_c))(\vec{x}_c)
     \]
 
 Multiply them all together to get the following.  The elements of this premultiplied matrix have no geometric
@@ -256,12 +236,7 @@ we couldn't do without having the premultiplied matrix.
       {y_{ndc}} \\
       {z_{ndc}} \\
       {w_{ndc}=1} \\
-    \end{bmatrix}  =          \vec{f}_{c}^{ndc}(\begin{bmatrix}
-                             {x_{c}} \\
-                             {y_{c}} \\
-                             {z_{c}} \\
-                             {w_{c}=1} \\
-                   \end{bmatrix}; farZ_c, nearZ_c, top, right) = \begin{bmatrix}
+    \end{bmatrix}  =          \vec{f}_{c}^{ndc}(\vec{x}_c; farZ_c, nearZ_c, top, right) = \begin{bmatrix}
                       {nearZ_c \over {right * \textcolor{red}{z_c}}} &             0 &                      0 &                0 \\
                       0 &                           {nearZ_c \over {top*\textcolor{red}{z_c}}} &           0 &                0 \\
                       0 &                           0 &                       {2 \over {nearZ_c - farZ_c}} & {-({farZ_c + nearZ_c}) \over {nearZ_c - farZ_c}} \\
@@ -301,7 +276,8 @@ near farZ_c)
 
 
 OpenGL will automatically convert from clip space to NDC
-such as follows.
+such as follows, for a point in clip space,
+:inlinetex:`\vec{x}_{clip} = \begin{bmatrix} x_{clip} \\ y_{clip} \\ z_{clip} \\ w_{clip} \end{bmatrix}`.
 
 .. inlinetex::
     :class: no-scale
@@ -309,12 +285,7 @@ such as follows.
     :figclass: align-center
 
     \begin{align*}
-    \vec{f}_{clip}^{ndc}(\begin{bmatrix}
-                             {x_{ndc}} \\
-                             {y_{ndc}} \\
-                             {z_{ndc}} \\
-                             {w_{ndc}} \\
-                   \end{bmatrix}) =  \begin{bmatrix}
+    \vec{f}_{clip}^{ndc}(\vec{x}_{clip}) =  \begin{bmatrix}
                       {1 \over {w_{clip}}} &  0 & 0 & 0 \\
                       0 &  {1 \over {w_{clip}}} & 0 & 0 \\
                       0 &  0 & {1 \over {w_{clip}}} & 0 \\
@@ -330,7 +301,9 @@ such as follows.
 
 So to put our NDC data into clip space, knowing what OpenGL is going to do in
 the equation above, we need to decide what we want our clip space value, :inlinetex:`w` to be,
-and do the :term:`inverse <Inverse>` of the equation above
+and do the :term:`inverse <Inverse>` of the equation above, for a point in NDC,
+:inlinetex:`\vec{x}_{ndc} = \begin{bmatrix} x_{ndc} \\ y_{ndc} \\ z_{ndc} \\ w_{ndc} \end{bmatrix}`, with the
+chosen :inlinetex:`w` held constant
 
 .. inlinetex::
     :class: no-scale
@@ -338,12 +311,7 @@ and do the :term:`inverse <Inverse>` of the equation above
     :figclass: align-center
 
     \begin{align*}
-    \vec{f}_{ndc}^{clip}(\begin{bmatrix}
-                             {x_{ndc}} \\
-                             {y_{ndc}} \\
-                             {z_{ndc}} \\
-                             {w_{ndc}} \\
-                   \end{bmatrix}; w) =  \begin{bmatrix}
+    \vec{f}_{ndc}^{clip}(\vec{x}_{ndc}; w) =  \begin{bmatrix}
                       w &  0 & 0 & 0 \\
                       0 &  w & 0 & 0 \\
                       0 &  0 & w & 0 \\
@@ -363,18 +331,8 @@ and do the :term:`inverse <Inverse>` of the equation above
     :figclass: align-center
 
     \[
-    \vec{f}_{clip}^{clip}(\begin{bmatrix}
-                             {x_{clip}} \\
-                             {y_{clip}} \\
-                             {z_{clip}} \\
-                             {w_{clip}} \\
-                   \end{bmatrix})
-                    = ( \vec{f}_{clip}^{ndc} \circ \vec{f}_{ndc}^{clip}) \begin{bmatrix}
-                             {x_{clip}} \\
-                             {y_{clip}} \\
-                             {z_{clip}} \\
-                             {w} \\
-                   \end{bmatrix}
+    \vec{f}_{clip}^{clip}(\vec{x}_{clip}; w)
+                    = (\vec{f}_{ndc}^{clip}(\Box; w) \circ \vec{f}_{clip}^{ndc})(\vec{x}_{clip})
     \]
 
 Since we want to get the :inlinetex:`z_c` relative to camera space out of
@@ -387,12 +345,7 @@ the following
     :figclass: align-center
 
     \begin{align*}
-    \vec{f}_{ndc}^{clip}(\begin{bmatrix}
-                             {x_{ndc}} \\
-                             {y_{ndc}} \\
-                             {z_{ndc}} \\
-                             {w_{ndc}=1} \\
-                   \end{bmatrix}; z_c) =  \begin{bmatrix}
+    \vec{f}_{ndc}^{clip}(\vec{x}_{ndc}; z_c) =  \begin{bmatrix}
                       z_c &  0 & 0 & 0 \\
                       0 &  z_c & 0 & 0 \\
                       0 &  0 & z_c & 0 \\
@@ -433,19 +386,8 @@ all dimensions without reflecting over the :term:`origin <Origin>`, hence the ne
                 {z_{clip}} \\
                 {w_{clip}} \\
       \end{bmatrix}
-      & =  \vec{f}_{c}^{clip}(\begin{bmatrix}
-                {x_c} \\
-                {y_c} \\
-                {z_c} \\
-                {w_c=1} \\
-      \end{bmatrix}; farZ_c, nearZ_c, top, right) \\
-      & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{c}^{ndc})  *
-       \begin{bmatrix}
-                {x_c} \\
-                {y_c} \\
-                {z_c} \\
-                {w_c=1} \\
-      \end{bmatrix} \\
+      & =  \vec{f}_{c}^{clip}(\vec{x}_c; farZ_c, nearZ_c, top, right) \\
+      & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{c}^{ndc})(\vec{x}_c) \\
       & = \begin{bmatrix}
                        \textcolor{red}{z_c} &  0 & 0 & 0 \\
                        0 &  \textcolor{red}{z_c} & 0 & 0 \\
@@ -534,19 +476,8 @@ and put :inlinetex:`-1` into the third column's :inlinetex:`w`.
                               z_{clip} \\
                               w_{clip} \\
                     \end{bmatrix}
-                    & =  \vec{f}_{c}^{clip}(\begin{bmatrix}
-                              x_c \\
-                              y_c \\
-                              z_c \\
-                              w_c=1 \\
-                    \end{bmatrix}; farZ_c, nearZ_c, top, right) \\
-                    & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{c}^{ndc})  *
-                     \begin{bmatrix}
-                              x_c \\
-                              y_c \\
-                              z_c \\
-                              w_c=1 \\
-                    \end{bmatrix} \\
+                    & =  \vec{f}_{c}^{clip}(\vec{x}_c; farZ_c, nearZ_c, top, right) \\
+                    & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{c}^{ndc})(\vec{x}_c) \\
                     & = {1 \over {z_c}} * \begin{bmatrix}
                               nearZ_c \over right &         0 &        0 &                                   0 \\
                               0 &                  nearZ_c \over top & 0 &                                   0 \\
@@ -586,10 +517,14 @@ properties of our changes, everything will be alright
 
 We need the
 
-* :inlinetex:`\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip} (\begin{bmatrix} {x_c} \\ {y_c} \\ \textcolor{red}{nearZ_c} \\ {w_c=1} \\ \end{bmatrix}) = \textcolor{red}{-1.0}`
-* :inlinetex:`\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip} (\begin{bmatrix} {x_c} \\ {y_c} \\ \textcolor{red}{farZ_c} \\ {w_c=1} \\ \end{bmatrix}) = \textcolor{red}{1.0}`
-* Ordering is preserved after the function is applied, i.e. monotonicity.  if :inlinetex:`z_1 < z_2`,
-  then :inlinetex:`(\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip}(\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{z_1} \\ 0 \\ \end{bmatrix} )) < (\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot  \vec{f}_{c}^{clip}(\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{z_2} \\ 0 \\ \end{bmatrix} ) )`.
+* for a point on the near plane, :inlinetex:`\vec{x}_{near} = \begin{bmatrix} x_c \\ y_c \\ \textcolor{red}{nearZ_c} \\ 1 \end{bmatrix}`,
+  :inlinetex:`\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip}(\vec{x}_{near}; farZ_c, nearZ_c, top, right) = \textcolor{red}{-1.0}`
+* for a point on the far plane, :inlinetex:`\vec{x}_{far} = \begin{bmatrix} x_c \\ y_c \\ \textcolor{red}{farZ_c} \\ 1 \end{bmatrix}`,
+  :inlinetex:`\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip}(\vec{x}_{far}; farZ_c, nearZ_c, top, right) = \textcolor{red}{1.0}`
+* Ordering is preserved after the function is applied, i.e. monotonicity. For
+  :inlinetex:`\vec{u} = \begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{z_1} \\ 0 \end{bmatrix}` and
+  :inlinetex:`\vec{v} = \begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{z_2} \\ 0 \end{bmatrix}`, if :inlinetex:`z_1 < z_2`,
+  then :inlinetex:`(\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip}(\vec{u}; farZ_c, nearZ_c, top, right)) < (\begin{bmatrix} 0 \\ 0 \\ \textcolor{red}{1} \\ 0 \\ \end{bmatrix} \cdot \vec{f}_{c}^{clip}(\vec{v}; farZ_c, nearZ_c, top, right))`.
 
 If we can make a function, that like the third row of the matrix, has those properties, we can replace the
 third row and remove camera space's z, :inlinetex:`z_c`, from the matrix.  This is desirable because, if it were to exist,
@@ -603,18 +538,7 @@ Towards that, let's look at these jibronies.
     :figclass: align-center
 
     \begin{align*}
-    \vec{f}_{c}^{clip}(\begin{bmatrix}
-                             {x_c} \\
-                             {y_c} \\
-                             {z_c} \\
-                             {w_c=1} \\
-                   \end{bmatrix}; farZ_c, nearZ_c, top, right) & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{4})  *
-                    \begin{bmatrix}
-                             {x_c} \\
-                             {y_c} \\
-                             {z_c} \\
-                             {w_c=1} \\
-                   \end{bmatrix} \\
+    \vec{f}_{c}^{clip}(\vec{x}_c; farZ_c, nearZ_c, top, right) & =  (\vec{f}_{ndc}^{clip} \circ \vec{f}_{4})(\vec{x}_c) \\
                    & = \begin{bmatrix}
                              {-nearZ_c \over right} &         0 &        0 &                                   0 \\
                              0 &                  {-nearZ_c \over top} & 0 &                                   0 \\

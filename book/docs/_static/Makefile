@@ -17,6 +17,11 @@ all: cayleyImages graphs
 %.png: %.dot
 	dot -Tpng  $< -o $@
 
+# A graph embeds its edge labels as images (<IMG SRC="p1ToWname.png"/>), so it is
+# out of date whenever a label image is: without this, editing a label's .tex
+# rebuilds the label but leaves every graph that shows it stale.
+$(patsubst %.dot,%.png,$(wildcard *.dot)): $(patsubst %.tex,%.png,$(filter-out formula.tex,$(wildcard *.tex)))
+
 
 
 graphs: currency.png \

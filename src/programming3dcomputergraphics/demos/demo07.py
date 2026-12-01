@@ -23,11 +23,12 @@ import typing
 import glfw
 import OpenGL.GL as GL
 
-# The chapter's Cayley-graph edges are labelled in vector notation --
-# \vec{R}_<theta>, \vec{T}_<x,y>, \vec{S}_<s>.  The code spells them out in
-# full (Python naming), so read the graph labels as:
-#     R -> rotate(...)      T -> translate(b=...)
-#     S -> uniform_scale(m=...)
+# The chapter's Cayley-graph edges are labelled as functions with their
+# constants after a semicolon -- \vec{r}(\Box; theta), \vec{t}(\Box; p),
+# \vec{s}(\Box; m).  The code spells them out in full (Python naming), so read
+# the graph labels as:
+#     r -> rotate(...)      t -> translate(b=...)
+#     s -> uniform_scale(m=...)
 from gacalc.g2 import Vector, e_1, e_2
 from gacalc.transforms import (
     InvertibleFunction,
