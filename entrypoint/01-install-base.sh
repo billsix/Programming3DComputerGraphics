@@ -47,7 +47,6 @@ dnf install -y \
     python3-sympy \
     python3-virtualenv \
     python3-wxpython4 \
-    uv \
     tmux \
     which \
     wxGTK \

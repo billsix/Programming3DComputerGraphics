@@ -55,34 +55,41 @@ RUN --mount=type=bind,source=entrypoint/03-install-xwindows.sh,target=/usr/local
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_X_WINDOWS" = "1" ]; then /usr/local/bin/03-install-xwindows.sh; fi
 
+# pip's check for a newer pip needs the network; the shell entries run offline.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+
 # The Python venv and every Python package.  requirements.txt and
 # constraints.txt are bind-mounted for this RUN only, so they are not left in
 # the image; a mounted file's content is part of the layer's cache key, so a
 # change to either still reruns the install.
 RUN  --mount=type=bind,source=requirements.txt,target=/requirements.txt \
      --mount=type=bind,source=constraints.txt,target=/constraints.txt \
-     --mount=type=cache,target=/root/.cache/uv \
+     --mount=type=cache,target=/root/.cache/pip \
      python3 -m venv --system-site-packages /venv/ && \
      export VIRTUAL_ENV_DISABLE_PROMPT=1  && \
      source /venv/bin/activate && \
      # setuptools/wheel are BUILD prereqs for loadpackages.sh's editable install.
-     # It runs `uv pip install --no-index --no-build-isolation -e .`, which by
+     # It runs `pip install --no-index --no-build-isolation -e .`, which by
      # design neither creates an isolated build env nor installs
      # build-system.requires -- so the backend must already be in /venv. Python
      # 3.12+ venvs no longer seed setuptools, so without this the editable
      # install fails with ModuleNotFoundError and `make format` never runs.
      # (gacalc's Dockerfile does the same thing.)
-     uv pip install setuptools wheel -c /constraints.txt \
-         --python /venv/bin/python && \
+     pip install --force-reinstall setuptools wheel -c /constraints.txt && \
      # Every Python package goes into /venv, at the exact version in
      # constraints.txt (direct AND transitive; regenerate with `make
-     # update-pins`).  uv does not count the distro python3-* packages as
-     # installed, so /venv gets its own copy of each and the venv copy wins:
-     # every console script (pytest, sphinx-build, jupyter) is then a
-     # /venv/bin script that can import the venv's packages.  wxpython is the
-     # one distro-only package (python3-wxpython4), so it is filtered out.
-     grep -v wxpython /requirements.txt | \
-         uv pip install --python /venv/bin/python -c /constraints.txt -r -
+     # update-pins`).  --force-reinstall makes pip install its own copy even
+     # where a distro python3-* package is visible through
+     # --system-site-packages, so the venv copy wins: every console script
+     # (pytest, sphinx-build, jupyter) is then a /venv/bin script that can
+     # import the venv's packages.  Without it pip calls the distro copy
+     # "already satisfied" and writes no script.  (Not --ignore-installed:
+     # that overwrites without uninstalling, so setuptools/wheel, installed
+     # just above, would keep a second dist-info if their pins differed.)  wxpython is the one
+     # distro-only package (python3-wxpython4), so it is filtered out.
+     grep -v wxpython /requirements.txt > /tmp/requirements.txt && \
+     pip install --force-reinstall -c /constraints.txt -r /tmp/requirements.txt && \
+     rm /tmp/requirements.txt
 
 # ePiX -- the book's LaTeX-native figure source (github.com/billsix/epix-mirror),
 # built from source at ONE pinned commit and installed into /usr/local, with its
@@ -204,7 +211,6 @@ tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(url).read())).extractall(
 # baked tree.
 COPY . /programming3dcomputergraphics
 RUN source /venv/bin/activate && cd /programming3dcomputergraphics && \
-    uv pip install --no-deps --no-index --no-build-isolation -e . \
-        --python /venv/bin/python
+    pip install --no-deps --no-index --no-build-isolation -e .
 
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,4 +1,4 @@
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 source /venv/bin/activate
 cd /programming3dcomputergraphics/
-uv pip install --no-deps --no-index --no-build-isolation -e . --python $(which python)
+pip install --quiet --no-deps --no-index --no-build-isolation -e .
