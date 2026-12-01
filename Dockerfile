@@ -96,7 +96,7 @@ RUN  --mount=type=bind,source=requirements.txt,target=/requirements.txt \
 # cheap Jupyter/Spyder/Emacs groups and the dotfiles: editing one of those
 # never rebuilds ePiX.
 ARG USE_EPIX=0
-ARG EPIX_COMMIT=ebf3ca607ae6c1d4fa307e8b0359960d875d219c
+ARG EPIX_COMMIT=fd02850e3f398c4888e010037965616442d915df
 # constraints.txt is bind-mounted (not left in the image) so nanobind installs
 # at its pinned version.
 RUN --mount=type=bind,source=entrypoint/epix/install-epix-deps.sh,target=/usr/local/bin/install-epix-deps.sh \
