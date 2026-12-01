@@ -51,7 +51,6 @@ import math
 import os
 import sys
 import typing
-from typing import Any
 
 import gacalc.gl.matrix_stack as ms
 import glfw
@@ -231,52 +230,140 @@ _MESH_SCALE: float = 1.0 / 50.0
 # programming3dcomputergraphics.util.shading (see imports above).
 
 
-# (a, b, c, normal_or_None).  Order and orientation match litjet.cpp
-# exactly; CCW from outside the jet so GL_BACK culling works.
-_JET_TRIS: list[tuple[Any, ...]] = [
+@dataclasses.dataclass(frozen=True)
+class JetTriangle:
+    """One triangle of the jet: its corners ``a``, ``b``, ``c``,
+    counterclockwise seen from outside, and its normal, or None to compute it
+    from the corners."""
+
+    a: tuple[float, float, float]
+    b: tuple[float, float, float]
+    c: tuple[float, float, float]
+    normal: tuple[float, float, float] | None
+
+
+# Order and orientation match litjet.cpp exactly; CCW from outside the jet so
+# GL_BACK culling works.
+_JET_TRIS: list[JetTriangle] = [
     # Nose cone -- bottom flat triangle, then two slanted sides.
-    ((0.0, 0.0, 60.0), (-15.0, 0.0, 30.0), (15.0, 0.0, 30.0), (0.0, -1.0, 0.0)),
-    ((15.0, 0.0, 30.0), (0.0, 15.0, 30.0), (0.0, 0.0, 60.0), None),
-    ((0.0, 0.0, 60.0), (0.0, 15.0, 30.0), (-15.0, 0.0, 30.0), None),
+    JetTriangle(
+        a=(0.0, 0.0, 60.0),
+        b=(-15.0, 0.0, 30.0),
+        c=(15.0, 0.0, 30.0),
+        normal=(0.0, -1.0, 0.0),
+    ),
+    JetTriangle(
+        a=(15.0, 0.0, 30.0),
+        b=(0.0, 15.0, 30.0),
+        c=(0.0, 0.0, 60.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(0.0, 0.0, 60.0),
+        b=(0.0, 15.0, 30.0),
+        c=(-15.0, 0.0, 30.0),
+        normal=None,
+    ),
     # Body -- left side, right side, flat bottom.
-    ((-15.0, 0.0, 30.0), (0.0, 15.0, 30.0), (0.0, 0.0, -56.0), None),
-    ((0.0, 0.0, -56.0), (0.0, 15.0, 30.0), (15.0, 0.0, 30.0), None),
-    (
-        (15.0, 0.0, 30.0),
-        (-15.0, 0.0, 30.0),
-        (0.0, 0.0, -56.0),
-        (0.0, -1.0, 0.0),
+    JetTriangle(
+        a=(-15.0, 0.0, 30.0),
+        b=(0.0, 15.0, 30.0),
+        c=(0.0, 0.0, -56.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(0.0, 0.0, -56.0),
+        b=(0.0, 15.0, 30.0),
+        c=(15.0, 0.0, 30.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(15.0, 0.0, 30.0),
+        b=(-15.0, 0.0, 30.0),
+        c=(0.0, 0.0, -56.0),
+        normal=(0.0, -1.0, 0.0),
     ),
     # Wings -- single big bottom triangle, then a wedge on top.
-    ((0.0, 2.0, 27.0), (-60.0, 2.0, -8.0), (60.0, 2.0, -8.0), None),
-    ((60.0, 2.0, -8.0), (0.0, 7.0, -8.0), (0.0, 2.0, 27.0), None),
-    ((60.0, 2.0, -8.0), (-60.0, 2.0, -8.0), (0.0, 7.0, -8.0), None),
-    ((0.0, 2.0, 27.0), (0.0, 7.0, -8.0), (-60.0, 2.0, -8.0), None),
-    # Horizontal tail fin -- bottom flat, two slanted sides, back.
-    (
-        (-30.0, -0.5, -57.0),
-        (30.0, -0.5, -57.0),
-        (0.0, -0.5, -40.0),
-        (0.0, -1.0, 0.0),
+    JetTriangle(
+        a=(0.0, 2.0, 27.0),
+        b=(-60.0, 2.0, -8.0),
+        c=(60.0, 2.0, -8.0),
+        normal=None,
     ),
-    ((0.0, -0.5, -40.0), (30.0, -0.5, -57.0), (0.0, 4.0, -57.0), None),
-    ((0.0, 4.0, -57.0), (-30.0, -0.5, -57.0), (0.0, -0.5, -40.0), None),
-    ((30.0, -0.5, -57.0), (-30.0, -0.5, -57.0), (0.0, 4.0, -57.0), None),
+    JetTriangle(
+        a=(60.0, 2.0, -8.0), b=(0.0, 7.0, -8.0), c=(0.0, 2.0, 27.0), normal=None
+    ),
+    JetTriangle(
+        a=(60.0, 2.0, -8.0),
+        b=(-60.0, 2.0, -8.0),
+        c=(0.0, 7.0, -8.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(0.0, 2.0, 27.0),
+        b=(0.0, 7.0, -8.0),
+        c=(-60.0, 2.0, -8.0),
+        normal=None,
+    ),
+    # Horizontal tail fin -- bottom flat, two slanted sides, back.
+    JetTriangle(
+        a=(-30.0, -0.5, -57.0),
+        b=(30.0, -0.5, -57.0),
+        c=(0.0, -0.5, -40.0),
+        normal=(0.0, -1.0, 0.0),
+    ),
+    JetTriangle(
+        a=(0.0, -0.5, -40.0),
+        b=(30.0, -0.5, -57.0),
+        c=(0.0, 4.0, -57.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(0.0, 4.0, -57.0),
+        b=(-30.0, -0.5, -57.0),
+        c=(0.0, -0.5, -40.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(30.0, -0.5, -57.0),
+        b=(-30.0, -0.5, -57.0),
+        c=(0.0, 4.0, -57.0),
+        normal=None,
+    ),
     # Vertical stabilizer at the rear.
-    ((0.0, 0.5, -40.0), (3.0, 0.5, -57.0), (0.0, 25.0, -65.0), None),
-    ((0.0, 25.0, -65.0), (-3.0, 0.5, -57.0), (0.0, 0.5, -40.0), None),
-    ((3.0, 0.5, -57.0), (-3.0, 0.5, -57.0), (0.0, 25.0, -65.0), None),
+    JetTriangle(
+        a=(0.0, 0.5, -40.0),
+        b=(3.0, 0.5, -57.0),
+        c=(0.0, 25.0, -65.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(0.0, 25.0, -65.0),
+        b=(-3.0, 0.5, -57.0),
+        c=(0.0, 0.5, -40.0),
+        normal=None,
+    ),
+    JetTriangle(
+        a=(3.0, 0.5, -57.0),
+        b=(-3.0, 0.5, -57.0),
+        c=(0.0, 25.0, -65.0),
+        normal=None,
+    ),
 ]
 
 
 def _build_jet() -> np.ndarray:
     out: list[float] = []
-    for a, b, c, n in _JET_TRIS:
-        if n is None:
-            n: tuple[float, float, float] | None = _face_normal(a, b, c)
-        for vert in (a, b, c):
+    triangle: JetTriangle
+    for triangle in _JET_TRIS:
+        normal: tuple[float, float, float] = (
+            triangle.normal
+            if triangle.normal is not None
+            else _face_normal(triangle.a, triangle.b, triangle.c)
+        )
+        for vert in (triangle.a, triangle.b, triangle.c):
             out.extend(v * _MESH_SCALE for v in vert)
-            out.extend(n)
+            out.extend(normal)
     return np.array(out, dtype=np.float32)
 
 
@@ -285,8 +372,13 @@ def _build_jet_wire() -> np.ndarray:
     duplicates and all.  Cheap and clear."""
     out: list[float] = []
     zero: tuple[float, float, float] = (0.0, 0.0, 0.0)
-    for a, b, c, _n in _JET_TRIS:
-        for p, q in ((a, b), (b, c), (c, a)):
+    triangle: JetTriangle
+    for triangle in _JET_TRIS:
+        for p, q in (
+            (triangle.a, triangle.b),
+            (triangle.b, triangle.c),
+            (triangle.c, triangle.a),
+        ):
             out.extend(v * _MESH_SCALE for v in p)
             out.extend(zero)
             out.extend(v * _MESH_SCALE for v in q)

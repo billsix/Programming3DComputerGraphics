@@ -76,7 +76,6 @@ import math
 import os
 import sys
 import typing
-from typing import Any
 
 import gacalc.gl.matrix_stack as ms
 import glfw
@@ -941,56 +940,65 @@ def _make_interleaved_mesh(vertex_data: np.ndarray) -> tuple[int, int, int]:
 #   face 5  -X (left)
 
 
+@dataclasses.dataclass(frozen=True)
+class CubeFace:
+    """One face of the cube: its four corners, counterclockwise seen from
+    outside, its outward normal, and the texture coordinate at each corner."""
+
+    corners: list[tuple[float, float, float]]
+    normal: tuple[float, float, float]
+    uvs: list[tuple[float, float]]
+
+
 def _build_cube_solid() -> np.ndarray:
     s: float = 25.0
-    # for each face: 4 corner positions (CCW from outside), then a single
-    # outward normal, then the corresponding 4 uv coords.
-    faces: list[tuple[Any, ...]] = [
+    faces: list[CubeFace] = [
         # +Z
-        (
-            [(-s, -s, +s), (+s, -s, +s), (+s, +s, +s), (-s, +s, +s)],
-            (0.0, 0.0, 1.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, +s), (+s, -s, +s), (+s, +s, +s), (-s, +s, +s)],
+            normal=(0.0, 0.0, 1.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -Z
-        (
-            [(+s, -s, -s), (-s, -s, -s), (-s, +s, -s), (+s, +s, -s)],
-            (0.0, 0.0, -1.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(+s, -s, -s), (-s, -s, -s), (-s, +s, -s), (+s, +s, -s)],
+            normal=(0.0, 0.0, -1.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # +Y
-        (
-            [(-s, +s, +s), (+s, +s, +s), (+s, +s, -s), (-s, +s, -s)],
-            (0.0, 1.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, +s, +s), (+s, +s, +s), (+s, +s, -s), (-s, +s, -s)],
+            normal=(0.0, 1.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -Y
-        (
-            [(-s, -s, -s), (+s, -s, -s), (+s, -s, +s), (-s, -s, +s)],
-            (0.0, -1.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, -s), (+s, -s, -s), (+s, -s, +s), (-s, -s, +s)],
+            normal=(0.0, -1.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # +X
-        (
-            [(+s, -s, +s), (+s, -s, -s), (+s, +s, -s), (+s, +s, +s)],
-            (1.0, 0.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(+s, -s, +s), (+s, -s, -s), (+s, +s, -s), (+s, +s, +s)],
+            normal=(1.0, 0.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
         # -X
-        (
-            [(-s, -s, -s), (-s, -s, +s), (-s, +s, +s), (-s, +s, -s)],
-            (-1.0, 0.0, 0.0),
-            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        CubeFace(
+            corners=[(-s, -s, -s), (-s, -s, +s), (-s, +s, +s), (-s, +s, -s)],
+            normal=(-1.0, 0.0, 0.0),
+            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)],
         ),
     ]
 
     out: list[float] = []
-    for corners, normal, uvs in faces:
+    face: CubeFace
+    for face in faces:
         # two triangles per face: (0,1,2) and (0,2,3)
         for i in (0, 1, 2, 0, 2, 3):
-            out.extend(corners[i])
-            out.extend(normal)
-            out.extend(uvs[i])
+            out.extend(face.corners[i])
+            out.extend(face.normal)
+            out.extend(face.uvs[i])
     return np.array(out, dtype=np.float32)
 
 
@@ -1323,7 +1331,8 @@ def draw_cube(stage: int) -> None:
             # share a texture, so the cube looks like a wooden block from
             # any angle.  Face vertex offsets in the solid VAO are 6
             # apart in the order:  +Z, -Z, +Y, -Y, +X, -X.
-            faces_to_draw: list[tuple[Any, ...]] = [
+            # (texture, first vertex of the face in the solid VAO)
+            faces_to_draw: list[tuple[int, int]] = [
                 (tex_block_front, 0),  # +Z front
                 (tex_block_front, 6),  # -Z back
                 (tex_block_top, 12),  # +Y top

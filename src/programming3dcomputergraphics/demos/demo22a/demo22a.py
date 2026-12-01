@@ -52,7 +52,6 @@ import math
 import os
 import sys
 import typing
-from typing import Any
 
 import gacalc.gl.matrix_stack as ms
 import glfw
@@ -274,6 +273,18 @@ _STRIDE: int = _FLOATS_PER_VERTEX * 4
 # programming3dcomputergraphics.util.shading (see imports above).
 
 
+@dataclasses.dataclass(frozen=True)
+class TexturedTriangle:
+    """One triangle of the pyramid: its corners ``a``, ``b``, ``c``, its normal,
+    and the texture coordinate at each corner."""
+
+    a: tuple[float, float, float]
+    b: tuple[float, float, float]
+    c: tuple[float, float, float]
+    normal: tuple[float, float, float]
+    uvs: list[tuple[float, float]]
+
+
 def _build_pyramid() -> np.ndarray:
     corners: list[tuple[float, float, float]] = [
         (0.0, 0.80, 0.00),  # 0 top
@@ -286,49 +297,62 @@ def _build_pyramid() -> np.ndarray:
     # base normal points down, two triangles cover the square.  uv
     # tiles the stone texture once across the base.
     base_n: tuple[float, float, float] = (0.0, -1.0, 0.0)
-    triangles: list[tuple[Any, ...]] = [
+    triangles: list[TexturedTriangle] = [
         # base (CCW from below, so normal faces -Y)
-        (corners[2], corners[4], corners[1], base_n, [(1, 1), (0, 0), (0, 1)]),
-        (corners[2], corners[3], corners[4], base_n, [(1, 1), (1, 0), (0, 0)]),
+        TexturedTriangle(
+            a=corners[2],
+            b=corners[4],
+            c=corners[1],
+            normal=base_n,
+            uvs=[(1, 1), (0, 0), (0, 1)],
+        ),
+        TexturedTriangle(
+            a=corners[2],
+            b=corners[3],
+            c=corners[4],
+            normal=base_n,
+            uvs=[(1, 1), (1, 0), (0, 0)],
+        ),
         # front face (apex, front-left, front-right)
-        (
-            corners[0],
-            corners[4],
-            corners[3],
-            _face_normal(corners[0], corners[4], corners[3]),
-            [(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
+        TexturedTriangle(
+            a=corners[0],
+            b=corners[4],
+            c=corners[3],
+            normal=_face_normal(corners[0], corners[4], corners[3]),
+            uvs=[(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
         ),
         # left face (apex, back-left, front-left)
-        (
-            corners[0],
-            corners[1],
-            corners[4],
-            _face_normal(corners[0], corners[1], corners[4]),
-            [(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
+        TexturedTriangle(
+            a=corners[0],
+            b=corners[1],
+            c=corners[4],
+            normal=_face_normal(corners[0], corners[1], corners[4]),
+            uvs=[(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
         ),
         # back face (apex, back-right, back-left)
-        (
-            corners[0],
-            corners[2],
-            corners[1],
-            _face_normal(corners[0], corners[2], corners[1]),
-            [(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
+        TexturedTriangle(
+            a=corners[0],
+            b=corners[2],
+            c=corners[1],
+            normal=_face_normal(corners[0], corners[2], corners[1]),
+            uvs=[(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
         ),
         # right face (apex, front-right, back-right)
-        (
-            corners[0],
-            corners[3],
-            corners[2],
-            _face_normal(corners[0], corners[3], corners[2]),
-            [(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
+        TexturedTriangle(
+            a=corners[0],
+            b=corners[3],
+            c=corners[2],
+            normal=_face_normal(corners[0], corners[3], corners[2]),
+            uvs=[(0.5, 1.0), (0.0, 0.0), (1.0, 0.0)],
         ),
     ]
 
     out: list[float] = []
-    for a, b, c, n, uvs in triangles:
-        for vert, uv in zip((a, b, c), uvs):
+    triangle: TexturedTriangle
+    for triangle in triangles:
+        for vert, uv in zip((triangle.a, triangle.b, triangle.c), triangle.uvs):
             out.extend(vert)
-            out.extend(n)
+            out.extend(triangle.normal)
             out.extend(uv)
     return np.array(out, dtype=np.float32)
 
