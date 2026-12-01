@@ -17,7 +17,7 @@ The book's function notation now follows geometricalgebra's: the input first, wh
   money/temperature examples were already in the form. No `.dot` file needed an edit.
 - **Pages:** `perspective.rst` names each input once (`\vec{x}_c`, `\vec{x}_{ndc}`, `\vec{x}_{clip}`, introduced in a
   sentence where first used) instead of a column matrix inside the parentheses, by
-  `tasks/adhoc/function-notation-semicolon-constants/name_the_inputs.py` (idempotent, checked by a second run); the old
+  ``name_the_inputs.py` (a one-shot codemod, idempotent, checked by a second run; in git history under `tasks/adhoc/function-notation-semicolon-constants/`); the old
   `(\vec{f}_{2} ; nearZ_c)(…)` became `\vec{f}_{2}(\vec{x}_c; nearZ_c)`, and the three bullets that evaluated at specific
   points now name those points first (`\vec{x}_{near}`, `\vec{x}_{far}`, `\vec{u}`, `\vec{v}`). `ch06.rst` writes the
   paddle and world-to-NDC functions with the input `\vec{x}` and the translate `\vec{t}(\vec{x}; \vec{p}_1)`, introduced in
