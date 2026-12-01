@@ -2,8 +2,9 @@ FROM registry.fedoraproject.org/fedora:45
 
 # Layer order: least volatile and most expensive first, so an edit near the
 # bottom never rebuilds what is above it.  Two rules keep the cache stable:
-#   - each install script is COPYed just before the RUN that uses it (an early
-#     `COPY entrypoint/*.sh` would make every script edit rebuild everything);
+#   - each install script is bind-mounted into the RUN that uses it, not COPYed:
+#     the script is not left in the image, and its content keys only that RUN's
+#     cache, so editing one script rebuilds only its own layer and those below;
 #   - each ARG is declared just before the first layer that reads it (a
 #     build-arg's value is part of the cache key of every later RUN, so a
 #     top-of-file ARG toggle would rebuild every slow layer below it).
@@ -17,8 +18,8 @@ FROM registry.fedoraproject.org/fedora:45
 # scripts are runtime-agnostic and must not depend on them).
 
 # Base packages (always installed); see entrypoint/01-install-base.sh.
-COPY entrypoint/01-install-base.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin/01-install-base.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      echo "keepcache=True" >> /etc/dnf/dnf.conf && \
      /usr/local/bin/01-install-base.sh
@@ -27,8 +28,8 @@ RUN  --mount=type=cache,target=/var/cache/libdnf5 \
 # entrypoint/02-install-docs.sh.  BUILD_DOCS is read by this layer and the
 # tex-expression-to-png layer right after it.
 ARG BUILD_DOCS=0
-COPY entrypoint/02-install-docs.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/02-install-docs.sh,target=/usr/local/bin/02-install-docs.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$BUILD_DOCS" = "1" ]; then /usr/local/bin/02-install-docs.sh; fi
 
@@ -49,17 +50,18 @@ RUN  if [ "$BUILD_DOCS" = "1" ]; then \
 # X11 / Wayland client libraries for the GL demos; see
 # entrypoint/03-install-xwindows.sh.
 ARG USE_X_WINDOWS=0
-COPY entrypoint/03-install-xwindows.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/03-install-xwindows.sh,target=/usr/local/bin/03-install-xwindows.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_X_WINDOWS" = "1" ]; then /usr/local/bin/03-install-xwindows.sh; fi
 
 # The Python venv and every Python package.  requirements.txt and
-# constraints.txt are COPYed (not bind-mounted) so that a change to either
-# changes this layer's cache key and reruns the install.
-COPY requirements.txt /requirements.txt
-COPY constraints.txt /constraints.txt
-RUN  --mount=type=cache,target=/root/.cache/uv \
+# constraints.txt are bind-mounted for this RUN only, so they are not left in
+# the image; a mounted file's content is part of the layer's cache key, so a
+# change to either still reruns the install.
+RUN  --mount=type=bind,source=requirements.txt,target=/requirements.txt \
+     --mount=type=bind,source=constraints.txt,target=/constraints.txt \
+     --mount=type=cache,target=/root/.cache/uv \
      python3 -m venv --system-site-packages /venv/ && \
      export VIRTUAL_ENV_DISABLE_PROMPT=1  && \
      source /venv/bin/activate && \
@@ -80,8 +82,7 @@ RUN  --mount=type=cache,target=/root/.cache/uv \
      # /venv/bin script that can import the venv's packages.  wxpython is the
      # one distro-only package (python3-wxpython4), so it is filtered out.
      grep -v wxpython /requirements.txt | \
-         uv pip install --python /venv/bin/python -c /constraints.txt -r - && \
-     rm /requirements.txt /constraints.txt
+         uv pip install --python /venv/bin/python -c /constraints.txt -r -
 
 # ePiX -- the book's LaTeX-native figure source (github.com/billsix/epix-mirror),
 # built from source at ONE pinned commit and installed into /usr/local, with its
@@ -96,10 +97,11 @@ RUN  --mount=type=cache,target=/root/.cache/uv \
 # never rebuilds ePiX.
 ARG USE_EPIX=0
 ARG EPIX_COMMIT=ebf3ca607ae6c1d4fa307e8b0359960d875d219c
-COPY entrypoint/epix/install-epix-deps.sh entrypoint/epix/install-epix.sh /usr/local/bin/
 # constraints.txt is bind-mounted (not left in the image) so nanobind installs
 # at its pinned version.
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/epix/install-epix-deps.sh,target=/usr/local/bin/install-epix-deps.sh \
+    --mount=type=bind,source=entrypoint/epix/install-epix.sh,target=/usr/local/bin/install-epix.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     --mount=type=bind,source=constraints.txt,target=/constraints.txt \
     if [ "$USE_EPIX" = "1" ]; then \
@@ -114,8 +116,8 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 # jupyter.sh's server runs.  --level=user writes /root/.jupyter/labconfig/,
 # which JupyterLab reads under any prefix.
 ARG USE_JUPYTER=0
-COPY entrypoint/05-install-jupyter.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/05-install-jupyter.sh,target=/usr/local/bin/05-install-jupyter.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_JUPYTER" = "1" ]; then \
         /usr/local/bin/05-install-jupyter.sh && \
@@ -128,8 +130,8 @@ RUN  --mount=type=cache,target=/var/cache/libdnf5 \
 # The Spyder IDE (entrypoint/06-install-spyder.sh), then its spyder.ini,
 # which writes a container path so it stays here.
 ARG USE_SPYDER=0
-COPY entrypoint/06-install-spyder.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/06-install-spyder.sh,target=/usr/local/bin/06-install-spyder.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_SPYDER" = "1" ]; then \
         /usr/local/bin/06-install-spyder.sh && \
@@ -150,8 +152,8 @@ RUN  --mount=type=cache,target=/var/cache/libdnf5 \
 # Packages only: the vendored elpa tree is bind-mounted at `make shell` and
 # byte-compiled by Emacs at run time, never in this build.
 ARG USE_EMACS=0
-COPY entrypoint/04-install-emacs.sh /usr/local/bin/
-RUN  --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/04-install-emacs.sh,target=/usr/local/bin/04-install-emacs.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_EMACS" = "1" ]; then /usr/local/bin/04-install-emacs.sh; fi
 
