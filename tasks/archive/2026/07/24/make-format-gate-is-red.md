@@ -19,27 +19,30 @@ bug; verified none came from the frozen migration by running the same gate again
 `3cb93c46^`). Fixed by the **right mechanism per case**, not one blunt suppression:
 
 - **8× `glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, GL.GL_TRUE)` → `glfw.TRUE`.** Not a
-  suppression — the *correct* constant. `glfw.TRUE` is glfw's own int-typed constant
-  (== 1, identical to `GL.GL_TRUE` at runtime), so the type error disappears at the
-  source and it reads cleanly (consistent with the adjacent `glfw.OPENGL_CORE_PROFILE`).
-  Chosen over an inline suppression **specifically because `demo21.py` is whole-file
+  suppression — the *correct* constant. `glfw.TRUE` is glfw's own int-typed constant (==
+  1, identical to `GL.GL_TRUE` at runtime), so the type error disappears at the source
+  and it reads cleanly (consistent with the adjacent `glfw.OPENGL_CORE_PROFILE`). Chosen
+  over an inline suppression **specifically because `demo21.py` is whole-file
   `literalinclude`d by `ch21.rst`** (a bare include, no markers) — a trailing
   `# ty: ignore` would have leaked into the book. Across `demo21` (×2), `demo22`,
   `demo22a`, `demo23`, `demo24`, `_pipeline.py`, `pgzero_gl/runner.py`. **Left every
-  other `GL.GL_TRUE` untouched** — notably the `glUniformMatrix4fv(..., GL.GL_TRUE, ...)`
-  transpose flag, which CLAUDE.md says never to change.
+  other `GL.GL_TRUE` untouched** — notably the
+  `glUniformMatrix4fv(..., GL.GL_TRUE, ...)` transpose flag, which CLAUDE.md says never
+  to change.
 - **3× genuine `None` args → narrow inline `# ty: ignore[invalid-argument-type]` with a
-  reason** (the value is intentional and can't be "fixed"): `set_scroll_callback(window,
-  None)` (None clears the callback), `set_window_monitor(..., None, ...)` (None = windowed
-  mode), `LoadFrame(self, None, ...)` (None parent = top-level frame). None of these three
+  reason** (the value is intentional and can't be "fixed"):
+  `set_scroll_callback(window, None)` (None clears the callback),
+  `set_window_monitor(..., None, ...)` (None = windowed mode),
+  `LoadFrame(self, None, ...)` (None parent = top-level frame). None of these three
   files is book-included, so the comments don't leak.
 - **1× ty false-positive** at `_pipeline.py:75` — the prose comment literally contained
-  the `ty:`-ignore directive text (describing the old suppressions it replaced), which ty
-  parsed as a real, malformed directive. Reworded to "per-parameter type-ignore comments"
-  so the token no longer appears. No code change.
-- Earlier the same day: `soccer.py:467`'s now-unused `# ty: ignore[unsupported-operator]`
-  removed (gacalc 0.0.14's precise typing made it dead), and the frozen migration's one
-  unmasked issue (`beatstreets.py:2901` `Rect.left = Coef`) fixed with `float(...)`.
+  the `ty:`-ignore directive text (describing the old suppressions it replaced), which
+  ty parsed as a real, malformed directive. Reworded to "per-parameter type-ignore
+  comments" so the token no longer appears. No code change.
+- Earlier the same day: `soccer.py:467`'s now-unused
+  `# ty: ignore[unsupported-operator]` removed (gacalc 0.0.14's precise typing made it
+  dead), and the frozen migration's one unmasked issue (`beatstreets.py:2901`
+  `Rect.left = Coef`) fixed with `float(...)`.
 
 **Book impact to note:** the `demo21.py` `glfw.TRUE` change lands in ch21 (whole-file
 include) — a strict improvement (glfw call using glfw's constant), behaviour-identical,
@@ -74,16 +77,16 @@ Two plausible-sounding diagnoses, both wrong:
 - **"Switch from uv to plain pip."** Same failure. With `--no-build-isolation`, pip has
   the identical requirement. And the isolation cannot simply be re-enabled, because
   `--no-index` makes the install **offline** — an isolated build env would have to
-  download `setuptools` and there is no index to fetch it from. Either tool, the
-  package must be present locally.
+  download `setuptools` and there is no index to fetch it from. Either tool, the package
+  must be present locally.
 
 **Root cause: Python 3.12+ venvs no longer seed `setuptools` by default**, and mvp's
 image never installs it.
 
 ### The actual difference from gacalc (which works)
 
-| | gacalc | mvp |
-|---|---|---|
+|  | gacalc | mvp |
+| -- | -- | -- |
 | `python3-setuptools` via dnf | `Dockerfile:18` | **absent** |
 | `setuptools` into the venv | `:56` `uv pip install ... setuptools wheel numpy sympy` | **absent** (`:120` installs only `pyright`) |
 | venv creation | `:53` `python3 -m venv --system-site-packages` | `:117` identical |
@@ -97,8 +100,8 @@ gacalc installs `setuptools` twice over; mvp not at all.
 Add to mvp's `Dockerfile`, matching gacalc's shape:
 
 1. `python3-setuptools` (and `python3-wheel`) to the dnf list, and/or
-2. a `uv pip install --python $(which python) setuptools wheel` line beside the
-   existing `pyright` install at `:120`.
+2. a `uv pip install --python $(which python) setuptools wheel` line beside the existing
+   `pyright` install at `:120`.
 
 **This is a permanent change to what the image ships, so it needs Bill's explicit
 go-ahead** (per the standing rule: temporary dev aids are pre-authorized, real
@@ -111,7 +114,8 @@ completion.
 These were hidden behind layer 1. `ruff check` and `ruff format` are **clean**; all of
 these are `ty`. The **live inventory is now the "Current state" section at the top**
 (re-measured 2026-07-24); the subsections below are kept for the history of what each
-class was and how it was resolved. **2b and 2c are fully resolved and no longer appear.**
+class was and how it was resolved. **2b and 2c are fully resolved and no longer
+appear.**
 
 ### 2a. glfw / PyOpenGL stub mismatches (6)
 
@@ -129,16 +133,16 @@ GL constants are `OpenGL.constant.IntConstant`, but the glfw stubs declare `int`
 **RESOLVED for the signatures we own (2026-07-18):** `_pipeline.py` now defines
 `GLenum = int | OpenGL.constant.Constant`, and `make_vbo` in `_pipeline`, `demo21` and
 `demo22` use it — replacing three copy-pasted `# ty: ignore[invalid-parameter-default]`
-with one typed alias. Note a plain `GLenum = int` does **not** work: ty resolves PyOpenGL
-constants to the base `Constant`, not `int`, even though `IntConstant` subclasses `int`
-at runtime. Verified by probing four candidate definitions.
+with one typed alias. Note a plain `GLenum = int` does **not** work: ty resolves
+PyOpenGL constants to the base `Constant`, not `int`, even though `IntConstant`
+subclasses `int` at runtime. Verified by probing four candidate definitions.
 
 **The remaining 6 are DELIBERATELY LEFT (Bill, 2026-07-18: "leave them").** They are
-calls *into* glfw (`window_hint`, `set_scroll_callback`) whose stubs declare `int`; we do
-not own those signatures, so no alias on our side fixes them. The options were per-call
-suppressions or wrapping glfw's typed surface — both are a lot of machinery to satisfy a
-third-party stub, and the diagnostics are honest signal. **`make format` is expected to
-report these; that is not a regression.**
+calls *into* glfw (`window_hint`, `set_scroll_callback`) whose stubs declare `int`; we
+do not own those signatures, so no alias on our side fixes them. The options were
+per-call suppressions or wrapping glfw's typed surface — both are a lot of machinery to
+satisfy a third-party stub, and the diagnostics are honest signal. **`make format` is
+expected to report these; that is not a regression.**
 
 ### 2b. `ComposableFunction` vs `InvertibleFunction` (4) — cross-repo regression
 
@@ -148,18 +152,18 @@ report these; that is not a regression.**
 > `Object of type ComposableFunction[Vector2] is not assignable to InvertibleFunction[Vector2]`
 
 **This is fallout from a gacalc change, not an mvp bug.** gacalc split its function
-hierarchy (`functions.py`, 2026-07-17): `ComposableFunction` is compose + label with **no
-inverse**, and `InvertibleFunction` extends it. `project` / `reject` now return
-`ComposableFunction`, because a projection discards information and is not
-invertible — gacalc's `CLAUDE.md` states that making this a *type* error rather than a
-runtime surprise was the entire point of the split.
+hierarchy (`functions.py`, 2026-07-17): `ComposableFunction` is compose + label with
+**no inverse**, and `InvertibleFunction` extends it. `project` / `reject` now return
+`ComposableFunction`, because a projection discards information and is not invertible —
+gacalc's `CLAUDE.md` states that making this a *type* error rather than a runtime
+surprise was the entire point of the split.
 
-**RESOLVED UPSTREAM 2026-07-18 — and the demos needed no edits.** The root cause was
-not the demos and not `project`/`reject`: it was that `ComposableFunction.__matmul__`
-was declared once, returning `ComposableFunction`, even though it delegates to
-`compose()` — which *is* overloaded and *does* return an `InvertibleFunction` when every
-part is invertible. So `InvertibleFunction @ InvertibleFunction` returned an invertible
-function at runtime while typing as a non-invertible one. Fixed in gacalc by adding
+**RESOLVED UPSTREAM 2026-07-18 — and the demos needed no edits.** The root cause was not
+the demos and not `project`/`reject`: it was that `ComposableFunction.__matmul__` was
+declared once, returning `ComposableFunction`, even though it delegates to `compose()` —
+which *is* overloaded and *does* return an `InvertibleFunction` when every part is
+invertible. So `InvertibleFunction @ InvertibleFunction` returned an invertible function
+at runtime while typing as a non-invertible one. Fixed in gacalc by adding
 `@typing.overload`s on `InvertibleFunction.__matmul__`.
 
 Verified by installing the fixed gacalc over the PyPI one in a throwaway container:
@@ -168,10 +172,10 @@ source**. Correct outcome — these are book chapters teaching invertible-functi
 composition, and the code was right all along.
 
 **RESOLVED 2026-07-18.** gacalc 0.0.10 is released and mvp is bumped to it; these 4
-errors are gone with **zero changes to mvp source**, and a 5th (`to_matrix`) cleared with
-them. Tracked in gacalc's `tasks/archive/2026/07/18/release-0-0-10-and-bump-mvp.md` (`github.com/billsix/geometricalgebra`);
-once that lands, bump `requirements.txt` to `>=0.0.10`, rebuild, and these 4 disappear
-on their own.
+errors are gone with **zero changes to mvp source**, and a 5th (`to_matrix`) cleared
+with them. Tracked in gacalc's `tasks/archive/2026/07/18/release-0-0-10-and-bump-mvp.md`
+(`github.com/billsix/geometricalgebra`); once that lands, bump `requirements.txt` to
+`>=0.0.10`, rebuild, and these 4 disappear on their own.
 
 ### 2c. `to_matrix` argument type (1)
 

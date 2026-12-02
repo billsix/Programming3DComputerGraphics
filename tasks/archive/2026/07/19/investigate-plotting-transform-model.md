@@ -1,9 +1,9 @@
 # Investigate: does the book's plotting code teach transforms the way the GL code does?
 
 **Status:** **COMPLETE 2026-07-19.** Investigated, premise overturned, recommendation
-implemented. `compose()` added to `mpltransformations` and used at the single nested-splat
-call site; the module is fully annotated. **170/170 generated figures verified identical.**
-No model rewrite -- see Findings for why.
+implemented. `compose()` added to `mpltransformations` and used at the single
+nested-splat call site; the module is fully annotated. **170/170 generated figures
+verified identical.** No model rewrite -- see Findings for why.
 
 **Created:** 2026-07-18
 
@@ -53,20 +53,21 @@ mplt.translate(2, 2)(
 
 ## Why it is worth questioning
 
-- **Reading order is inside-out.** The `*`-splat between stages makes it hard to see that
-  this is "rotate, then scale, then translate" — the order a student is being taught.
+- **Reading order is inside-out.** The `*`-splat between stages makes it hard to see
+  that this is "rotate, then scale, then translate" — the order a student is being
+  taught.
 - **It is a different vocabulary from the rest of the book.** Elsewhere the same idea is
   `compose([...])` over `InvertibleFunction`s, or a `pyMatrixStack` push/pop, over
   `Vector2` values. A student meeting both may not realize they are the same concept.
 - **The axes/points impedance mismatch is incidental** — it exists because matplotlib
-  takes parallel arrays, not because transforms work that way. Right now that plumbing is
-  visible in every call.
+  takes parallel arrays, not because transforms work that way. Right now that plumbing
+  is visible in every call.
 - **No inverses, no interpolation.** The GL side gets `inverse()` and `at(t)` free from
   `InvertibleFunction`; these plot transforms are one-directional plain callables.
 
-**The counter-argument, which the investigation must take seriously:** function-piping is
-*explicitly* what some chapters teach — first-class functions, currying, composition —
-and seeing a transform as a plain function applied to points may be exactly the right
+**The counter-argument, which the investigation must take seriously:** function-piping
+is *explicitly* what some chapters teach — first-class functions, currying, composition
+— and seeing a transform as a plain function applied to points may be exactly the right
 first exposure, *before* matrices are introduced. Making the plots match the GL code
 could rob an early chapter of its point. **Check which chapters include this code and
 what the surrounding prose claims** before recommending anything.
@@ -77,17 +78,17 @@ Two measurements overturn the framing this task was written with.
 
 ### 1. The book never shows this code. It is build tooling, not teaching material.
 
-- **0** references to `mpltransformations` / `plotsforbook` / `generate_plots` anywhere in
-  `book/docs/*.rst`.
+- **0** references to `mpltransformations` / `plotsforbook` / `generate_plots` anywhere
+  in `book/docs/*.rst`.
 - **0** `doc-region` markers in any of the four plotting modules.
 - The book consumes only the *output*: `.. figure:: _static/plot1.svg`, produced by the
   `generate_plots_for_book` entry point that `book/docs/_static/Makefile` runs.
 
-**This kills the main argument for keeping the design as-is.** The task assumed the prose
-might teach "a transform is a function", making the function-piping style carry
-pedagogical weight. It does not, because a student never sees this source. The design should be
-judged purely on maintainability, and its only audience is whoever edits the plot
-generator.
+**This kills the main argument for keeping the design as-is.** The task assumed the
+prose might teach "a transform is a function", making the function-piping style carry
+pedagogical weight. It does not, because a student never sees this source. The design
+should be judged purely on maintainability, and its only audience is whoever edits the
+plot generator.
 
 ### 2. The ugly pattern is ONE expression, not a pervasive style.
 
@@ -96,6 +97,7 @@ Of **51** uses of `mplt.translate` / `rotate` / `scale`:
 - **50** pass transforms as a **list** -- `procedures=[mplt.translate(-9.0, 2.0)]` --
   which `create_graphs` composes via `accumulate_transformation`. That is already
   list-based composition, and it reads fine.
+
 - **1** uses the nested-splat form, in `matplotgraphs.py:65-71`:
 
   ```python
@@ -139,8 +141,8 @@ transformed_xs, transformed_ys = to_rotated_scaled_translated(xs, ys)
 Cost: ~8 new lines, one call site changed. Gate: the generated figures must be
 pixel-identical (`generate_plots_for_book` emits 170 SVGs).
 
-**Then annotate the module** -- it is the last deferred piece of the annotation sweep
-(5 functions), and `compose` settles what the types should be.
+**Then annotate the module** -- it is the last deferred piece of the annotation sweep (5
+functions), and `compose` settles what the types should be.
 
 ## What to investigate
 
@@ -165,18 +167,19 @@ pixel-identical (`generate_plots_for_book` emits 170 SVGs).
    - keep everything, add a comment in the module explaining the deliberate difference
      from the GL side and pointing at the chapter that motivates it.
 5. **Cost:** how many call sites (`matplotgraphs.py`, `generate_plots.py`,
-   `nbplotutils.py`), how many book excerpts, and would any rendered figure change?
-   A plot that changes pixels is a book change, not a refactor.
+   `nbplotutils.py`), how many book excerpts, and would any rendered figure change? A
+   plot that changes pixels is a book change, not a refactor.
 
 ## Deliverable
 
-A recommendation with the chapter evidence attached: keep / adjust-lightly / rewrite, and
-if changing, what the call sites and the excerpted code would look like. **No code
+A recommendation with the chapter evidence attached: keep / adjust-lightly / rewrite,
+and if changing, what the call sites and the excerpted code would look like. **No code
 changes until Bill picks an option.**
 
 ## Related
 
-- `tasks/archive/2026/10/12/apply-python-coding-standard.md` — the naming pass already touched these files
-  (`mapMatplotlibData` -> `map_matplotlib_data`, `scaleX`/`scaleY` -> `scale_x`/`scale_y`).
-- `tasks/archive/2026/07/19/doctests-everywhere.md` — `mpltransformations.py` holds 2 of the repo's only
-  doctests; any rewrite must keep them meaningful.
+- `tasks/archive/2026/10/12/apply-python-coding-standard.md` — the naming pass already
+  touched these files (`mapMatplotlibData` -> `map_matplotlib_data`, `scaleX`/`scaleY`
+  -> `scale_x`/`scale_y`).
+- `tasks/archive/2026/07/19/doctests-everywhere.md` — `mpltransformations.py` holds 2 of
+  the repo's only doctests; any rewrite must keep them meaningful.

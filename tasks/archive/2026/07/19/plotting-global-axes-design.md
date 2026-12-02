@@ -48,14 +48,14 @@ It also mirrors how matplotlib itself works (`plt.plot` draws on the current axe
 ## What is actually wrong with it
 
 1. **The global is untyped-at-rest and unset until `create_graphs` runs.** gacalc's copy
-   asserts `axes is not None, "call inside a create_graphs() block"` in every draw helper
-   — nine copies of a runtime check that a parameter would make impossible.
-   mvp's copy declares `axes: matplotlib.axes.Axes` with no value, so a call outside a
-   block is a `NameError`, not a helpful message.
-2. **It is invisible in the signatures.** Nothing in `def draw_isoceles_triangle(fn,
-   color)` says it needs an active figure. Discovered while annotating the module
-   2026-07-18: every function is now fully typed and *still* does not mention its most
-   important input.
+   asserts `axes is not None, "call inside a create_graphs() block"` in every draw
+   helper — nine copies of a runtime check that a parameter would make impossible. mvp's
+   copy declares `axes: matplotlib.axes.Axes` with no value, so a call outside a block
+   is a `NameError`, not a helpful message.
+2. **It is invisible in the signatures.** Nothing in
+   `def draw_isoceles_triangle(fn, color)` says it needs an active figure. Discovered
+   while annotating the module 2026-07-18: every function is now fully typed and *still*
+   does not mention its most important input.
 3. **Two figures cannot be built at once**, and nested `create_graphs()` blocks silently
    clobber each other.
 4. **Two independent copies have already diverged** (mvp's and gacalc's), so the design
@@ -70,9 +70,9 @@ through one `_current_axes()` accessor. Zero call sites changed.**
 teaching-facing call sites** -- 40 draw calls in mvp's `plot2d.py` alone (against only 8
 `create_graphs` blocks), ~80 across mvp, and ~74 in gacalc (`displaymv.py` 34,
 `displayg2.py` 28, `nbplotutils.py` 12) -- to restate a dependency that the enclosing
-`with create_graphs():` block already establishes two lines above. Bill's call: not worth
-it in teaching code. The plotter-object option was rejected as equally verbose plus a
-class.
+`with create_graphs():` block already establishes two lines above. Bill's call: not
+worth it in teaching code. The plotter-object option was rejected as equally verbose
+plus a class.
 
 **Options 3 and 4 turned out to be the same edit.** "Keep the global but make it honest"
 needs one accessor; backing that accessor with a `ContextVar` instead of a module global
@@ -82,9 +82,10 @@ the better mechanism were never a trade-off.
 ### What landed, in both repos
 
 - `_axes: contextvars.ContextVar` replaces the module-level `axes` global.
-- `_current_axes()` raises `RuntimeError("no active figure -- call this inside a
-  `with create_graphs():` block")` at the point of use.
-- `create_graphs` publishes with `set()` and restores with `reset(token)` in a `finally`.
+- `_current_axes()` raises `RuntimeError("no active figure -- call this inside a `with
+  create_graphs():` block")` at the point of use.
+- `create_graphs` publishes with `set()` and restores with `reset(token)` in a
+  `finally`.
 - Each of the three draw helpers binds `axes = _current_axes()` once; their bodies are
   untouched.
 - **gacalc's 3 scattered `assert axes is not None` checks deleted** -- that was the job
@@ -102,18 +103,21 @@ unchanged at 11 (third-party stubs only); gacalc 286 tests, `ty` and `ruff` clea
 `plot2d.py` runs.
 
 **What this does NOT fix, deliberately:** the dependency is still invisible in the
-signatures -- `draw_ndc(fn, color)` does not mention that it needs an active figure. That
-was the known cost of Design A, accepted in exchange for the call sites staying short.
+signatures -- `draw_ndc(fn, color)` does not mention that it needs an active figure.
+That was the known cost of Design A, accepted in exchange for the call sites staying
+short.
 
 ## Options that were weighed
 
 1. **Explicit parameter — `draw_isoceles_triangle(axes, fn=...)`.** Honest, typed,
-   testable, no global. Cost: every notebook call site grows, and the teaching cell stops
-   being one short line. **This is the option to price first, because it is the obvious
-   one and its only real cost is verbosity in the exact place verbosity hurts most.**
-2. **A plotter object — `plot = Plot(); with plot.graphs(): plot.isoceles_triangle(fn=f)`.**
-   The axes live on `self`; signatures are honest; multiple plots coexist. Cost: `plot.`
-   on every line, and a class where there were free functions.
+   testable, no global. Cost: every notebook call site grows, and the teaching cell
+   stops being one short line. **This is the option to price first, because it is the
+   obvious one and its only real cost is verbosity in the exact place verbosity hurts
+   most.**
+2. **A plotter object —
+   `plot = Plot(); with plot.graphs(): plot.isoceles_triangle(fn=f)`.** The axes live on
+   `self`; signatures are honest; multiple plots coexist. Cost: `plot.` on every line,
+   and a class where there were free functions.
 3. **`contextvars.ContextVar` instead of a bare global.** Keeps the short call site
    *exactly* as-is, fixes nesting and thread-safety, and gives one clean "no active
    figure" error. Does **not** fix the invisible-dependency problem. Cheapest real
@@ -127,20 +131,21 @@ was the known cost of Design A, accepted in exchange for the call sites staying 
 
 ## How to decide
 
-- **Count the call sites.** How many notebook/assignment lines would grow under option 1?
-  That number is the whole argument. (`notebooksrc/plot2d.py` is the main consumer in mvp;
-  gacalc's `notebooks/` has its own.)
+- **Count the call sites.** How many notebook/assignment lines would grow under option
+  1? That number is the whole argument. (`notebooksrc/plot2d.py` is the main consumer in
+  mvp; gacalc's `notebooks/` has its own.)
 - **Write the same cell three ways** (global / explicit / plotter object) and look at
   them side by side as a *student* would. This is a pedagogy decision more than an
   engineering one.
 - **Check whether any chapter excerpts these calls.** `util/nbplotutils.py` has **no**
-  `doc-region` markers and is not referenced from `book/docs/*.rst`, so the notebooks are
-  the only audience — which widens the options considerably.
+  `doc-region` markers and is not referenced from `book/docs/*.rst`, so the notebooks
+  are the only audience — which widens the options considerably.
 - **Decide both repos together.** The duplication is already a problem; fixing one and
   not the other makes it worse.
 
 ## Gate for any change
 
-Not the test suite — **the rendered pixels**. Render every affected plot before and after
-and compare with `PIL.ImageChops.difference(...).getbbox() is None`. Both repos' triangle
-helpers were verified this way during the 2026-07-18 dedup, and the harness is reusable.
+Not the test suite — **the rendered pixels**. Render every affected plot before and
+after and compare with `PIL.ImageChops.difference(...).getbbox() is None`. Both repos'
+triangle helpers were verified this way during the 2026-07-18 dedup, and the harness is
+reusable.
