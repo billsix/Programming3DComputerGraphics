@@ -22,7 +22,7 @@ jupytext --to notebook src/programming3dcomputergraphics/notebooksrc/sampling.py
 # Dockerfile), not --system: --system targets /usr, which has no setuptools, so
 # the editable build fails.  The package must be importable for the ePiX figures,
 # which drive programming3dcomputergraphics.mathutils.  Matches loadpackages.sh.
-uv pip install --no-deps --no-index --no-build-isolation -e . --python "$(which python)"
+pip install --quiet --no-deps --no-index --no-build-isolation -e .
 
 # Render the book's ePiX figures (book/figures/epix/*.py) into _static/epix/ before
 # Sphinx runs.  These replaced the old gnuplot + matplotlib book figures; they need

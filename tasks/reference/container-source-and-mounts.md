@@ -25,7 +25,7 @@ live" needs a baked fallback so the image still runs when nobody mounts a repo o
 - **Own source** is baked with `COPY . /programming3dcomputergraphics` near the END of the Dockerfile (after the dnf/pip/TeX
   layers, so a source change rebuilds only the COPY + editable-install layers, not the expensive
   ones). `.dockerignore` keeps `.git`, `output/`, `*.tar`, and caches out of the baked tree.
-- A **build-time editable install** (`uv pip install --no-deps --no-index --no-build-isolation -e .`
+- A **build-time editable install** (`pip install --no-deps --no-index --no-build-isolation -e .`
   from `/programming3dcomputergraphics`) writes the editable finder into `/venv`, pointing at the path `/programming3dcomputergraphics`.
 - **The `/programming3dcomputergraphics` invariant is what makes both modes work.** The editable install always targets
   `/programming3dcomputergraphics`:
