@@ -1,7 +1,9 @@
 # Task: type-annotate the Code-the-Classics ports + document the pgzero_gl shim
 
 **Status:** Phases 0–3 + 5 DONE — shim documented/typed; **all 10 game ports (Vol 1 + Vol 2) typed & `ty`-clean, including aggressive local-variable annotations**. `ty check` enforced over the whole `pgzero_gl` + `vol1` + `vol2` tree in `format.sh`. **Task effectively complete** (Phase 4 enforcement done; ruff-on-games and `_smoketest.py` intentionally out of scope — see Phase 4 status).
+
 **Created:** 2026-06-28
+
 **Area:** `ports/codetheclassics/`
 
 ## Shim fidelity fixes (surfaced by play-testing, 2026-06-28/29)

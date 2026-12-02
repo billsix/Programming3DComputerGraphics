@@ -3,7 +3,9 @@
 **Status:** ✅ **ALL 5 Vol 2 games ported + render-verified 2026-06-24** (eggzy,
 avenger, beatstreets, kinetix, leadingedge). **Audio confirmed working on
 hardware 2026-06-25** (`just_playback`). Remaining: human play-feel pass.
+
 **Sibling task:** [`port-codetheclassics-vol1.md`](port-codetheclassics-vol1.md) — same job for Vol 1, **and owns the shared `pgzero_gl` shim this task builds on.**
+
 **Depends on:** Vol 1 Phase 1 (the shim must exist + be proven on boing first). ✅
 
 ## Progress (2026-06-24)

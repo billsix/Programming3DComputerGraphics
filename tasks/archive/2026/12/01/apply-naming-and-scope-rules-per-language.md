@@ -1,6 +1,7 @@
 # Apply the naming and scope rules, per language (bash)
 
 **Status:** done 2026-12-01 — no changes needed (overnight batch, branch `overnight-2026-12-01`)
+
 **Created:** 2026-11-25 (William Emerison Six <billsix@gmail.com>)
 
 ## What was done

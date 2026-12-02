@@ -1,8 +1,11 @@
 # Plan: fix `is_clockwise` infinite recursion (+ test)
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — fix + regression test `test_vec2_is_clockwise`; committed `5f38f18`.
+
 **Type:** code bug (mathutils).
+
 **Source finding:** `tasks/archive/2026/05/27/book-code-drift-ch1-6.md` item A1.
 
 ## Context

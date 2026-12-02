@@ -3,7 +3,9 @@
 **Part of:** `tasks/archive/2026/11/15/pgzero-gl-inline-strip-reextract.md` (umbrella) · **Followed:**
 `tasks/archive/2026/09/05/pgzero-gl-step2-strip-and-restructure.md` and the tightening pass
 `tasks/archive/2026/09/05/codetheclassics-tighten-games.md`
+
 **Branch:** `pgzero-gl-step3-reextract-library` (authorized batch: the agent committed; the maintainer merges).
+
 **Durable record:** `tasks/reference/code-the-classics-tightening.md` §9 (what is shared, what stays per game,
 why) and `tasks/reference/notable-subsystems.md` §4a (the modules).
 

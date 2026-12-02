@@ -1,8 +1,11 @@
 # Plan: fix bugs in referenced demo code (demo14, demo21)
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — demo14 `zero` + demo21 `os`/`sys` imports; committed `5f38f18`.
+
 **Type:** code (demos).
+
 **Found during:** ch13–15 and ch19–21 drift audits. Both verified.
 
 ## Bugs + fixes

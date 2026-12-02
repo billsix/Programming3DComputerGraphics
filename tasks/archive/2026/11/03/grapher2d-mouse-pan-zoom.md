@@ -2,7 +2,9 @@
 
 **Status:** done (2026-11-03) — implemented and headless-verified. The drag/wheel interaction on a
 real display is the maintainer's pass (Bill verifies display-requiring things).
+
 **Completed:** 2026-11-03 (William Emerison Six <billsix@gmail.com>, with Claude Opus 4.8)
+
 **Part of:** the graphing-calculator work — base graphers under
 `src/modelviewprojection/graphingcalculator/`
 (`tasks/archive/2026/11/03/graphing-calculator-2d-3d.md`).

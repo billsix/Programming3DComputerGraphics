@@ -1,6 +1,7 @@
 # Software rasterizer: framebuffer in perspective + clockwise winding test
 
 **Status:** declined 2026-12-01
+
 **Started:** 2026-09-17 (William Emerison Six <billsix@gmail.com>), split out from
 `tasks/archive/2026/09/17/framebuffer-in-perspective.md` on its completion.
 

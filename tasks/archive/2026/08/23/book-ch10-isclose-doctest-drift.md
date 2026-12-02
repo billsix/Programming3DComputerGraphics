@@ -1,10 +1,14 @@
 # ch10 book doctests use the pre-0.0.15 `is_close` (renamed + tolerances changed)
 
 **Status:** complete
+
 **Completed:** 2026-08-23 (William Emerison Six <billsix@gmail.com>). All 4 sites fixed and
 verified `True` against a throwaway `gacalc==0.0.16` venv.
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-08-13
 
 ## Context

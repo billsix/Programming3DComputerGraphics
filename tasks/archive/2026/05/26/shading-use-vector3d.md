@@ -1,6 +1,7 @@
 # Plan: refactor shading helpers to use Vector3D / mathutils
 
 **Status:** complete
+
 **Completed:** 2026-05-27 (commit `b65348b`) — Finding 1 done: `_face_normal`
 computes via `mathutils.find_normal` + normalize (bit-equivalent to the old
 formula, max diff 2.2e-16; tuple return kept, callers unchanged; ruff/compile/
@@ -8,6 +9,7 @@ pytest green). Finding 2 (`light_dir_ws` return type): **left as a tuple** (no
 change — GL-boundary value whose callers index it); the broader "take/return
 `Vector3D`" direction is tracked separately in
 [`face-normal-vector3d-io.md`](face-normal-vector3d-io.md).
+
 **Type:** refactor of `src/modelviewprojection/shading.py`.
 
 ## Context

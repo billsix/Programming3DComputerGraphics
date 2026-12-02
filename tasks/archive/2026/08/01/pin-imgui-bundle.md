@@ -7,6 +7,7 @@ chosen over a range because the failure this prevents was silent wheel *drift*; 
 to `>=1.92.801,<...` later if desired. **Final check remains Bill's host `make image` +
 one imgui demo launch** (the failure mode is at import/window-setup, so a single launch
 confirms it).
+
 **Created:** 2026-07-30
 
 ## Why

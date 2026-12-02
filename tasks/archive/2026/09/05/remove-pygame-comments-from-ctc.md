@@ -4,8 +4,11 @@
 the comment strip runs as one of that umbrella's three per-game concerns. This doc stays as the
 comment-concern checklist (the ~987-mention breakdown, the comments-only-never-identifiers rule) and
 is archived as subsumed once every game's comments are done. Not an independent actionable task.
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Progress (2026-09-05):** boing + boing_gl1 DONE inside the tighten pilot (67 → 2 mentions; the 2
 are the `PGZERO_MAX_FRAMES` harness env var). **Open Q1 decided by Fable:** the
 `# ===== pgzero_gl/<mod>.py =====` banners are replaced NOW by plain `# ===== engine: <what> =====`

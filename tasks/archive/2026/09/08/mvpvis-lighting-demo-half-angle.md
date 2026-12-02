@@ -11,11 +11,16 @@ marker exists in `ports/`. Everything below is kept as the record of the origina
 (Superseded status line follows.)
 
 **Status:** blocked
+
 **Priority:** 7
+
 **Difficulty:** 5
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
+
 **Blocked on:** maintainer answers the Open questions below (new demo vs overlay; what the half-angle
 vectors show; relationship to demo22 lighting).
+
 **Recheck:** the Open questions below are answered (maintainer-gated; `/recheck-blocked` surfaces it).
 
 ## Goal

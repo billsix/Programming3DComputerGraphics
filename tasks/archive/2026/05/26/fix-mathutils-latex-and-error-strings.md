@@ -1,8 +1,11 @@
 # Plan: fix mathutils LaTeX-repr bugs + error-string typos
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — "Not invertible" typo fixed (lines 629/728); `uniform_scale` & `scale_non_uniform_2d` inverse LaTeX corrected; and per Bill's later request all three scale inverses (`uniform_scale`, `scale_non_uniform_2d`, `scale_non_uniform_3d`) now render `\frac{1}{m}` (3D converted from decimal reciprocals for consistency).
+
 **Type:** code (mathutils).
+
 **Found during:** ch07–09 / ch10–12 drift audit. All verified by reading the source.
 
 ## Context

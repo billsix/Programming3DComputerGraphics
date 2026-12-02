@@ -4,6 +4,7 @@
 since; Phase 4 (the book) RELOCATED to `tasks/book-rotate-prose-update.md`
 (which grew out of the 2026-07-09 plane_rotation adoption and now carries
 the full book-catch-up scope).
+
 **Started:** 2026-06-07
 
 > ## ▶ RESUME HERE — Phase 4: update the book

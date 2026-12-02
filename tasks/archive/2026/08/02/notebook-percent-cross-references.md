@@ -1,7 +1,9 @@
 # Percent-notebook ↔ Sphinx cross-references (labelled sections, RST hyperlinks)
 
 **Status:** complete
+
 **Completed:** 2026-08-02
+
 **Created:** 2026-08-02
 
 (Ongoing per-section labelling + inbound `:ref:` links are Bill's manual, as-needed

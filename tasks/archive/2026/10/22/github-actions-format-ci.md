@@ -5,9 +5,13 @@ Actions run is **confirmed green on GitHub**, 2026-09-18). Phase 2 (releases) is
 `tasks/github-actions-release-ci.md` and awaits the maintainer's test; a `make release` tag target
 (ported from geometricalgebra) was added to cut it. Cross-project replication done for
 geometricalgebra.
+
 **Priority:** 5
+
 **Difficulty:** 4
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
+
 **Phase 1 implemented:** 2026-09-17; **confirmed green on GitHub:** 2026-09-18 (William Emerison Six
 <billsix@gmail.com>).
 

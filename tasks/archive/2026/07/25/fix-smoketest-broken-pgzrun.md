@@ -2,6 +2,7 @@
 
 **Status:** **DONE 2026-07-25.** `_smoketest.py` renders again; verified on 6 games
 (both renderer backends). See "Resolution".
+
 **Created:** 2026-07-23 (surfaced while verifying the frozen-vector rebind migration —
 the smoke test was the intended render gate and couldn't run)
 

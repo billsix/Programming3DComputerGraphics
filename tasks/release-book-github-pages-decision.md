@@ -3,7 +3,9 @@
 **Status:** needs maintainer decision (a cold-start question for William Emerison Six
 <billsix@gmail.com>, who asked to learn what GitHub Pages is before deciding; raised 2026-09-19). Split
 out of `tasks/archive/2026/11/04/release-standalone-book-assets.md`. No work until you pick an option below.
+
 **Priority:** 6
+
 **Difficulty:** 3 (a small deploy workflow if yes)
 
 **Update 2026-11-24:** the course is moving to a new repository, `github.com/billsix/Programming3DComputerGraphics` (task

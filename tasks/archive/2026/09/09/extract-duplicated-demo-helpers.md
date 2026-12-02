@@ -5,7 +5,9 @@
 done today; `shading.py`, `windowing.py`, `clipping.py` and `axes.py` landed 2026-05/06 and
 have been committed since the 2026-06-03 restructure
 (`tasks/archive/2026/06/03/restructure-directories.md`).
+
 **Priority:** 5
+
 **Difficulty:** 5
 
 ## BLUF

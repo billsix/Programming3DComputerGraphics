@@ -1,6 +1,7 @@
 # Simplify coefficient access now that gacalc products type precisely
 
 **Status:** complete
+
 **Completed:** 2026-07-22
 Created 2026-07-21. Unblocked by gacalc 0.0.12 (on PyPI + GitHub) carrying the operator overloads.
 

@@ -1,6 +1,7 @@
 # Coordinate-system demo: make the origin subject to the depth buffer
 
 **Status:** done 2026-12-01 — already met; nothing was changed (overnight batch, branch `overnight-2026-12-01`)
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>: *"Coordinate system demo, origin should be subject to
 depth buffer."*)
 

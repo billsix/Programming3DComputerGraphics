@@ -1,8 +1,11 @@
 # Apply the Python coding standard to modelviewprojection
 
 **Status:** done 2026-10-12 (William Emerison Six <billsix@gmail.com>). Archived.
+
 **Priority:** 4
+
 **Difficulty:** 6
+
 **Created:** 2026-07-18
 
 ## BLUF

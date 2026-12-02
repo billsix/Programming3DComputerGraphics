@@ -1,7 +1,9 @@
 # Trim modelviewprojection's CLAUDE.md (46,827 B ≈ 11.7K tok, loaded every session)
 
 **Status:** Done — trimmed 2026-09-13 (archived 2026-09-14)
+
 **Priority:** 3
+
 **Difficulty:** 3
 
 ## Result (2026-09-13)

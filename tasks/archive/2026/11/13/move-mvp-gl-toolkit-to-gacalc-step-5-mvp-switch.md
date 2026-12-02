@@ -1,9 +1,11 @@
 # Step 5: switch mvp to the Cayley graph, GL toolkit and graphers that now live in gacalc
 
 **Done:** 2026-11-13. **Created:** 2026-11-13 (William Emerison Six <billsix@gmail.com>).
+
 **Part of:** gacalc's umbrella, github.com/billsix/geometricalgebra
 `tasks/archive/2026/11/13/move-mvp-gl-toolkit-to-gacalc.md`. Its "What moved", Decisions and
 "Notes for step 5" hold the cross-step reasoning; this was the only step whose work was in mvp.
+
 **Depends on:** gacalc steps 1 to 4 (records in geometricalgebra
 `tasks/archive/2026/11/13/move-mvp-gl-toolkit-to-gacalc-step-{1,2,3,4}-*.md`), released as gacalc
 0.1.1.

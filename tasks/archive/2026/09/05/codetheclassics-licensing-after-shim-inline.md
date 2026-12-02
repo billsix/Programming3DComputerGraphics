@@ -1,8 +1,11 @@
 # Code-the-Classics licensing after the shim inline/re-extract
 
 **Status:** DONE + ARCHIVED 2026-09-05 — every one of the eleven game files carries the BSD-2-Clause dual-© header (applied game by game inside the tightening pass, vol 2 as © 2024) and `ports/codetheclassics/LICENSE` states the inlined engine's licence; the only remainder, the fate of the LGPL shim source under `src/modelviewprojection/pgzero_gl/`, belongs to `tasks/archive/2026/11/15/pgzero-gl-step3-reextract-library.md`.
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Progress (2026-09-05):** the header pass is **folded into the per-game tightening pass**
 (`tasks/archive/2026/09/05/codetheclassics-tighten-games.md`) — each game gets its BSD-2-Clause dual-© header as it
 is tightened. **Done:** `boing.py`, `boing_gl1.py`; `ports/codetheclassics/LICENSE` now states the

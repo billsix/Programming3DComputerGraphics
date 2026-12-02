@@ -3,7 +3,9 @@
 **Status:** DONE 2026-09-05 — decided by the maintainer and implemented in all six tightened
 games (see "Decision" below); archived. The shared shim under `src/modelviewprojection/pgzero_gl/`
 is untouched (step 3 of the inline initiative decides its fate).
+
 **Priority:** 6
+
 **Difficulty:** 3
 
 ## BLUF

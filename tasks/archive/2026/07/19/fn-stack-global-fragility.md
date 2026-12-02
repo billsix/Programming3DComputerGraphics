@@ -2,7 +2,9 @@
 
 **Status:** **DONE 2026-07-19 — fixed via F (add the missing top-level `__init__.py`),
 in BOTH repos.** The root cause was a packaging omission, not the global itself.
+
 **Created:** 2026-07-19
+
 **Found by:** a doctest that passed under one runner and failed under another (see
 Symptom). Not currently biting production code.
 

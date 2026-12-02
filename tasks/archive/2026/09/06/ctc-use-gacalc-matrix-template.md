@@ -5,7 +5,9 @@ forms on `ComposableFunction`, implemented 2026-09-06; record
 `tasks/archive/2026/09/06/matrix-template-compile-once.md` in `github.com/billsix/geometricalgebra`).
 Unblocked by the maintainer 2026-09-06 ("I'll make a release of geometricalgebra today"); step 1
 below is that release + the pin bump (PyPI was at 0.0.19 when this was written).
+
 **Priority:** 4
+
 **Difficulty:** 3
 
 ## BLUF

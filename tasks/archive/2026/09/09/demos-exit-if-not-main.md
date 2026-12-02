@@ -8,7 +8,9 @@ does *not* reshape the demos into `if __name__ == "__main__":` blocks →
 `tasks/reference/code-the-classics-tightening.md` §3. The one-shot codemod
 (`tasks/adhoc/demos-exit-if-not-main/add_main_guard.py`) was removed with this archive; it survives
 in the work commit `0db11d26`.
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## BLUF

@@ -23,8 +23,11 @@ rename). Ready to archive once batch 7 is committed.
 **Remaining:** batch 7 (below) — Bill's call; and the containerized `make test` + `make html`
 gate (re-confirms; the change is pure type-renaming, and the one container-only risk — marker
 resolution — is already proven).
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Created:** 2026-08-13
 
 **Decision (2026-08-13): direct-import / module-qualify, NOT facade-alias.** A facade-alias

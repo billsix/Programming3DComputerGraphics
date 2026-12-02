@@ -2,7 +2,9 @@
 
 **Status:** **DECIDED and DONE 2026-07-19 — Design A (keep the implicit global, make it
 honest).** Bill weighed the options and chose to keep the short call site.
+
 **Created:** 2026-07-18
+
 **Requested by:** Bill, 2026-07-18 — "analyze how I do the matplotlib plotting with
 threading global axes through. I don't really like the design but I don't know what else
 to do"

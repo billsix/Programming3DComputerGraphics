@@ -3,7 +3,9 @@
 **Status:** deferred 2026-04-30. Bill verified the cylinder+cone axes look
 correct on hardware; current shading is flat. He wants the lighted look
 from the source demo eventually, just not today.
+
 **Priority:** 8
+
 **Difficulty:** 4
 
 *(Paths de-staled 2026-09-08: this doc predates the 2026-06-03 restructure, so it said

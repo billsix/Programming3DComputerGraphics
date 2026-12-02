@@ -2,8 +2,11 @@
 
 **Status:** done 2026-10-12 (William Emerison Six <billsix@gmail.com>) — remaining
 polish tracked in `tasks/review-epix-figure-migration.md`
+
 **Priority:** 6
+
 **Difficulty:** 7
+
 **Created:** 2026-10-11 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

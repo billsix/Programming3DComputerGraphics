@@ -1,7 +1,9 @@
 # myriapod: a named local `rotate_90_degrees` over the raw `* e_12`
 
 **Status:** IMPLEMENTED 2026-09-04 (branch `codetheclassics-gl1-and-space-refactors`) — byte-identical (frame-180 AE=0), ruff+ty clean.
+
 **Priority:** 6
+
 **Difficulty:** 2
 
 ## BLUF

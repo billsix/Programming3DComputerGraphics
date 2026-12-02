@@ -1,6 +1,7 @@
 # Fix demo01's empty `import first module` doc-region (Sphinx anchor warning)
 
 **Status:** complete
+
 **Completed:** 2026-07-23 — moved `# doc-region-end import first module` in
 `src/modelviewprojection/demos/demo01.py` from *above* the imports to *below* them, so the region now
 contains `import sys` / `import typing` / `import glfw` / `import OpenGL.GL as GL` (the block the ch01

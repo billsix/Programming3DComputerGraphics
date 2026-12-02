@@ -1,9 +1,13 @@
 # Tighten beatstreets (Code the Classics vol 2)
 
 **Status:** DONE + ARCHIVED 2026-09-05 — frame 180 AE=0 vs HEAD, 1500-frame input trace structurally identical, ruff + ty clean, 104 tests (one of them caught a real trap, below); staged (maintainer commits). **One deliberate visible deviation: the post-intro fade now fades** (see the work record). Audio and gamepad unverified by harness — play-test.
+
 **Priority:** 6
+
 **Difficulty:** 7
+
 **Part of:** `tasks/archive/2026/09/05/codetheclassics-tighten-games.md` · **Depends on:** `tasks/archive/2026/09/05/codetheclassics-tighten-kinetix.md` (vol2 engine) · **Next:** none (umbrella archives after this)
+
 **Engine family:** vol2 (≡ eggzy/leadingedge engine, −1 line offset). Alias line 53 `_text = audio = joystick = surface` — `gldraw`, `transform`, `mask` unreachable. **Keeps the full `_Mixer` (`find_channel`/`get_busy`, 4297)** — but see the trap below.
 
 ## BLUF
@@ -35,6 +39,7 @@ get_volume` (the `.stop()`/`.set_volume()` hits 4408/4427/4338 are on the scoote
 `_RectBase.contains/move/move_ip/inflate/copy`, `_Music.play_once/get_volume/fadeout`,
 `Screen.clear/bounds`, `Renderer.set_clip`/`_Surface.set_clip`, `_Painter.filled_circle`,
 `Image.from_rgba/get_rect`, `_Loader.values/clear`, `audio.available`.
+
 **Runtime-dead by design:** `mixer.find_channel()` 2619 returns `None`, so `EnemyScooterboy.
 scooter_sound_channel` 4297 is always `None` and every guarded branch (4299, 4338, 4352, 4390,
 4408, 4427) never runs; `Game.shutdown` 5718 loops `enemy.died()` only for that channel. Decide:

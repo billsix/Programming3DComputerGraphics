@@ -2,9 +2,13 @@
 
 **Status:** DONE 2026-09-05 (Fable session) — all gates green, staged; archived. Play-test audio
 (mixer stripped to no-arg plays + looping music) when convenient.
+
 **Priority:** 3
+
 **Difficulty:** 4
+
 **Part of:** `tasks/archive/2026/09/05/codetheclassics-tighten-games.md` · **Depends on:** `tasks/archive/2026/09/05/codetheclassics-tighten-cavern.md` (same engine family) · **Next:** `tasks/archive/2026/09/05/codetheclassics-tighten-bunner.md`
+
 **Engine family:** vol1-minimal — `myriapod.py:1-1936` ≡ `cavern.py:1-1936` (only lines 8, 25, 36, 41–42, 1512, 1918–1922 differ, all doc text). **Engine: `python tasks/adhoc/codetheclassics-tighten-games/splice_vol1_engine.py myriapod Myriapod <keys>`; hand-tighten only the game half.**
 
 ## BLUF

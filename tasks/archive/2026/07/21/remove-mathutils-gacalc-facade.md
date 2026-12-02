@@ -4,6 +4,7 @@
 import gacalc directly; `mathutils` keeps only its mvp-local helpers.
 
 **Created:** 2026-07-20
+
 **Requested by:** Bill, 2026-07-20 — "get rid of that reexporting; anything that can
 reference gacalc as-is should import it directly, there's no reason for the facade.
 Obviously, stuff that's not reexported stays, the module should still exist."

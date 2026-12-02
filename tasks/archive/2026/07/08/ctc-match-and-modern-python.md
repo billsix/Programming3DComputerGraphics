@@ -10,6 +10,7 @@ composition uses ints/format-strings, not enum values); **`typing.Self`**
 applied to the shim's `Rect.move/inflate/copy` (they construct via
 `self.__class__`, so ZRect correctly gets ZRect back — Self was NOT applied
 to Vector2/Vector3.copy, which hardcode their own constructors).
+
 **Created:** 2026-07-08
 
 ## Progress (2026-07-08)

@@ -1,8 +1,11 @@
 # Plan: fix "method" vs "function" wording (cross-cutting)
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — `rotate_around` "method"→"function" (ch08:65,128; ch09:80); `modelspace_to_ndc`→`modelspace_to_ndc_fn` (ch16:184,234,486); `camera_space_to_ndc_space_fn`→`cs_to_ndc_space_fn` (ch16:231, ch17:310). Verified the names against the code (`cs_to_ndc_space_fn` is the mathutils function the ch17 `literalinclude` pulls; `modelspace_to_ndc_fn` is the FunctionStack method the demos call). Left "method chaining" (ch09:73, ch16:232) alone — legitimate term.
+
 **Type:** book prose (terminology).
+
 **Found during:** ch08/09, ch10, ch16 audits. A recurring stale framing.
 
 ## Context

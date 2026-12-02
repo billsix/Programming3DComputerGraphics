@@ -1,6 +1,7 @@
 # Move keyboard-driven rendering options to imgui controls (SuperBible ports)
 
 **Status:** complete
+
 **Completed:** 2026-06-01
 
 All 18 demos converted (16 GROUP A + fogged + multisample); structurally

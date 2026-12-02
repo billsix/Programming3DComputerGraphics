@@ -1,7 +1,9 @@
 # Expand the glossary from the whole book, with accessible external references
 
 **Status:** complete
+
 **Completed:** 2026-08-02
+
 **Created:** 2026-08-02
 
 Completed work record. The reusable **how-to** (definition voice, the source-accessibility

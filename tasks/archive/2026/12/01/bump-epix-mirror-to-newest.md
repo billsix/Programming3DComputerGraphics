@@ -1,6 +1,7 @@
 # Bump `EPIX_COMMIT` to the newest epix-mirror, the same commit geometricalgebra pins
 
 **Status:** done 2026-12-01 (overnight batch, branch `overnight-2026-12-01`)
+
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>: "make a task in geometricalgebra and
 Programming3DComputerGraphics to update to newest epix-mirror")
 

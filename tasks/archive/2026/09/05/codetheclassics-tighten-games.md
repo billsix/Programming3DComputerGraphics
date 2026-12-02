@@ -5,7 +5,9 @@ behind the byte-identical frame gate and a 1500-frame input trace, ruff + ty cle
 maintainer play-tested them the same day ("seem good to go") and committed. The standard the pass set
 is `tasks/reference/code-the-classics-tightening.md` — read that before touching any game. The story of
 the pass, in order, is under "How it went"; the numbers under "Outcome".
+
 **Priority:** 1
+
 **Difficulty:** 7
 
 ## BLUF

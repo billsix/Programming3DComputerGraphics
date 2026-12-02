@@ -1,7 +1,9 @@
 # mvpViz demos fail when focusing on an object — root cause + fix plan
 
 **Status:** complete (mvp scope — focus crash fixed & verified; gacalc-side improvement tracked separately in `[[magnitude-numeric-for-numeric-input]]`)
+
 **Completed:** 2026-06-13
+
 **Created:** 2026-06-13
 
 ## Symptom

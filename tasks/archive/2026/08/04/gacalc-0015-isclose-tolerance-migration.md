@@ -5,7 +5,9 @@
 convention per `approximate-float-equality.md`). Bill confirmed the zero-tolerance default is
 intentional; callers state their tolerance. `pytest` green — **51 passed** against gacalc 0.0.15.
 Staged (`test_mathutils.py`, `test_cayley_graph.py`, `test_cayley_scene.py`).
+
 **Priority:** high — `pytest` is red on master (resolved)
+
 **Difficulty:** 2
 
 ## Problem

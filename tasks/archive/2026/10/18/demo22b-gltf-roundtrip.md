@@ -1,9 +1,13 @@
 # demo22b — the demo22 scene, round-tripped through a glTF file
 
 **Status:** done — implemented 2026-10-18 (William Emerison Six <billsix@gmail.com>)
+
 **Priority:** 6
+
 **Difficulty:** 7
+
 **Created:** 2026-06-29
+
 **Area:** `src/modelviewprojection/demos/demo22b/` (new), `requirements.txt`, Dockerfile/Makefile dep-sync, book (later)
 
 ## Goal

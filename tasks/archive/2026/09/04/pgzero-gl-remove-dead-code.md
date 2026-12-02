@@ -1,7 +1,9 @@
 # pgzero_gl — remove the always-dead pgzero-fidelity code
 
 **Status:** DONE — implemented & verified 2026-09-04 (see Result below)
+
 **Priority:** 3
+
 **Difficulty:** 3
 
 ## Result (2026-09-04)

@@ -1,8 +1,11 @@
 # Bring mvp's Makefile/Dockerfile onto the standard container template
 
 **Status:** done — 2026-10-22 (William Emerison Six <billsix@gmail.com>).
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Created:** 2026-10-12 **Updated:** 2026-10-22 (William Emerison Six <billsix@gmail.com>)
 
 ## What this was

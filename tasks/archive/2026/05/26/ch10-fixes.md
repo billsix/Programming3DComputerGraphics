@@ -10,6 +10,7 @@ matches the built-in `inverse()` (via `.isclose()` for float-robustness). The
 sequence case shows `compose([f1, f2])` ⇒ `compose([inverse(f2), inverse(f1)])`,
 matching the `(A*B)⁻¹ = B⁻¹*A⁻¹` note above it. Verified: `python -m doctest
 book/docs/ch10.rst` passes (ch05 too). **Type:** book prose + doctests.
+
 **Source:** ch10–12 drift audit (verified: `camera.x/y` prose; doctest blocks).
 
 ## Findings + changes (`book/docs/ch10.rst`)

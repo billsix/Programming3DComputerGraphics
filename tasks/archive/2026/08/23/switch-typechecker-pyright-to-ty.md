@@ -1,10 +1,13 @@
 # Switch the type checker from pyright to ty (single checker: ty)
 
 **Status:** complete
+
 **Completed:** 2026-08-23 (William Emerison Six <billsix@gmail.com>). ty wired as the active emacs
 LSP and **verified working interactively by Bill**; pyright + its `libatomic` dep + the `lsp-pyright`
 MELPA entry then removed.
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## Motivation

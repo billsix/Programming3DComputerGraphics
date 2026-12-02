@@ -5,7 +5,9 @@
 `tasks/archive/2026/09/06/add-quarter-turn-to-g2.md` in github.com/billsix/geometricalgebra).
 Unblocked by the maintainer 2026-09-06; step 1 below is the gacalc release itself (PyPI was at
 0.0.19 when this was written — 0.0.20, a PATCH bump, is the one to pin).
+
 **Priority:** 4
+
 **Difficulty:** 2
 
 ## BLUF

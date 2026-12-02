@@ -8,6 +8,7 @@ git stash). **COMPLETE: Bill boot-tested games in-container and committed 2026-0
 (covers this diff plus the formatting + honest-imports waves); the
 authoritative in-container format.sh gate was kicked off the same day
 (result in session summary).
+
 **Created:** 2026-07-08
 
 ## Progress + pattern rules (established on boing, refined on bunner)

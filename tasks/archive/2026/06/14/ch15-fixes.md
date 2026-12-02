@@ -1,6 +1,7 @@
 # Plan: ch15 (depth buffer) fixes
 
 **Status:** planned. **Type:** book prose. **Effort:** small.
+
 **Source:** ch13–15 drift audit.
 
 ## Findings + changes (`book/docs/ch15.rst`)

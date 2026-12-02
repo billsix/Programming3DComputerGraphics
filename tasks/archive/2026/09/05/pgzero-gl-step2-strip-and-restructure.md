@@ -1,7 +1,9 @@
 # Step 2 — per game: strip the dead slice, restructure, and absorb the loop
 
 **Status:** DONE — all 10 games converted, every one frame-180 byte-identical, ty+ruff clean (2026-09-04). Awaiting maintainer commit + play-test. Then step 3 (re-extract).
+
 **Priority:** 6
+
 **Difficulty:** 7
 
 > **Behavior-preservation is already tooled.** Step 1 built `tasks/adhoc/pgzero-gl-inline/capture_frame.py` +

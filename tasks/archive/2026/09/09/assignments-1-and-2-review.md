@@ -6,8 +6,11 @@ book-cross-reference one to its own task, `tasks/book-link-chapters-to-assignmen
 reference-solutions one to `CLAUDE.md` › Assignments, where it is
 recorded as undecided alongside the fact that nothing currently runs these files — which is how
 `demo02/vec1.py` stayed broken for a month.
+
 **Priority:** 6
+
 **Difficulty:** 4
+
 **Created:** 2026-09-09, carrying the unfinished half of `assignments-review.md` (archived
 `tasks/archive/2026/09/09/assignments-review.md`) when assignment 3 was finished and that task
 closed. The questions below are the originals, from Bill 2026-07-09: *"Take a look at the

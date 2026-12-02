@@ -1,7 +1,9 @@
 # Write the book's functions as `f(x; constants)`, as geometricalgebra's book does
 
 **Status:** done 2026-12-01 (overnight batch, branch `overnight-2026-12-01`)
+
 **Created:** 2026-12-01 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** github.com/billsix/geometricalgebra, `tasks/archive/2026/12/01/function-notation-general-input-x.md`; its rules
 are that repository's `tasks/reference/function-notation.md`.
 

@@ -8,6 +8,7 @@ lives in multivariate-math), `tests/test_crossproduct.py` (imported the
 demo). Repo-wide grep: zero remaining references. **`ty check src` went
 79 → 0** (better than the predicted 76). pytest 60 passed. Staged,
 uncommitted. The two dependent task docs archived as superseded-by-mvm.
+
 **Created:** 2026-07-08
 
 ## Goal (Bill, 2026-07-08)

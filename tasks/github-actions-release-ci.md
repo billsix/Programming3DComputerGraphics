@@ -4,8 +4,11 @@
 granted); **NEEDS THE MAINTAINER TO TEST** (registry auth, tag trigger, GitHub Release creation,
 and the full book build cannot be exercised in the sandbox — see "What is verified vs. needs
 testing").
+
 **Priority:** 5
+
 **Difficulty:** 5
+
 **Started:** 2026-09-17 (William Emerison Six <billsix@gmail.com>) — spawned from
 `tasks/archive/2026/10/22/github-actions-format-ci.md` (Phase 1) on its completion, per that task's plan.
 

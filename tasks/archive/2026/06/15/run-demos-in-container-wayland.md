@@ -1,6 +1,7 @@
 # Run the GUI demos inside a container (avoid X11 link/display errors; try Wayland)
 
 **Status:** complete
+
 **Completed:** 2026-06-15
 
 Wayland mechanism FOUND, WIRED IN, and the first attempt's crash FIXED

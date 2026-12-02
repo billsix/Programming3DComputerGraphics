@@ -1,6 +1,7 @@
 # Cube-map reflection on the sphere doesn't update as the camera moves
 
 **Status:** complete
+
 **Completed:** 2026-06-01
 
 Fix applied across the four suspect files. Sweep finished 2026-06-01.

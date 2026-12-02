@@ -9,7 +9,9 @@ whether it was the same effort as the others. Their factual halves were answered
 `tasks/reference/lighting-and-shading.md` (written the same day, after them); what remained in all
 three was one scope conversation, which is what this task is. The originals are archived at
 `tasks/archive/2026/09/08/`.
+
 **Priority:** 6
+
 **Difficulty:** 5
 
 ## BLUF

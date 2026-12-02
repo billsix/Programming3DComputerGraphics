@@ -1,7 +1,9 @@
 # Bind-mount the build-only scripts into the `RUN` that uses them
 
 **Status:** done 2026-12-01 (overnight batch, branch `overnight-2026-12-01`)
+
 **Created:** 2026-11-26
+
 **Source:** github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md` (the
 research and its measurements)
 

@@ -1,6 +1,7 @@
 # Wrap long numeric-data lists in dataclasses for readability
 
 **Status:** done 2026-12-01 (overnight batch, branch `overnight-2026-12-01`)
+
 **Started:** 2026-11-03 (William Emerison Six <billsix@gmail.com>)
 
 ## What was done

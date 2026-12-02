@@ -1,6 +1,7 @@
 # Cayley-graph visualizations — make the graph a first-class data structure
 
 **Status:** complete
+
 **Completed:** 2026-06-03
 
 > Consolidated summary of the 2026-06-02/03 work. (This replaces five

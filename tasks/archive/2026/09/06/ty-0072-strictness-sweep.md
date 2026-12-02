@@ -1,8 +1,11 @@
 # ty 0.0.72 strictness sweep — 74 new errors from the toolchain, not from code changes
 
 **Status:** DONE + ARCHIVED 2026-09-06 — `make format` exits 0 under ty 0.0.74 + gacalc 0.0.19 (image rebuilt for the pin); the 36 invariance errors cleared with the pin, and the only fallout was two now-unused blanket `# ty: ignore`s on demo07's `@` compositions (removed; ruff reflowed the two book lines). 104 tests.
+
 **Priority:** 3
+
 **Difficulty:** 5
+
 **Created:** 2026-08-31
 
 ## BLUF

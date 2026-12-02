@@ -4,8 +4,11 @@
 (parallel) shadow** — not the point-light perspective variant. Design rationale
 harvested to `tasks/reference/design-decisions.md` › "The matrix / function stack".
 (Module is `matrix_stack.py` now, not the old `pyMatrixStack`.)
+
 **Priority:** 5
+
 **Difficulty:** 4
+
 **Completed:** 2026-08-03
 
 **Reference implementation already in the codebase:** `chapt01/block/Block.py` has working inline `get_plane_equation()` and `make_planar_shadow_matrix(plane_eq, light_pos)` that returns a column-major flat 16-element numpy array, used via `glMultMatrixf`. Match those formulas (taken directly from `math3d.cpp:1026`) when implementing the `pyMatrixStack` version. The chapt01/block helpers will eventually be replaceable by `from modelviewprojection.mathutils import plane_equation` (Tier-1 task #5) and `from modelviewprojection.pyMatrixStack import planar_shadow` (this task) — until then the ports keep their inline copies.

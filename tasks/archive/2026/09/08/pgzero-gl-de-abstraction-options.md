@@ -16,6 +16,7 @@ write-up is `tasks/reference/gacalc-transforms-in-the-renderer.md`. Note also th
 `file:line` references below point at the shared shim as it stood before the inline.
 
 **Priority:** 5
+
 **Difficulty:** 4
 
 ## BLUF

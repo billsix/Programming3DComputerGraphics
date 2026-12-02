@@ -1,8 +1,11 @@
 # Code-the-Classics: the GL-resource factories become classmethods on their dataclasses
 
 **Status:** DONE + ARCHIVED 2026-09-06 — codemod applied to all eleven files (34 factories moved: 3 per vol1 file, 3–4 per vol2), idempotent (second run: 0 changes); every frame gate AE=0 vs HEAD, all nine input traces identical (1500 frames each), ruff + ty clean, 104 tests; staged (the maintainer commits). Reference doc §1b records the rationale.
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Origin:** the maintainer's question (2026-09-05) "how do you flag to the programmer not to invoke the constructor directly but the factory?" — answered: Python has no private constructors; the standard signal is the classmethod alternative constructor (`dict.fromkeys`, `datetime.fromtimestamp`, `Path.home()`, `int.from_bytes`).
 
 ## BLUF

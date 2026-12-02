@@ -17,8 +17,11 @@ cylinder builder + the demo22 line replicated); sign identity `(a∧b).dual() ==
 proven symbolically. NOTE: `make format`'s ty half fails with 74 errors that are **toolchain
 drift** (the rebuilt image pulled the stricter ty 0.0.72), not from this change — tracked
 separately in `tasks/archive/2026/09/06/ty-0072-strictness-sweep.md`.
+
 **Priority:** 3
+
 **Difficulty:** 4
+
 **Created:** 2026-08-31
 
 ## BLUF

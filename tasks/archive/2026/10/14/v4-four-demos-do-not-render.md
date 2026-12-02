@@ -2,7 +2,9 @@
 
 **Status:** done 2026-10-14 (William Emerison Six <billsix@gmail.com> requested it 2026-10-14 and
 authorized committing for the session)
+
 **Priority:** 9
+
 **Difficulty:** 1
 
 ## BLUF

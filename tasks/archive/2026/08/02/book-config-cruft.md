@@ -2,6 +2,7 @@
 
 **Status:** DONE 2026-08-02 (items 1–4 applied; item 5 glossary entries
 **drafted** — Bill to refine in his voice). `make html` is Bill's final gate.
+
 **Created:** 2026-07-30
 
 ## Item 5 (2026-08-02): glossary entries drafted

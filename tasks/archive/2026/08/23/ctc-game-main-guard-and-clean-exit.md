@@ -1,6 +1,7 @@
 # CtC games: guard `go()` behind `if __name__ == "__main__"` + exit cleanly
 
 **Status:** complete
+
 **Completed:** 2026-08-23 — all three parts done and **Bill-verified on his hardware**: Cavern and
 boing (he checked all the games) exit cleanly on Esc. The third bug was the meaty one — Bill
 reported Cavern: pressing Esc closes the window but **the process hangs**. Root cause: the runner's

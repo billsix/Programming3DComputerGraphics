@@ -1,7 +1,9 @@
 # Bring mvp's `image-export` / `image-import` up to the standard convention
 
 **Status:** complete — 2026-06-13
+
 **Created:** 2026-06-13
+
 **Completed:** 2026-06-13
 
 > **Done:** Makefile `image-export`/`image-import` now use `$(CONTAINER_CMD)` and are each `.PHONY`;

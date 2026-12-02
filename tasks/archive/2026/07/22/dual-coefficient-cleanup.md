@@ -1,6 +1,7 @@
 # Simplify `find_normal`'s dual coefficient reads once gacalc `dual()` types precisely
 
 **Status:** complete
+
 **Completed:** 2026-07-22 (gacalc 0.0.13 released, mvp pin bumped, `find_normal` simplified). Follow-on
 to `tasks/archive/2026/07/22/precise-product-types-coefficient-cleanup.md` (the one site that task had to leave alone).
 

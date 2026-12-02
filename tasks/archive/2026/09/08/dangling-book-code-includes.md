@@ -31,6 +31,7 @@ left open has since closed, verified 2026-09-08:
   when it ships, restore the two listings here and bump the pin + `ARG` together.
 
 **Priority:** 6
+
 **Difficulty:** 3
 
 ## What was done 2026-07-20 (the sdist wiring + linking)
@@ -103,6 +104,7 @@ anchor -> gacalc region name; captions -> `gacalc/<mod>.py`):
    different version than the code runs.
 
 **Created:** 2026-07-19
+
 **Found while:** splitting doc-regions for `mathutils.py` doctests; a verification pass
 over every `literalinclude` in the book turned these up as a pre-existing set.
 

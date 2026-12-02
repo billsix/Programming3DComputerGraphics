@@ -1,7 +1,9 @@
 # Replicate camera-as-inverse to the other scrollers (bunner, avenger, beatstreets)
 
 **Status:** DONE 2026-09-04 (branch `codetheclassics-gl1-and-space-refactors`) — **beatstreets converted** (byte-identical); **bunner and avenger deliberately LEFT RAW** — their structure is a genuine poor fit for the camera-as-inverse abstraction (details below). soccer + beatstreets are the two clean showcases. Maintainer can override if uniformity is wanted (would need restructuring).
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## Decision (2026-09-04, while maintainer away — for review)

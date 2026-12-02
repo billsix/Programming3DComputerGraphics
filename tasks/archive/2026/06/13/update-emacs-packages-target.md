@@ -1,7 +1,9 @@
 # Port the `make update-emacs-packages` Makefile integration to modelviewprojection
 
 **Status:** complete — implemented + reconciled + mechanism verified 2026-06-13 (see Completion)
+
 **Created:** 2026-06-13
+
 **Completed:** 2026-06-13
 
 > **Lead implementation.** The author considers the shared Emacs-package vendoring approach (same

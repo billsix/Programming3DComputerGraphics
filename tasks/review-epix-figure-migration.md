@@ -1,8 +1,11 @@
 # Review the ePiX figure migration
 
 **Status:** proposed — needs review
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Created:** 2026-10-11 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

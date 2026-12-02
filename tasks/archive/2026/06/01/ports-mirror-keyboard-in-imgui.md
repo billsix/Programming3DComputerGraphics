@@ -1,6 +1,7 @@
 # Mirror every keyboard control as a key-labeled imgui element
 
 **Status:** complete
+
 **Completed:** 2026-06-02
 
 All 94 keyboard-input demos now have a top imgui menubar (decided as menubar,

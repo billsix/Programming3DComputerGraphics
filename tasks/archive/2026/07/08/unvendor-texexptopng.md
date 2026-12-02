@@ -16,6 +16,7 @@ html book build all PASS; **COMPLETE 2026-07-08 — Bill built the html
 himself.** (The lualatex PDF-engine switch done the same day is a separate,
 also-verified change: conf.py `latex_engine`/`latex_use_xindy` + five
 texlive packages.)
+
 **Created:** 2026-07-08
 
 ## Goal

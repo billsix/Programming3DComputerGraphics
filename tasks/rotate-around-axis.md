@@ -1,7 +1,9 @@
 # Plan: `rotate_around_axis` in `matrix_stack`
 
 **Status:** not started — research-only until Bill OKs the decomposition below.
+
 **Priority:** 5
+
 **Difficulty:** 4
 
 *(De-staled 2026-09-08: this doc was written against `pyMatrixStack.py` and `Vector3D`. The

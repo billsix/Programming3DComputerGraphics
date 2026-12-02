@@ -4,6 +4,7 @@
 The one open thread — leadingedge's clunky engine audio + freeze —
 is deliberately split out and lives on in
 `tasks/archive/2026/07/09/leadingedge-audio-clunk-and-freeze.md` (confirmed present).
+
 **Created:** 2026-07-09 (Bill)
 
 ## Design revisit + follow-up pass (2026-07-09, all landed)

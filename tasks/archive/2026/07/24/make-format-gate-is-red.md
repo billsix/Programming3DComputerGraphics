@@ -6,7 +6,9 @@ read-only errors; and this session Bill said to suppress the third-party-stub fa
 the last 12 diagnostics were resolved (see "Resolution"). `ruff` and `ty` are both fully
 green over `assignments`/`src`/`tests`/`ports`, verified in-container against gacalc
 0.0.14.
+
 **Created:** 2026-07-18
+
 **Found by:** trying to run the gate during
 [apply-python-coding-standard](apply-python-coding-standard.md)
 

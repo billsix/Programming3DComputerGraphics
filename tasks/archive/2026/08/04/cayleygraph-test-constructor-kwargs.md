@@ -1,7 +1,9 @@
 # Add keyword arguments to constructor calls in the cayleygraph tests (and beyond)
 
 **Status:** done (2026-08-03)
+
 **Priority:** 4
+
 **Difficulty:** 3
 
 ## Goal

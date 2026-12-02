@@ -2,7 +2,9 @@
 
 **Status:** **COMPLETE** 2026-07-18 — bugs 1-5 fixed; 6 (naming) was folded into the
 `N` pass in [apply-python-coding-standard](apply-python-coding-standard.md) and is done.
+
 **Created:** 2026-07-18
+
 **Found by:** the first-party source read during
 [apply-python-coding-standard](apply-python-coding-standard.md)
 

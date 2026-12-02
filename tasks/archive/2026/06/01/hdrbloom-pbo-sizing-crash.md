@@ -1,6 +1,7 @@
 # hdrbloom crashes on startup: after-glow PBO allocated 1 byte
 
 **Status:** complete
+
 **Completed:** 2026-06-02
 
 Sized the after-glow PBO at its real size in `setup_rc`

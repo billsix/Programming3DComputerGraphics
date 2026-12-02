@@ -3,12 +3,16 @@
 **Status:** **blocked (2026-08-23) — do not start.** Deferred by William Emerison Six
 <billsix@gmail.com> until the ecosystem standardizes. Research is done and captured below;
 four design decisions are open and must be answered before any code.
+
 **Priority:** 8
+
 **Difficulty:** 6
+
 **Blocked on:** Zed's dev-container / remote support reaching VS Code parity — the "still in
 development" caveats on Zed's dev-containers docs being gone (auto-rebuild on
 `devcontainer.json` change, a stable podman path), OR a common cross-editor "attach an
 external editor to a running container" standard emerging.
+
 **Recheck:** `WebFetch https://zed.dev/docs/dev-containers` and check whether the "still in
 development" / "must be manually restarted" / "do not trigger automatic rebuilds" caveats
 are **gone**. *Cleared* = the page no longer flags the feature as in-development (stable

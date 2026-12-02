@@ -3,11 +3,16 @@
 **Status:** COMPLETE — bracket built, refined round by round, and signed off by the maintainer
 ("framebuffer bracket looks fine", 2026-09-17). Not archived this session at the maintainer's
 request. A software-rasterizer follow-on (below) is to be created when this task is archived.
+
 **Priority:** 6
+
 **Difficulty:** 6
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>) — originally mis-scoped, see
 "Scope correction".
+
 **Retargeted + implemented:** 2026-09-16 (William Emerison Six <billsix@gmail.com>).
+
 **Signed off:** 2026-09-17.
 
 Each round was verified non-visually by the container gate (ruff + `ty` via `make format`, and

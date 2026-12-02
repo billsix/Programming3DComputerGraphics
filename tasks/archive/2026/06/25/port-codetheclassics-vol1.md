@@ -3,6 +3,7 @@
 **Status:** ✅ **ALL 5 Vol 1 games ported + render-verified 2026-06-24** (boing,
 cavern, myriapod, bunner, soccer). Shared shim built. **Audio confirmed working
 on hardware 2026-06-25** (`just_playback`). Remaining: human play-feel pass.
+
 **Sibling task:** [`port-codetheclassics-vol2.md`](port-codetheclassics-vol2.md) — same job for Vol 2.
 **This task owns the shared shim** (`pgzero_gl`); the Vol 2 task consumes it.
 

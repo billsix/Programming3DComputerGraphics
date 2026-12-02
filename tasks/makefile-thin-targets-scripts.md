@@ -2,8 +2,11 @@
 
 **Status:** proposed — needs go-ahead. **Exploratory; the maintainer may decide NOT to do this
 after reading the research below.** Follow-up after v0.0.3.
+
 **Priority:** 7
+
 **Difficulty:** 6
+
 **Started:** 2026-09-18 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

@@ -1,7 +1,9 @@
 # Fix no-op `exec` in jupyter.sh
 
 **Status:** complete
+
 **Completed:** 2026-06-14
+
 **Created:** 2026-06-13
 
 Resolved 2026-06-14 as part of restoring Jupyter support: `entrypoint/jupyter.sh`

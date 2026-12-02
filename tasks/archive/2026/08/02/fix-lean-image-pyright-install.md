@@ -9,6 +9,7 @@ BUILD_DOCS=0 …` no longer breaks. `/venv` is created at Dockerfile:117, so the
 absolute path is valid at every site. **Container verification remains Bill's**
 (a lean `make image BUILD_DOCS=0 USE_EMACS=0 USE_JUPYTER=0 USE_X_WINDOWS=0`
 then a default-flags `make image`) — can't rebuild the mvp image in-sandbox.
+
 **Created:** 2026-07-30
 
 ## Problem

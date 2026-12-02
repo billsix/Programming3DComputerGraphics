@@ -1,7 +1,9 @@
 # Code the Classics: express the scroller cameras as inverse(translate(camera))
 
 **Status:** SHOWCASE IMPLEMENTED on soccer 2026-09-04 (branch `codetheclassics-gl1-and-space-refactors`) — feasibility proven byte-identical, soccer converted, frame-180 AE=0, ruff+ty clean. Replication to bunner/avenger/beatstreets NOT done (a separate decision — see record).
+
 **Priority:** 4
+
 **Difficulty:** 4
 
 ## Implementation record (2026-09-04, while maintainer away — for review)

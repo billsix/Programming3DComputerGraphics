@@ -1,7 +1,9 @@
 # Fix the failing `make html` book build
 
 **Status:** complete
+
 **Completed:** 2026-08-02
+
 **Created:** 2026-08-02
 
 Completed work record. The fixes landed across three quick-save commits — `fixed html

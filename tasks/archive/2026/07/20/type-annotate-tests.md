@@ -3,6 +3,7 @@
 **Status:** **DONE 2026-07-20.** All test signatures typed; `ty check tests` clean.
 
 **Created:** 2026-07-20
+
 **Requested by:** Bill, 2026-07-20 — "update the tests to follow our python standards; I
 think types were missing."
 

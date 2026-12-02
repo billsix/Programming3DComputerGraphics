@@ -1,8 +1,11 @@
 # Plan: ch19 (fixed-function GL) fixes
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — demo19.py "with-statement" comment rewritten to describe the real `glPushMatrix`/`glPopMatrix` (:264-266); `glPushStack/PopStack`→`glPush/PopMatrix` (:59,:60). The `.. TODO - mention 2 stacks` RST comment (:201) is intentionally left per Bill (hidden comment, not rendered).
+
 **Type:** book prose + demo comment.
+
 **Source:** ch19–21 drift audit.
 
 ## Findings + changes

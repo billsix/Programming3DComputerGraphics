@@ -1,7 +1,9 @@
 # CtC `_identity()` cleanup — remove the dead copies, and consider routing the live ones through gacalc
 
 **Status:** DONE 2026-09-07 (both parts; staged for the maintainer)
+
 **Priority:** 5
+
 **Difficulty:** 2
 
 ## BLUF

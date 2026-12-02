@@ -1,8 +1,11 @@
 # Make the book spellcheck non-interactive (headless-compatible)
 
 **Status:** Option A implemented 2026-10-12 — needs review
+
 **Priority:** 4
+
 **Difficulty:** 3
+
 **Created:** 2026-10-12 (William Emerison Six <billsix@gmail.com>)
 
 ## Implemented: Option A (Bill chose A, 2026-10-12)

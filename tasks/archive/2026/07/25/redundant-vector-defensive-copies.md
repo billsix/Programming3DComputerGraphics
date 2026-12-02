@@ -5,6 +5,7 @@ removed the 12 redundant aliasing copies, kept the 2 that normalize a tuple-or-v
 argument. Verified `ruff`+`ty` clean in-container and behaviour byte-identical by
 differential trace (pre-cleanup vs cleaned, both under frozen gacalc 0.0.14). See
 "Resolution".
+
 **Created:** 2026-07-23 (deferred out of the frozen-vector rebind migration so that
 change stayed a pure mutation→rebinding conversion)
 

@@ -1,6 +1,7 @@
 # Plan: ch21 (OpenGL 3.3 Core) — write the missing chapter prose
 
 **Status:** planned. **Type:** book content (largest gap in 16→end). **Effort:** large.
+
 **Source:** ch19–21 drift audit. Corroborated by TODO.org ("Ch 21 Do much better").
 
 ## Context

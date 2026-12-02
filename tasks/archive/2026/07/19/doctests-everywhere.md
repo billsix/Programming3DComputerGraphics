@@ -19,7 +19,9 @@ assert -- a doctest there would be theater, not a test.
 adequate workaround (the follow-up to remove it is CLOSED as not-needed, see
 `tasks/archive/2026/07/19/demo-main-guards-and-dedent.md`); and the anti-parallel naming
 fix became `tasks/archive/2026/07/19/is-parallel-ga-semantics.md`.
+
 **Created:** 2026-07-18
+
 **Prompted by:** Bill, 2026-07-18 — "I want doctests always run as part of the test
 suite… there should be doctests for as much as possible."
 

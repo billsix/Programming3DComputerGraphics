@@ -1,7 +1,9 @@
 # myriapod segment rotation via the unit pseudoscalar (exact 90° in GA)
 
 **Status:** IMPLEMENTED 2026-09-04 (branch `codetheclassics-gl1-and-space-refactors`) — byte-identical (frame-180 AE=0), ruff+ty clean.
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## BLUF

@@ -4,7 +4,9 @@
 hook, but make `format.sh` runnable **both** in the container (`cd /mvp`) and on the host
 (`cd <repo>`). Verified green in the container (exit 0) and running end-to-end on the host.
 Ready to archive.
+
 **Priority:** 4
+
 **Difficulty:** 1
 
 ## Done (2026-08-14)

@@ -12,6 +12,7 @@ loop-carried variables in leadingedge (used before their bottom-of-loop
 assignment; noqa'd with explanation, faithful port). Gates: ruff fully
 clean with the trimmed ignore list, all compile, ty clean both volumes,
 in-container format.sh exit 0.
+
 **Created:** 2026-07-08
 
 ## Goal (Bill, 2026-07-08)

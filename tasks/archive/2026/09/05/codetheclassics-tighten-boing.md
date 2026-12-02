@@ -3,8 +3,11 @@
 **Status:** DONE — maintainer sign-off 2026-09-05 ("looks great"); depth confirmed as the standard
 for the other nine games; `#:` field doc-comments applied the same day (all gates re-run green).
 Archived 2026-09-05.
+
 **Priority:** 2
+
 **Difficulty:** 5
+
 **Part of:** `tasks/archive/2026/09/05/codetheclassics-tighten-games.md` (umbrella) · **Next:** `tasks/archive/2026/09/05/codetheclassics-tighten-cavern.md`
 
 ## BLUF

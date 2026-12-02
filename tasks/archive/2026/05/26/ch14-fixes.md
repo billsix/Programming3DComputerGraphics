@@ -9,7 +9,9 @@ section), **ch14 → `Vector3D`** (z is new); the redundant class re-displays in
 **ch06/07/08/18** were removed and replaced with a one-line reference. ch04 left
 alone (it pulls its own local `Vector` from `demo04.py` — a separate region).
 Verified: doc-region integrity clean across ch01–21, `pytest` 47/47.
+
 **Type:** book prose + caption + doc-region label.
+
 **Source:** ch13–15 drift audit (verified).
 
 ## Findings + changes (`book/docs/ch14.rst` unless noted)

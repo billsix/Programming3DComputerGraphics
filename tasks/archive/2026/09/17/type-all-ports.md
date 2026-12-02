@@ -5,7 +5,9 @@
 (green end to end). Done autonomously 2026-09-17 (William Emerison Six <billsix@gmail.com> away;
 commit permission, gpg off, no pushes). **Decisions below are for the maintainer to review.** Only
 remaining item is follow-up #2 (openglsuperbible's 101 pre-existing, non-annotation ty diagnostics).
+
 **Priority:** 5
+
 **Difficulty:** 6
 
 ## BLUF

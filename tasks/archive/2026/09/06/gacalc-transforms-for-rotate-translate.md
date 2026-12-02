@@ -1,7 +1,9 @@
 # Replace hand-written rotate/translate/scale matrices with gacalc transforms
 
 **Status:** DONE + ARCHIVED 2026-09-06 — the study is complete and harvested to `tasks/reference/gacalc-transforms-in-the-renderer.md`; the 2026-09-06 census found no hand-rolled point transform left in the games (the direct path is entirely gacalc), and the perf half (`pgzero-gl-renderer-matrix-via-gacalc-perf`, archived the same day) found a compile-once path that makes a gacalc-defined `uModel` *faster* than today's numpy — so the earlier "leave the renderer as-is" recommendation is now a taste call, put to the maintainer as `tasks/archive/2026/09/06/renderer-model-matrix-from-gacalc.md`.
+
 **Priority:** 5
+
 **Difficulty:** 5
 
 ## Findings (2026-09-04, study executed — for discussion, nothing changed)

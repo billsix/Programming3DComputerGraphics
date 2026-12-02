@@ -3,7 +3,9 @@
 **Status:** done (2026-11-03) — implemented and headless-verified (both graphers show white
 typeset-LaTeX labels in-container where texExpToPng is on PATH). On-display legibility/placement is
 the maintainer's pass.
+
 **Completed:** 2026-11-03 (William Emerison Six <billsix@gmail.com>, with Claude Opus 4.8)
+
 **Part of:** the graphing-calculator work — base graphers under
 `src/modelviewprojection/graphingcalculator/`
 (`tasks/archive/2026/11/03/graphing-calculator-2d-3d.md`).

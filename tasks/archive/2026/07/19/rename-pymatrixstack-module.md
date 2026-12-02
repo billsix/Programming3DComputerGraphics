@@ -21,8 +21,11 @@ stubs); `ruff` clean; all 10 stack consumers render under Xvfb (demos 21/22/22a/
 mvpvisualization modelview2d/coordinatesystems/pushmatrix/model/modelview). The
 module-level-mutable-state risk was checked explicitly: both import forms resolve to **one**
 `sys.modules` entry and share state, so there is no double-stack.
+
 **Created:** 2026-07-18
+
 **Requested by:** Bill, 2026-07-18
+
 **Unblocks:** deleting two `N813` exemptions added during the naming pass
 (see [apply-python-coding-standard](apply-python-coding-standard.md))
 

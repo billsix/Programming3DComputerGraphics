@@ -1,6 +1,7 @@
 # Sphinx docstrings: Google style + clean autodoc rendering (mirror of the gacalc work)
 
 **Status:** implemented 2026-11-24, awaiting one full `make docs` on the host (see "Result"). **Priority:** 6 **Difficulty:** 6
+
 **Created:** 2026-09-26 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

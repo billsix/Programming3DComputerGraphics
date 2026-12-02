@@ -2,6 +2,7 @@
 
 **Status:** complete — all findings resolved (the ch15 depth-buffer prose, the last
 open row, was closed 2026-08-02).
+
 **Completed:** 2026-08-02
 
 Originally audited 2026-05-27 (5 Explore agents + direct verification of all

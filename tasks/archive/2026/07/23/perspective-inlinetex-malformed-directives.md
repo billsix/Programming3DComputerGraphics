@@ -1,6 +1,7 @@
 # Two malformed `.. inlinetex::` directives in `perspective.rst` (content leaks past the math)
 
 **Status:** complete
+
 **Completed:** 2026-07-23 (both directives fixed in `book/docs/perspective.rst`; verified — 0
 `inlinetex` failures, book down to 1 warning). **No math changed** — purely structural (merge/indent).
 

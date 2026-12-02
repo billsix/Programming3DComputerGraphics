@@ -18,6 +18,7 @@ Code-the-Classics games were inlined, `pyMatrixStack` was renamed, `demo22b`/`de
 went), so the file counts want re-checking before they are trusted.
 
 **Priority:** 10
+
 **Difficulty:** 9
 
 Bill called this off the same day it was drafted, and the reason matters more than the
@@ -35,6 +36,7 @@ answers recorded at the bottom were given to a hypothetical layout while the fal
 doctest-prerequisite framing was still on the table; **they are not approval to proceed.**
 
 **Created:** 2026-07-19
+
 **Supersedes:** `tasks/archive/2026/07/19/demo-main-guards-and-dedent.md` (closed as
 not-needed)
 

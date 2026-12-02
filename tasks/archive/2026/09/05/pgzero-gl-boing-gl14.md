@@ -3,7 +3,9 @@
 **Status:** IMPLEMENTED 2026-09-04 (on a branch) — `boing_gl1.py` verified ruff+ty clean, renders
 the real scene under a fixed-function 2.1 context, and is **byte-identical (AE=0)** to the 3.3
 boing frame 180. Awaiting maintainer play-test (input/audio, which the frame trace can't cover).
+
 **Priority:** 4
+
 **Difficulty:** 3
 
 ## Implementation record (2026-09-04, while maintainer away — for review)

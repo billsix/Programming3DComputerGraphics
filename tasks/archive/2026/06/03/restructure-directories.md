@@ -1,7 +1,9 @@
 # Restructure src/ (and update the book) into a sensible directory layout
 
 **Status:** complete
+
 **Completed:** 2026-06-03
+
 **Started:** 2026-06-03
 
 ## Decisions (Bill, 2026-06-03) + what was executed

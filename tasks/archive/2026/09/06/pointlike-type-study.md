@@ -1,7 +1,9 @@
 # Study: does `PointLike` need to exist, or can gacalc's `Vector` (or a tuple) be the one point type?
 
 **Status:** DONE + ARCHIVED 2026-09-06 (Fable, overnight) — decision: keep `PointLike` at the engine boundary; the numbers and rationale are `tasks/reference/point-type-decision.md`. The one real cost found (`Vector.__eq__` via `sympy.simplify`, ~60 µs per differing comparison) is gacalc's — filed there (github.com/billsix/geometricalgebra) as `tasks/archive/2026/09/09/fast-numeric-equality.md`. The whole-game profiler is promoted to `tools/ctc_profile_update.py`; the micro-benchmark stays one-shot in `tasks/adhoc/pointlike-type-study/` (held until the maintainer says "archive").
+
 **Priority:** 5
+
 **Difficulty:** 4
 
 ## BLUF

@@ -1,7 +1,9 @@
 # Shell-exit `ty check` floods the terminal and makes `make shell` fail
 
 **Status:** Axis B complete (ty fully clean) 2026-06-13 — Axis A (advisory ty-on-exit) NOT done, see below
+
 **Created:** 2026-06-13
+
 **Completed:** 2026-06-13 (Axis B)
 
 ## Outcome (2026-06-13) — ty is fully clean

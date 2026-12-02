@@ -2,9 +2,13 @@
 
 **Status:** DONE 2026-09-05 (Fable session) — all gates green, staged; archived. Play-test audio
 (looping crowd, the 1-second music fade-out on game start, one-shot effects) when convenient.
+
 **Priority:** 4
+
 **Difficulty:** 5
+
 **Part of:** `tasks/archive/2026/09/05/codetheclassics-tighten-games.md` · **Depends on:** `tasks/archive/2026/09/05/codetheclassics-tighten-bunner.md` (same engine family) · **Next:** `tasks/archive/2026/09/05/codetheclassics-tighten-kinetix.md`
+
 **Engine family:** vol1-rich (with bunner): `_types geometry context audio resources renderer surface draw text screen actor input __init__`; no mask/transform/joystick. Splice bunner's tightened engine.
 
 ## BLUF
@@ -45,6 +49,7 @@ GLFW constants), `getattr(sounds, …)` 3607, `screen.draw.text` 3601 (**debug-o
 that plays music (3300–3315) and calls `reset()`, which sets `players goals kickoff_player ball
 camera_focus debug_shoot_target` (3328–3381) → declare all six; `Controls` 3637 (5 key fields);
 `State`/`MenuState` enums.
+
 **RNG trap:** `Game.reset` 3333–3345 calls `random_offset` four times per iteration in a fixed
 order — no comprehension rewrite that changes call order.
 

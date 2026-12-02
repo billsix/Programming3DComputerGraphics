@@ -9,6 +9,7 @@ import (defers the OpenGL import until the game starts) and _smoketest's
 post-chdir imports. The games had ZERO function-local imports (earlier
 restructures already cleared them). Verified in-container: every shim
 module imports cleanly (no cycles) and format.sh exits 0.
+
 **Created:** 2026-07-08
 
 ## Goal (Bill, 2026-07-08)

@@ -1,7 +1,9 @@
 # Move the mvpVisualization demos into the package
 
 **Status:** complete
+
 **Completed:** 2026-06-03
+
 **Started:** 2026-06-03
 
 > Follow-up (same day, after archival): shader loading made demo-relative like

@@ -7,6 +7,7 @@ output, software EGL). Selected with `PGZERO_GL=1`. **Confirmed on real hardware
 4.6 Compatibility Profile) with `backend=gl1-fixedfunc`. Added `PGZERO_GL_INFO=1`
 (prints backend + real GL_VERSION/GL_RENDERER) and `PGZERO_MAX_FRAMES=N`
 (auto-close) to the runner for on-hardware smoke testing.
+
 **Relates to:** the Code-the-Classics ports — [`port-codetheclassics-vol1.md`](port-codetheclassics-vol1.md),
 [`port-codetheclassics-vol2.md`](port-codetheclassics-vol2.md).
 

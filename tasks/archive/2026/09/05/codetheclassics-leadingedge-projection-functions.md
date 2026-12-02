@@ -1,7 +1,9 @@
 # Code the Classics: express leadingedge's world→camera as inverse(translate()), and name its spaces
 
 **Status:** IMPLEMENTED 2026-09-04 (branch `codetheclassics-gl1-and-space-refactors`) — the world→camera step is now `inverse(translate(b=self.camera))` on `g3`; the perspective divide stays hand-rolled (correctly — non-invertible). Feasibility byte-identical; frame-180 AE=0; ruff+ty clean.
+
 **Priority:** 5
+
 **Difficulty:** 4
 
 ## Implementation record (2026-09-04, while maintainer away — for review)

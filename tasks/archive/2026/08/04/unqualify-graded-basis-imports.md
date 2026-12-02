@@ -1,7 +1,9 @@
 # Import unqualified graded basis constants (e_1, e_2, …) instead of `Vector2.e_1`
 
 **Status:** done (2026-08-04)
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## Goal

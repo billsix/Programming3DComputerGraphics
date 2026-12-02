@@ -1,6 +1,7 @@
 # Fix the `--system` editable install so `generate_plots_for_book` installs (clean-build SVGs)
 
 **Status:** complete
+
 **Completed:** 2026-07-23 (fix applied to `entrypoint/entrypoint.sh`; verified). Created 2026-07-22.
 Found while confirming the book renders after the gacalc-0.0.13 bump
 (`tasks/archive/2026/07/22/dual-coefficient-cleanup.md`): a **clean** `make html` failed to

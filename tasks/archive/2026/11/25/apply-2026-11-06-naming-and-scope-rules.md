@@ -1,6 +1,7 @@
 # Apply the 2026-11-06 naming and scope rules across this repository
 
 **Status:** done and archived 2026-11-25
+
 **Created:** 2026-11-06 (William Emerison Six <billsix@gmail.com>): asked for the geometricalgebra survey
 task ("search through all of geometricalgebra and see if there is programming advice that we added that
 should be applied to the codebase, to refactor it"), then "add a similar task to every other python

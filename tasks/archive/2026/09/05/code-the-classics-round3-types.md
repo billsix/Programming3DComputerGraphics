@@ -4,9 +4,13 @@
 "add more types" is absorbed into that umbrella's per-game tightening pass (concern 2, tighter
 functions + precise types). This doc stays for its prior-rounds context and is archived as subsumed
 when the games it would cover are done. Not an independent actionable task.
+
 **Priority:** 7
+
 **Difficulty:** 4
+
 **Started:** 2026-08-27 (William Emerison Six <billsix@gmail.com>)
+
 **Recheck:** the Open questions below are answered (maintainer-gated; `/recheck-blocked` surfaces it).
 
 ## Goal

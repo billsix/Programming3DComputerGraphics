@@ -4,9 +4,13 @@
 annotation, `make type-check` is green end-to-end (ty 8/8, the local-annotation checker at zero),
 and 104 tests pass. `ports/**` is exempt (faithful-port code). Not archived this session at the
 maintainer's request.
+
 **Priority:** 6
+
 **Difficulty:** 7
+
 **Started:** 2026-09-16 (William Emerison Six <billsix@gmail.com>)
+
 **Finished:** 2026-09-17 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

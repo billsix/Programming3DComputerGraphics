@@ -4,7 +4,9 @@
 implemented. `compose()` added to `mpltransformations` and used at the single nested-splat
 call site; the module is fully annotated. **170/170 generated figures verified identical.**
 No model rewrite -- see Findings for why.
+
 **Created:** 2026-07-18
+
 **Requested by:** Bill, 2026-07-18 — "investigate what makes more sense to a student"
 
 ## The question

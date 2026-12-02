@@ -1,6 +1,7 @@
 # Separate data generation from rendering in SuperBible v4 ports
 
 **Status:** complete
+
 **Completed:** 2026-05-29
 
 Summary: Phase 1 (sphere builder + atom/atom2/solar), the

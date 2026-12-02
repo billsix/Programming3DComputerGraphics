@@ -1,8 +1,11 @@
 # Plan: ch07 (Rotations) fixes
 
 **Status:** complete
+
 **Completed:** 2026-05-27 — `\theta` LaTeX typo (:203) fixed. The `.. TODO -- discuss method chaining` RST comment (:58-59) is intentionally left per Bill (hidden comment, not rendered).
+
 **Type:** book prose.
+
 **Source:** ch07–09 drift audit.
 
 ## Findings + changes (`book/docs/ch07.rst`)
