@@ -180,7 +180,7 @@ jupyter: image ## Run Jupyter Lab in a container (open http://127.0.0.1:8888/lab
 # format.sh uses relative paths (`ruff check src`), and loadpackages.sh's own
 # `cd /programming3dcomputergraphics` is subprocess-local so it doesn't carry over to format.sh.
 .PHONY: format
-format: image ## (container) ruff + ty over the source (loadpackages.sh + format.sh)
+format: image ## (container) ruff + ty over the source, mdformat over the Markdown (loadpackages.sh + format.sh)
 	$(CONTAINER_CMD) run $(PODMAN_RUN_FLAGS) --rm \
 		--entrypoint /bin/bash \
 		$(FILES_TO_MOUNT) \

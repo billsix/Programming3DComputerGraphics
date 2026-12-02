@@ -164,6 +164,12 @@ RUN --mount=type=bind,source=entrypoint/04-install-emacs.sh,target=/usr/local/bi
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_EMACS" = "1" ]; then /usr/local/bin/04-install-emacs.sh; fi
 
+# mdformat, the Markdown formatter `make format` runs (entrypoint/format-markdown.sh), in its own
+# pinned venv: github.com/billsix/runClaudeInContainer tasks/reference/soft-line-length.md.
+RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
+    --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
+    /usr/local/bin/install-mdformat.sh
+
 # Dotfiles (.extrabashrc, .emacs.d minus the vendored elpa), the run-time
 # entrypoint scripts, and the shell-history seeding: cheap, and edited more
 # often than any package group, so they come after all of them.  The Makefile
