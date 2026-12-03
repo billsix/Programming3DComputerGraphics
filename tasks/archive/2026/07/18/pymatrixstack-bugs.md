@@ -1,8 +1,10 @@
 # pyMatrixStack — latent bugs and a deprecated NumPy dependency
 
-**Status:** **COMPLETE** 2026-07-18 — bugs 1-5 fixed; 6 (naming) was folded into the
-`N` pass in [apply-python-coding-standard](apply-python-coding-standard.md) and is done.
+**Status:** **COMPLETE** 2026-07-18 — bugs 1-5 fixed; 6 (naming) was folded into the `N`
+pass in [apply-python-coding-standard](apply-python-coding-standard.md) and is done.
+
 **Created:** 2026-07-18
+
 **Found by:** the first-party source read during
 [apply-python-coding-standard](apply-python-coding-standard.md)
 
@@ -32,17 +34,18 @@ This is arguably *correct semantics* — `modelview` and `modelviewprojection` a
 products, not stored stacks, so there is nothing to assign — but it is expressed as a
 silent success. A caller writing to a derived stack gets no feedback and no effect.
 
-**Caller audit first (2026-07-18):** every direct and indirect call site passes
-`model`, `view`, or `projection` — **zero** pass a derived stack. Counted the indirect
-path too (`set_to_identity_matrix` wraps `set_current_matrix` and is called 37 times),
-and the `push_matrix` context manager, whose 20 call sites all push `model`. So raising
-breaks nothing that exists today.
+**Caller audit first (2026-07-18):** every direct and indirect call site passes `model`,
+`view`, or `projection` — **zero** pass a derived stack. Counted the indirect path too
+(`set_to_identity_matrix` wraps `set_current_matrix` and is called 37 times), and the
+`push_matrix` context manager, whose 20 call sites all push `model`. So raising breaks
+nothing that exists today.
 
 **Fixed:** `set_current_matrix`, `__pushMatrix__`, and `__popMatrix__` all converted to
-`match`, with `case MatrixStack.modelview | MatrixStack.modelviewprojection:` (or-pattern)
-raising via a shared `__not_a_stack__` helper, plus a `case _:` for any member added
-later. **Reading a derived product still works** — `get_current_matrix` computes it, which
-was always the asymmetry: you could read `modelview` but writing it silently did nothing.
+`match`, with `case MatrixStack.modelview | MatrixStack.modelviewprojection:`
+(or-pattern) raising via a shared `__not_a_stack__` helper, plus a `case _:` for any
+member added later. **Reading a derived product still works** — `get_current_matrix`
+computes it, which was always the asymmetry: you could read `modelview` but writing it
+silently did nothing.
 
 Verified in-container: model/view/projection still set/push/pop/restore correctly; the
 derived stacks raise on all three operations; `get_current_matrix` on them still returns
@@ -51,8 +54,9 @@ a 4x4.
 ## 3. `np.matrix` is deprecated and pending removal in NumPy — FIXED
 
 `np.matrix` is constructed at `:38`, `:50`, `:62`, `:168`, `:392`, `:424` while every
-annotation says `np.ndarray` (`:37`, `:49`, `:61`, `:74`, `:96`), and `:113`/`:117`/`:121`
-`typing.cast(np.matrix, np.copy(...))` cast to a type the signatures disclaim.
+annotation says `np.ndarray` (`:37`, `:49`, `:61`, `:74`, `:96`), and
+`:113`/`:117`/`:121` `typing.cast(np.matrix, np.copy(...))` cast to a type the
+signatures disclaim.
 
 The subtle one: `multiply` does `m[0:4, 0:4] = np.matmul(m.copy(), rhs)` — in-place
 mutation of the stack top via slice assignment, which **behaves differently for
@@ -60,10 +64,10 @@ mutation of the stack top via slice assignment, which **behaves differently for
 everything 2-D). Migrating to plain `ndarray` is therefore not a pure find-and-replace;
 it needs the demos exercised afterward.
 
-**FIXED 2026-07-18.** Migrated to `np.ndarray` throughout; the `typing.cast(np.matrix,
-...)` casts are gone and the annotations are now true. `demo22.py`'s
-`planar_shadow_matrix` and `demo24.py`'s `np.matrix(shadow_matrix)` were migrated with
-it, since they feed `ms.multiply`.
+**FIXED 2026-07-18.** Migrated to `np.ndarray` throughout; the
+`typing.cast(np.matrix, ...)` casts are gone and the annotations are now true.
+`demo22.py`'s `planar_shadow_matrix` and `demo24.py`'s `np.matrix(shadow_matrix)` were
+migrated with it, since they feed `ms.multiply`.
 
 **Verified equivalent by construction, not by inspection:** rather than hand-writing a
 reference implementation of the old code (a first attempt at that introduced a sign
@@ -105,4 +109,5 @@ smeared across two tasks.
 ## Gates
 
 `ruff check src` clean, `ruff format --check` clean, module compiles, and the demos that
-use the stack still run. Bug 3 in particular needs a real demo run, not just a lint pass.
+use the stack still run. Bug 3 in particular needs a real demo run, not just a lint
+pass.

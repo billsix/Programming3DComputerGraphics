@@ -27,4 +27,6 @@ run ruff format tests
 run ty check src
 run ty check tests
 
+# The repo's Markdown (mdformat, configured by the root .mdformat.toml).
+run bash entrypoint/format-markdown.sh
 exit $status

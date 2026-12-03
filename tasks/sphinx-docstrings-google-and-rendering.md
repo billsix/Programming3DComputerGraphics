@@ -1,97 +1,133 @@
 # Sphinx docstrings: Google style + clean autodoc rendering (mirror of the gacalc work)
 
-**Status:** implemented 2026-11-24, awaiting one full `make docs` on the host (see "Result"). **Priority:** 6 **Difficulty:** 6
+**Status:** implemented 2026-11-24, awaiting one full `make docs` on the host (see
+"Result"). **Priority:** 6 **Difficulty:** 6
+
 **Created:** 2026-09-26 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF
 
-The `geometricalgebra` project (github.com/billsix/geometricalgebra) just did a "make the book's
-autodoc render everything well" pass — full **napoleon-Google** docstrings + several Sphinx/LaTeX
-rendering fixes. This book (`programming3dcomputergraphics`) has the **same** kind of Sphinx book (napoleon
-on, autodoc over the package, lualatex PDF), and its package is **not** Google-style yet
-(`src/programming3dcomputergraphics/mathutils.py` has 0 `Args:`/`Returns:`) and its `conf.py` lacks the
-autodoc-typehints fix — so the same work likely applies here. "Done" = this book's package
-docstrings are full-Google and `make docs` renders clean (0 substitution warnings, no undefined
-cross-refs, no dropped glyphs). Assess against an actual build first (below).
+The `geometricalgebra` project (github.com/billsix/geometricalgebra) just did a "make
+the book's autodoc render everything well" pass — full **napoleon-Google** docstrings +
+several Sphinx/LaTeX rendering fixes. This book (`programming3dcomputergraphics`) has
+the **same** kind of Sphinx book (napoleon on, autodoc over the package, lualatex PDF),
+and its package is **not** Google-style yet
+(`src/programming3dcomputergraphics/mathutils.py` has 0 `Args:`/`Returns:`) and its
+`conf.py` lacks the autodoc-typehints fix — so the same work likely applies here. "Done"
+= this book's package docstrings are full-Google and `make docs` renders clean (0
+substitution warnings, no undefined cross-refs, no dropped glyphs). Assess against an
+actual build first (below).
 
 ## Context
 
-Cross-project standard (see the where-logged decision, likely `python-coding-standard.md`):
-**Google/napoleon is the maintainer's docstring standard.** gacalc adopted it; this book should too.
+Cross-project standard (see the where-logged decision, likely
+`python-coding-standard.md`): **Google/napoleon is the maintainer's docstring
+standard.** gacalc adopted it; this book should too.
 
 gacalc's worked example lives in that repo (github.com/billsix/geometricalgebra):
-- `tasks/archive/2026/09/26/docstrings-for-sphinx.md` — the task, incl. the full-Google execution spec and the
-  session operational notes (how to measure Sphinx warnings, the font facts, etc.).
-- `tasks/reference/generated-docstrings.md` — the doctest conventions to follow (explicit unit
-  coefficients, typed comparisons, type-annotations-not-assertions).
-- `tasks/reference/symbolic-equality.md` — the "a value never `==` a bare number" doctest gotcha.
+
+- `tasks/archive/2026/09/26/docstrings-for-sphinx.md` — the task, incl. the full-Google
+  execution spec and the session operational notes (how to measure Sphinx warnings, the
+  font facts, etc.).
+- `tasks/reference/generated-docstrings.md` — the doctest conventions to follow
+  (explicit unit coefficients, typed comparisons, type-annotations-not-assertions).
+- `tasks/reference/symbolic-equality.md` — the "a value never `==` a bare number"
+  doctest gotcha.
 
 ## What gacalc did (the pattern to mirror)
 
 1. **Coverage sweep** — a docstring on every autodoc-rendered public symbol.
 2. **docutils rendering fixes** — bare `|A|` / unbalanced `` ` `` in docstrings produce
-   "undefined substitution" / "start-string without end-string" warnings; wrap the tokens in the
-   `` `` `` code-role (or make ASCII math a `::` literal block). **Build the book FIRST and read the
-   real warnings** — don't guess (gacalc's predicted `|A|` fixes were mostly moot).
-3. **Undefined hyper-references (PDF)** — `autodoc_typehints = "none"` (so annotations aren't turned
-   into unresolvable cross-refs; the types live in the Google `Args:`/`Returns:` prose) + make sure
-   `api.rst` `automodule`s **every** package module so `:func:`/`:class:` refs resolve.
-4. **Missing glyphs / font** — if lualatex logs `Missing character: ... <glyph>`, add a luaotfload
-   fallback in `conf.py` `latex_elements['preamble']` to a font that has it (gacalc used DejaVu Sans
-   by file). Only needed if this book uses Unicode glyphs the main font lacks — CHECK the build log.
-5. **Full napoleon-Google rewrite** — `Args:`/`Returns:`/`Raises:`/`Example:` on **every** documented
-   method (maintainer's chosen depth). Keep existing prose as summary+description; `self`/`cls` not
-   in `Args:`; existing doctests move under `Example:`.
+   "undefined substitution" / "start-string without end-string" warnings; wrap the
+   tokens in the ` ` \`\` code-role (or make ASCII math a `::` literal block). **Build
+   the book FIRST and read the real warnings** — don't guess (gacalc's predicted `|A|`
+   fixes were mostly moot).
+3. **Undefined hyper-references (PDF)** — `autodoc_typehints = "none"` (so annotations
+   aren't turned into unresolvable cross-refs; the types live in the Google
+   `Args:`/`Returns:` prose) + make sure `api.rst` `automodule`s **every** package
+   module so `:func:`/`:class:` refs resolve.
+4. **Missing glyphs / font** — if lualatex logs `Missing character: ... <glyph>`, add a
+   luaotfload fallback in `conf.py` `latex_elements['preamble']` to a font that has it
+   (gacalc used DejaVu Sans by file). Only needed if this book uses Unicode glyphs the
+   main font lacks — CHECK the build log.
+5. **Full napoleon-Google rewrite** — `Args:`/`Returns:`/`Raises:`/`Example:` on
+   **every** documented method (maintainer's chosen depth). Keep existing prose as
+   summary+description; `self`/`cls` not in `Args:`; existing doctests move under
+   `Example:`.
 
 ## What to do here (assess, then apply)
 
-- [ ] Build the book (`make docs`) and capture the ACTUAL warnings — substitution, undefined
-      hyperref (grep `-oE "Hyper reference .api:..."`, not `-c ... undefined`, which undercounts due
-      to LaTeX line-wrap), `Missing character`, font-shape.
-- [ ] Coverage audit of the package (`mathutils.py`, and whatever else `api.rst` documents).
-- [ ] Full-Google rewrite of the package docstrings (0 → full `Args:`/`Returns:` per method).
-- [ ] `conf.py`: add `autodoc_typehints = "none"`; ensure `api.rst` covers all package modules; add
-      a font fallback only if the build shows a missing glyph.
-- [ ] Verify: docstrings pass `pytest --doctest-modules`; `make docs` exit 0 with 0 substitution
-      warnings; the app/tests still green.
+- [ ] Build the book (`make docs`) and capture the ACTUAL warnings — substitution,
+  undefined hyperref (grep `-oE "Hyper reference .api:..."`, not `-c ... undefined`,
+  which undercounts due to LaTeX line-wrap), `Missing character`, font-shape.
+- [ ] Coverage audit of the package (`mathutils.py`, and whatever else `api.rst`
+  documents).
+- [ ] Full-Google rewrite of the package docstrings (0 → full `Args:`/`Returns:` per
+  method).
+- [ ] `conf.py`: add `autodoc_typehints = "none"`; ensure `api.rst` covers all package
+  modules; add a font fallback only if the build shows a missing glyph.
+- [ ] Verify: docstrings pass `pytest --doctest-modules`; `make docs` exit 0 with 0
+  substitution warnings; the app/tests still green.
 
 ## Decisions (William Emerison Six <billsix@gmail.com>, 2026-11-24)
 
 - Full Google depth, as in gacalc ("yes, full").
-- Scope, by agent discretion: the one module `book/docs/api.rst` renders, `programming3dcomputergraphics.mathutils`.
-  The demos are procedural teaching scripts the book includes by marker, not API pages, so they are out.
+- Scope, by agent discretion: the one module `book/docs/api.rst` renders,
+  `programming3dcomputergraphics.mathutils`. The demos are procedural teaching scripts
+  the book includes by marker, not API pages, so they are out.
 
 ## Result (2026-11-24)
 
-- **Coverage audit:** `api.rst` has a single `automodule`, for `mathutils`; no other module is rendered.
-- **Docstrings:** 14 docstrings in `src/programming3dcomputergraphics/mathutils.py` gained `Args:`, `Returns:`,
-  `Raises:` or `Yields:` sections (`rotate_around`, `cosine`, `sine`, `abs_sin`, `find_normal`,
-  `plane_equation`, `distance_to_plane`, `ortho`, `perspective`, `cs_to_ndc_space_fn`, the three
-  `FunctionStack` methods that take, return or raise, `push_transformation`). Generated by
-  `tasks/adhoc/sphinx-docstrings-google-and-rendering/add_google_sections.py` (idempotent). The
-  existing prose and doctests stay in place above the new sections; the `doc-region` markers sit
-  outside the docstrings, so the book listings are unchanged.
-- **`book/docs/conf.py`:** `autodoc_typehints = "none"`. No font fallback added; no glyph warning was
-  observed because no full PDF build ran.
-- **Verification run:** doctests, `pytest`, `ty`, the annotation checker and `format.sh` all clean in the
-  `modelviewprojection` image. A minimal Sphinx project over `api.rst` (autodoc + napoleon, same options)
-  builds with 0 warnings.
+- **Coverage audit:** `api.rst` has a single `automodule`, for `mathutils`; no other
+  module is rendered.
+- **Docstrings:** 14 docstrings in `src/programming3dcomputergraphics/mathutils.py`
+  gained `Args:`, `Returns:`, `Raises:` or `Yields:` sections (`rotate_around`,
+  `cosine`, `sine`, `abs_sin`, `find_normal`, `plane_equation`, `distance_to_plane`,
+  `ortho`, `perspective`, `cs_to_ndc_space_fn`, the three `FunctionStack` methods that
+  take, return or raise, `push_transformation`). Generated by
+  `tasks/adhoc/sphinx-docstrings-google-and-rendering/add_google_sections.py`
+  (idempotent). The existing prose and doctests stay in place above the new sections;
+  the `doc-region` markers sit outside the docstrings, so the book listings are
+  unchanged.
+- **`book/docs/conf.py`:** `autodoc_typehints = "none"`. No font fallback added; no
+  glyph warning was observed because no full PDF build ran.
+- **Verification run:** doctests, `pytest`, `ty`, the annotation checker and `format.sh`
+  all clean in the `modelviewprojection` image. A minimal Sphinx project over `api.rst`
+  (autodoc + napoleon, same options) builds with 0 warnings.
 
 ## Still open (required before archiving)
 
-- **`make docs` on the host** (HTML and the lualatex PDF): confirm 0 substitution warnings, no
-  undefined hyperrefs and no `Missing character` lines. The sandbox could not run it: `make image` fails
-  here at the `pyopengl-accelerate` build (`Python.h` not found, because `python3-devel` moved out of the
-  base group in `10daff11`), so the project image does not exist in the sandbox.
+- **`make docs` on the host** (HTML and the lualatex PDF): confirm 0 substitution
+  warnings, no undefined hyperrefs and no `Missing character` lines. The sandbox could
+  not run it: `make image` fails here at the `pyopengl-accelerate` build (`Python.h` not
+  found, because `python3-devel` moved out of the base group in `10daff11`), so the
+  project image does not exist in the sandbox.
 
 ## Build result (2026-11-25), from a full `make docs` in the sandbox (the image now builds)
 
-Run on `master` after the 2026-11-24 batch merge (exit 0; the HTML, PDF and EPUB built; `sampling`, the ch02/ch05 links to the assignment pages and the ch15 stencil section render):
+Run on `master` after the 2026-11-24 batch merge (exit 0; the HTML, PDF and EPUB built;
+`sampling`, the ch02/ch05 links to the assignment pages and the ch15 stencil section
+render):
 
-- **Docstrings: clean.** 0 Sphinx warnings from a docstring (`autodoc_typehints = "none"` works), and the 3 final LaTeX passes leave no undefined hyperref (the 323 `Hyper reference ... glossary:term-...` lines are all in the first pass).
-- **Missing glyphs: 31 `Missing character` lines, all `∧` (U+2227) in `FreeMonoOblique.otf`**, the font of oblique monospace text. `∧` is in none of this repository's sources (`git grep ∧ -- src book/docs/*.rst` finds nothing), so it comes from the gacalc docstrings the book includes through `book/docs/_gacalc_src`. The task's done condition ("no `Missing character` lines") is therefore not met, and this is the font-fallback step the gacalc work took (`tasks/reference/sphinx-book-conventions.md`, the missing-glyph fallbacks in the shared conventions).
-- **Warnings that predate this task and are not docstring related:** `framebuffer` and `ndc` listed twice in the `index.rst` toctree (`toc.duplicate_entry`), and `Title underline too short` at `book/docs/programmingproj1.rst:36`.
+- **Docstrings: clean.** 0 Sphinx warnings from a docstring
+  (`autodoc_typehints = "none"` works), and the 3 final LaTeX passes leave no undefined
+  hyperref (the 323 `Hyper reference ... glossary:term-...` lines are all in the first
+  pass).
+- **Missing glyphs: 31 `Missing character` lines, all `∧` (U+2227) in
+  `FreeMonoOblique.otf`**, the font of oblique monospace text. `∧` is in none of this
+  repository's sources (`git grep ∧ -- src book/docs/*.rst` finds nothing), so it comes
+  from the gacalc docstrings the book includes through `book/docs/_gacalc_src`. The
+  task's done condition ("no `Missing character` lines") is therefore not met, and this
+  is the font-fallback step the gacalc work took
+  (`tasks/reference/sphinx-book-conventions.md`, the missing-glyph fallbacks in the
+  shared conventions).
+- **Warnings that predate this task and are not docstring related:** `framebuffer` and
+  `ndc` listed twice in the `index.rst` toctree (`toc.duplicate_entry`), and
+  `Title underline too short` at `book/docs/programmingproj1.rst:36`.
 
 ## Still open (required before archiving)
 
-- Add the luaotfload fallback of `tasks/reference/sphinx-book-conventions.md` to the `latex_elements` preamble in `book/docs/conf.py` (a fallback font that has `∧`, attached to the monospace font), so `∧` renders in the PDF, then rerun `make docs` and confirm 0 `Missing character` lines. Nothing else is owed.
+- Add the luaotfload fallback of `tasks/reference/sphinx-book-conventions.md` to the
+  `latex_elements` preamble in `book/docs/conf.py` (a fallback font that has `∧`,
+  attached to the monospace font), so `∧` renders in the PDF, then rerun `make docs` and
+  confirm 0 `Missing character` lines. Nothing else is owed.

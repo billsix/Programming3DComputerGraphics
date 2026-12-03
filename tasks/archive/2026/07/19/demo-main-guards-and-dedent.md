@@ -4,8 +4,8 @@
 
 The premise was wrong. This task existed to collapse `pytest.ini`'s `testpaths`
 allow-list, on the belief that the allow-list blocked the doctest goal in
-[doctests-everywhere](doctests-everywhere.md). It does not: the allow-list already
-names **every library area in the repo** -- `tests`, `cayley/`, `framebuffer/`,
+[doctests-everywhere](doctests-everywhere.md). It does not: the allow-list already names
+**every library area in the repo** -- `tests`, `cayley/`, `framebuffer/`,
 `plotsforbook/`, `util/`, `mathutils.py`, `matrix_stack.py`. So doctests can be written
 for 100% of the library **today, with zero restructuring**.
 
@@ -20,9 +20,8 @@ is the *least* valuable place to put a doctest. Paying 25 reshaped demo files + 
 `demos/` + `visualizations/`. That move happens to make the allow-list unnecessary as a
 **side effect** (`testpaths = src tests` never looks outside `src/`) -- but it is
 justified on **student discoverability**, not on doctests, and it needs no main guards
-and no `:dedent:` because no file changes shape.
-**Created:** 2026-07-18
-**Enables:** [doctests-everywhere](doctests-everywhere.md) — this is its prerequisite
+and no `:dedent:` because no file changes shape. **Created:** 2026-07-18 **Enables:**
+[doctests-everywhere](doctests-everywhere.md) — this is its prerequisite
 
 **So: do not start this until the `N` naming pass is finished, and when picking it up,
 re-open the approach before writing any code.** The plan below is sound but it is one of
@@ -40,8 +39,8 @@ allow-list, and doctests can then be written anywhere including in the demos the
 `--doctest-modules` **imports** whatever it collects, and the demos are top-level
 scripts that run at import:
 
-- `demos/demo01.py:27` calls `sys.exit()` at module level. This does not fail a test — it
-  kills the pytest process with `INTERNALERROR`.
+- `demos/demo01.py:27` calls `sys.exit()` at module level. This does not fail a test —
+  it kills the pytest process with `INTERNALERROR`.
 - The rest enter their GLFW render loop on import.
 - `mvpvisualization/` and `wxapp*.py` open windows for the same reason.
 
@@ -52,8 +51,8 @@ modules, documented there as a workaround pointing at this task.
 
 **The demos are the book's source.** Measured 2026-07-18:
 
-| | count |
-|---|---|
+|  | count |
+| -- | -- |
 | `literalinclude` directives in `book/docs/` | 181 |
 | ...pointing at `demos/` | **129** |
 | demo files carrying `doc-region` markers | 21 of 30 |
@@ -88,11 +87,11 @@ route. Options, cheapest first:
 1. **Status quo — keep the `pytest.ini` allow-list.** Cost: zero. Loss: demos can never
    host a doctest, and the list needs a line whenever a new library module appears
    (rare). Defensible; the allow-list is small and documented.
-2. **Move the runnable demos out of the importable package** — e.g. a top-level
-   `demos/` (or `scripts/`) directory outside `src/modelviewprojection/`. Then nothing
-   under `src/` executes on import, `testpaths = src tests` works with no list, and no
-   demo file changes shape at all. **Costs: 129 book `literalinclude` paths change**
-   (a mechanical path edit, no `:dedent:` needed), plus anything importing across the
+2. **Move the runnable demos out of the importable package** — e.g. a top-level `demos/`
+   (or `scripts/`) directory outside `src/modelviewprojection/`. Then nothing under
+   `src/` executes on import, `testpaths = src tests` works with no list, and no demo
+   file changes shape at all. **Costs: 129 book `literalinclude` paths change** (a
+   mechanical path edit, no `:dedent:` needed), plus anything importing across the
    boundary. Worth pricing — it may be less total churn than option 4 and it leaves the
    demos as flat scripts, which is the pedagogical point.
 3. **Doctests live in `tests/`, not in the demos.** Write the examples as ordinary test
@@ -110,11 +109,13 @@ priced yet and may dominate option 4 — measure it before defaulting to the pla
 
 1. **Confirm Sphinx supports bare `:dedent:`.** Since Sphinx 4.1, `:dedent:` with no
    value strips the common leading whitespace automatically; older versions need an
-   explicit count. Check the pinned version in the image before writing 129 of them —
-   if it is older, either pin a count or upgrade.
+   explicit count. Check the pinned version in the image before writing 129 of them — if
+   it is older, either pin a count or upgrade.
+
 2. **Capture a baseline of the rendered book** (`make html`, and the PDF if it is
    cheap). This change must alter *nothing* visible; a before/after diff of the rendered
    output is the real gate, not a successful build.
+
 3. **Main-guard the demos, one at a time.** Keep imports and function/class defs at
    module level — only the *executable* statements move. Preferred shape:
 
@@ -128,21 +129,25 @@ priced yet and may dominate option 4 — measure it before defaulting to the pla
    Watch for module-level names that inner functions close over: moving a constant into
    `main()` turns it into a local and breaks any function that referenced it globally.
    Those must stay at module level (they are usually outside the doc-regions anyway).
+
 4. **Add `:dedent:` to the 129 demo-targeted includes** as the guards land, file by
    file, so the book never sits broken between steps.
+
 5. **Rebuild the docs and diff against the baseline.** Zero visible change is the pass
    condition.
+
 6. **Then** collapse `pytest.ini` to `testpaths = src tests`, delete the allow-list and
    its explanatory comment, and confirm the suite still passes headless.
+
 7. `mvpvisualization/` and `wxapp*.py` need the same treatment; they have far fewer book
    includes, so they are the easy follow-on.
 
 ## Related
 
-`tasks/archive/2026/08/23/ctc-game-main-guard-and-clean-exit.md` proposes the identical change for the
-Code-the-Classics ports. Same transformation, same motivation — worth doing in one sweep
-or two deliberately consistent ones. The ports are **not** book-excerpted, so they have
-none of the `:dedent:` complication.
+`tasks/archive/2026/08/23/ctc-game-main-guard-and-clean-exit.md` proposes the identical
+change for the Code-the-Classics ports. Same transformation, same motivation — worth
+doing in one sweep or two deliberately consistent ones. The ports are **not**
+book-excerpted, so they have none of the `:dedent:` complication.
 
 ## Gates
 
