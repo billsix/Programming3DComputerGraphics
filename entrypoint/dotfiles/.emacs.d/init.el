@@ -58,7 +58,7 @@
 (setq lsp-auto-guess-root nil)
 
 (defun my-lsp-root (&rest _)
-  "/mvp/")
+  "/programming3dcomputergraphics/")
 
 (advice-add 'lsp--calculate-root :override #'my-lsp-root)
 
