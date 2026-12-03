@@ -204,8 +204,9 @@ are in `tasks/reference/notable-subsystems.md` and
   (`constraints.txt` + `make update-pins`).
 - **System (dnf) packages themselves are not version-pinned** — Fedora's repos keep only
   the current build, so a dnf pin breaks the build at the next update. The other pins:
-  `pyright` (npm, `entrypoint/04-install-emacs.sh`), the texExpToPng SHA,
-  `GACALC_VERSION`, and `EPIX_COMMIT`.
+  basedpyright (`entrypoint/basedpyright-requirements.txt`, installed by
+  `entrypoint/04-install-emacs.sh`), the texExpToPng SHA, `GACALC_VERSION`, and
+  `EPIX_COMMIT`.
 
 ______________________________________________________________________
 

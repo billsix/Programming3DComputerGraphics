@@ -155,11 +155,13 @@ RUN --mount=type=bind,source=entrypoint/06-install-spyder.sh,target=/usr/local/b
         echo "font/size = 18" >> ~/.config/spyder-py3/config/spyder.ini; \
      fi
 
-# Emacs + the pyright language server; see entrypoint/04-install-emacs.sh.
+# Emacs + the basedpyright language server; see entrypoint/04-install-emacs.sh.
 # Packages only: the vendored elpa tree is bind-mounted at `make shell` and
 # byte-compiled by Emacs at run time, never in this build.
 ARG USE_EMACS=0
 RUN --mount=type=bind,source=entrypoint/04-install-emacs.sh,target=/usr/local/bin/04-install-emacs.sh \
+    --mount=type=bind,source=entrypoint/install-basedpyright.sh,target=/usr/local/bin/install-basedpyright.sh \
+    --mount=type=bind,source=entrypoint/basedpyright-requirements.txt,target=/usr/local/bin/basedpyright-requirements.txt \
     --mount=type=cache,target=/var/cache/libdnf5 \
      --mount=type=cache,target=/var/lib/dnf \
      if [ "$USE_EMACS" = "1" ]; then /usr/local/bin/04-install-emacs.sh; fi

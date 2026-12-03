@@ -500,12 +500,15 @@ games. The **rule-set evolved**, so date order matters:
   and runs at defaults. From 2026-08-23 ty was also the editor LSP (a custom `ty server`
   lsp-mode client), but its completion and parameter hints were weaker than pyright's,
   so on 2026-11-05 William Emerison Six <billsix@gmail.com> moved the **editor** back to
-  `lsp-pyright` over an **npm**-installed pyright (`entrypoint/04-install-emacs.sh`).
-  Never the pip `pyright` package: it is a launcher that downloads Node and the server
-  on first use, so it fails offline. Pyright's in-editor diagnostics can differ from
-  ty's; the gate is ty. Related standing rule: **never edit the vendored
-  `entrypoint/dotfiles/.emacs.d/elpa/` tree** (it is committed on purpose; refresh it
-  with `make update-emacs-packages`).
+  `lsp-pyright` over an npm-installed pyright; on 2026-12-03 the server became
+  **basedpyright**, pip-installed into its own venv by `entrypoint/04-install-emacs.sh`
+  (its wheel brings Node.js, so no npm; the fleet rule in
+  github.com/billsix/runClaudeInContainer
+  `tasks/reference/emacs-container-contract.md`). Never the pip `pyright` package: it is
+  a launcher that downloads Node and the server on first use, so it fails offline.
+  basedpyright's in-editor diagnostics can differ from ty's; the gate is ty. Related
+  standing rule: **never edit the vendored `entrypoint/dotfiles/.emacs.d/elpa/` tree**
+  (it is committed on purpose; refresh it with `make update-emacs-packages`).
   (`tasks/archive/2026/08/23/switch-typechecker-pyright-to-ty.md`,
   `tasks/archive/2026/11/05/emacs-lsp-offline-pyright.md`; same setup as
   github.com/billsix/geometricalgebra.)
