@@ -37,12 +37,14 @@
   :init
   (setq lsp-keymap-prefix "C-c l"))
 
-;; Editor language server: pyright, via lsp-pyright. pyright-langserver is
-;; npm-installed by entrypoint/04-install-emacs.sh. The format.sh and
-;; type-check gates run ty; pyright serves the editor only (completion, hover,
+;; Editor language server: basedpyright, via lsp-pyright. It is pip-installed
+;; by entrypoint/04-install-emacs.sh. The format.sh and type-check gates run
+;; ty; basedpyright serves the editor only (completion, hover,
 ;; signature help, and its own in-editor diagnostics, which can differ from ty's).
 (use-package lsp-pyright
   :after lsp-mode
+  :init
+  (setq lsp-pyright-langserver-command "basedpyright")
   :hook (python-mode . (lambda ()
                          (require 'lsp-pyright)
                          (lsp-deferred)))
@@ -56,7 +58,7 @@
 (setq lsp-auto-guess-root nil)
 
 (defun my-lsp-root (&rest _)
-  "/mvp/")
+  "/programming3dcomputergraphics/")
 
 (advice-add 'lsp--calculate-root :override #'my-lsp-root)
 

@@ -83,7 +83,7 @@ breaks. This is **not** how VS Code/Zed attach. Do not pursue.
 ## Current state of this repo (what the task builds on)
 
 - In-container language servers already installed for the embedded Emacs `lsp-mode` (as
-  of 2026-11-05): **pyright** (npm, driven by `lsp-pyright`; see
+  of 2026-12-03): **basedpyright** (pip, driven by `lsp-pyright`; see
   `entrypoint/04-install-emacs.sh`), **`ty`** (the type-check gate, also usable as
   `ty server`), and **`ruff`** (lint/format).
 - **No `openssh-server`** in the image — architecture A needs it added as a flag-gated
@@ -126,10 +126,10 @@ diagnostics.
    host-mounted dir (recommended — download once, no image bloat, no offline-build
    violation), bake into image (offline but version-brittle), or accept re-download each
    session?
-3. **Extra LSP server.** The image already has npm `pyright` and `ruff` for Emacs (since
-   2026-11-05; pylsp was dropped then). Add `basedpyright` (recommended when this was
-   written, before pyright was installed — strong completions/hover for both VS Code and
-   Zed), or reuse the installed `pyright` + `ruff` only (nothing new to install)?
+3. **Extra LSP server.** Settled by the fleet switch of 2026-12-03 (William Emerison Six
+   <billsix@gmail.com>, "go with basedpyright only"): the image already has basedpyright
+   (pip) and `ruff` for Emacs, which VS Code and Zed can use too; nothing new to
+   install.
 4. **SSH auth.** Mount host `~/.ssh/authorized_keys` read-only (recommended — key-based,
    required by Zed, nothing in the repo), generate a gitignored project keypair, or
    password auth (not recommended; Zed can't save password prompts)?
