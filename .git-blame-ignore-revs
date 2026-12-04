@@ -6,3 +6,9 @@
 
 # Markdown: rewrap to 88 columns with mdformat
 152753bd84b2446ded804550fa4fef68f9a5aa7e
+
+# ruff format of the five files format.sh does not reach
+d7fd18077fd8a9892c933e91147703973f4da223
+
+# ruff format after trailing commas: wrapped calls stack one argument per line
+52a335f8128a3d36470ea851ac31400397462d54

@@ -27,10 +27,12 @@ with framed_plot_scene(
     decimals=1,
 ) as fig:
     filled_rect(
-        lower_left=Point(x=-0.895, y=0.0), upper_right=Point(x=-0.375, y=0.833)
+        lower_left=Point(x=-0.895, y=0.0),
+        upper_right=Point(x=-0.375, y=0.833),
     )
     filled_rect(
-        lower_left=Point(x=-0.322, y=0.0), upper_right=Point(x=0.614, y=0.833)
+        lower_left=Point(x=-0.322, y=0.0),
+        upper_right=Point(x=0.614, y=0.833),
     )
 
 # %%

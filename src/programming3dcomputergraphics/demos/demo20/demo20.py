@@ -57,7 +57,11 @@ glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 1)
 # glfw's window handle type is private and absent at runtime, so type
 # the opaque handle as Any.
 window: typing.Any = glfw.create_window(
-    500, 500, "Introduction to 3D Computer Graphics Demo 20", None, None
+    500,
+    500,
+    "Introduction to 3D Computer Graphics Demo 20",
+    None,
+    None,
 )
 if not window:
     glfw.terminate()

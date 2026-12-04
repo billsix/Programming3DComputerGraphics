@@ -24,23 +24,6 @@ argument is passed by keyword.
 
 from __future__ import annotations
 
-from _scene2d import (
-    BACKGROUND,  # noqa: F401  (read by tools/render_epix_figures.py from the globals)
-    PendingFigure,
-    Point,
-    coordinate_axes_scene,
-    epix,
-)
-from gacalc.g2 import Vector
-from gacalc.transforms import InvertibleFunction
-
-from programming3dcomputergraphics.mathutils import (
-    compose,
-    rotate,
-    scale_non_uniform,
-    translate,
-)
-
 __all__: list[str] = [
     "BACKGROUND",
     "PendingFigure",
@@ -58,6 +41,25 @@ __all__: list[str] = [
     "translate",
     "transform_frame",
 ]
+
+
+from _scene2d import (
+    BACKGROUND,  # noqa: F401  (read by tools/render_epix_figures.py from the globals)
+    PendingFigure,
+    Point,
+    coordinate_axes_scene,
+    epix,
+)
+from gacalc.g2 import Vector
+from gacalc.transforms import InvertibleFunction
+
+from programming3dcomputergraphics.mathutils import (
+    compose,
+    rotate,
+    scale_non_uniform,
+    translate,
+)
+
 
 E1: Vector = Vector.e_1
 E2: Vector = Vector.e_2
@@ -93,7 +95,11 @@ def _pt(v: Vector) -> Point:
 
 
 def _clip(
-    x0: float, y0: float, x1: float, y1: float, bound: float
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    bound: float,
 ) -> tuple[float, float, float, float] | None:
     """Liang-Barsky clip of the segment to the box [-bound, bound]^2, or None if it
     misses the box entirely. Lets a transformed (e.g. rotated) gridline be drawn only
@@ -129,7 +135,11 @@ def _seg(a: Vector, b: Vector, bound: float) -> None:
     pa: Point = _pt(a)
     pb: Point = _pt(b)
     clipped: tuple[float, float, float, float] | None = _clip(
-        pa.x1(), pa.x2(), pb.x1(), pb.x2(), bound
+        pa.x1(),
+        pa.x2(),
+        pb.x1(),
+        pb.x2(),
+        bound,
     )
     if clipped is not None:
         epix.line(
@@ -139,7 +149,8 @@ def _seg(a: Vector, b: Vector, bound: float) -> None:
 
 
 def _draw_grid(
-    frame_transform: InvertibleFunction[Vector], bound: float
+    frame_transform: InvertibleFunction[Vector],
+    bound: float,
 ) -> None:
     """The unit grid, drawn under `frame_transform` and clipped to the frame -- so a
     translation leaves it standard (integer grid maps to itself), a scale spaces it
@@ -164,7 +175,8 @@ def _draw_grid(
 
 
 def _draw_modelspace_frame(
-    frame_transform: InvertibleFunction[Vector], bound: float
+    frame_transform: InvertibleFunction[Vector],
+    bound: float,
 ) -> None:
     """The modelspace frame under `frame_transform`: the thick origin bands are the
     transformed modelspace axis-lines (x=0, y=0), and the blue/magenta unit axes are
@@ -234,6 +246,8 @@ def transform_frame(
         _draw_grid(frame_transform=frame_transform, bound=bound)
         _draw_modelspace_frame(frame_transform=frame_transform, bound=bound)
         _draw_geometry(
-            geometry=geometry, color=color, transform=paddle_transform
+            geometry=geometry,
+            color=color,
+            transform=paddle_transform,
         )
     return fig

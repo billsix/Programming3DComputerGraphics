@@ -133,7 +133,8 @@ def create_basis(
     # plot transformed basis
 
     def generategridlines(
-        graph_bounds: tuple[int, int], interval: int = 1
+        graph_bounds: tuple[int, int],
+        interval: int = 1,
     ) -> Iterator[tuple[list[Vector], int]]:
         for x in range(
             -graph_bounds[0] * extra_lines_multiplier,
@@ -164,7 +165,8 @@ def create_basis(
             )
 
     for vecs, thickness in generategridlines(
-        graph_bounds, interval=gridline_interval
+        graph_bounds,
+        interval=gridline_interval,
     ):
         plt.plot(
             [fn(vec).coeff_e_1 for vec in vecs],
@@ -272,7 +274,11 @@ def _draw_labelled_triangle(
     vertices_as_np: np.ndarray = np.array(_xy(vertices))
     # Plot dots at the vertices
     axes.scatter(
-        vertices_as_np[:, 0], vertices_as_np[:, 1], color="red", s=5, zorder=5
+        vertices_as_np[:, 0],
+        vertices_as_np[:, 1],
+        color="red",
+        s=5,
+        zorder=5,
     )  # zorder ensures dots are on top
 
     # Label each vertex
@@ -375,7 +381,11 @@ def draw_ndc(
     vertices_as_np: np.ndarray = np.array(_xy(vertices))
     # Plot dots at the vertices
     axes.scatter(
-        vertices_as_np[:, 0], vertices_as_np[:, 1], color="red", s=5, zorder=5
+        vertices_as_np[:, 0],
+        vertices_as_np[:, 1],
+        color="red",
+        s=5,
+        zorder=5,
     )  # zorder ensures dots are on top
 
     # Label each vertex

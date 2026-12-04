@@ -56,10 +56,12 @@ _LITERALINCLUDE: re.Pattern[str] = re.compile(
     re.MULTILINE,
 )
 _START_AFTER: re.Pattern[str] = re.compile(
-    r":start-after: doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r":start-after: doc-region-begin (?P<name>.+?)[ \t]*$",
+    re.MULTILINE,
 )
 _END_BEFORE: re.Pattern[str] = re.compile(
-    r":end-before: doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r":end-before: doc-region-end (?P<name>.+?)[ \t]*$",
+    re.MULTILINE,
 )
 # Match only genuine marker COMMENTS -- a ``#`` at the START of the line (after
 # indentation) followed by the token.  Anchoring to line-start is what keeps the
@@ -68,15 +70,13 @@ _END_BEFORE: re.Pattern[str] = re.compile(
 # tests/test_check_doc_regions.py embeds the marker syntax in test strings);
 # real markers are always their own comment line, so nothing genuine is missed.
 _BEGIN_MARKER: re.Pattern[str] = re.compile(
-    r"^[ \t]*#[ \t]*doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r"^[ \t]*#[ \t]*doc-region-begin (?P<name>.+?)[ \t]*$",
+    re.MULTILINE,
 )
 _END_MARKER: re.Pattern[str] = re.compile(
-    r"^[ \t]*#[ \t]*doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r"^[ \t]*#[ \t]*doc-region-end (?P<name>.+?)[ \t]*$",
+    re.MULTILINE,
 )
-
-
-
-
 
 
 def _region_is_empty(source: str, start_name: str, end_name: str) -> bool:
@@ -150,9 +150,7 @@ def _empty_region_errors() -> list[str]:
                 f"doc-region-end {end.group('name')}" not in source
             ):
                 continue  # a missing marker is check 1's to report
-            if _region_is_empty(
-                source, start.group("name"), end.group("name")
-            ):
+            if _region_is_empty(source, start.group("name"), end.group("name")):
                 errors.append(
                     f"{rst_path.relative_to(_REPO_ROOT)}: region "
                     f"'{start.group('name')}' .. '{end.group('name')}' in "
@@ -160,8 +158,6 @@ def _empty_region_errors() -> list[str]:
                     f"blank/marker-only markers render nothing"
                 )
     return errors
-
-
 
 
 def _dead_marker_report() -> list[str]:
@@ -223,7 +219,6 @@ def _dead_marker_report() -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
 
-
     def _name_collision_errors() -> list[str]:
         """Every anchor in one file that another anchor can shadow: an **exact
         duplicate** (two regions with the same name -- a query always selects the
@@ -241,7 +236,10 @@ def main(argv: list[str] | None = None) -> int:
             text: str = source_path.read_text()
             marker: re.Pattern[str]
             kind: str
-            for marker, kind in ((_BEGIN_MARKER, "begin"), (_END_MARKER, "end")):
+            for marker, kind in (
+                (_BEGIN_MARKER, "begin"),
+                (_END_MARKER, "end"),
+            ):
                 # a Counter keeps repeats, so exact duplicates are visible (a set
                 # would collapse them and hide the collision); it counts each
                 # marker name found in the file

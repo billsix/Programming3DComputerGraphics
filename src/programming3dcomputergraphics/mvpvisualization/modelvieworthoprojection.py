@@ -112,10 +112,14 @@ scene: cayleyscene.Scene = cayleyscene.Scene(
             dwell_before=5.0,
         ),
         cayleyscene.CoordinateFrame(
-            space=Space.square, parent=Space.paddle1, geometry="square"
+            space=Space.square,
+            parent=Space.paddle1,
+            geometry="square",
         ),
         cayleyscene.CoordinateFrame(
-            space=Space.paddle2, parent=Space.world, geometry="paddle2"
+            space=Space.paddle2,
+            parent=Space.world,
+            geometry="paddle2",
         ),
         cayleyscene.CoordinateFrame(
             space=Space.camera,
@@ -180,7 +184,9 @@ standard_objects: cayley_gl.StandardObjects = cayley_gl.build_standard(
     animated=True,
     project="project_ortho.glsl",
     rect_prism=cayley_gl.RectangularPrism(
-        half_size=5.0, near_z=-0.5, far_z=-15.5
+        half_size=5.0,
+        near_z=-0.5,
+        far_z=-15.5,
     ),
 )
 
@@ -242,7 +248,9 @@ def imgui_menubar() -> None:
         return
     if imgui.begin_menu("File", True):
         cayley_gl.menu_action(
-            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True)
+            "Quit",
+            "Esc",
+            lambda: glfw.set_window_should_close(window, True),
         )
         imgui.end_menu()
     if imgui.begin_menu("Playback", True):
@@ -254,7 +262,10 @@ def imgui_menubar() -> None:
         )
         cayley_gl.menu_action("Restart", "R", _restart)
         _, state["speed"] = imgui.slider_float(
-            "Sim Speed", state["speed"], -10.0, 10.0
+            "Sim Speed",
+            state["speed"],
+            -10.0,
+            10.0,
         )
         imgui.menu_item(
             f"t = {state['time']:.1f}s / {animation.timeline.duration:.0f}s",
@@ -267,7 +278,10 @@ def imgui_menubar() -> None:
     # sliders -- just the editable virtual camera.
     if imgui.begin_menu("Camera", True):
         _, camera.r = imgui.slider_float(
-            "Camera Radius", camera.r, 10.0, 1000.0
+            "Camera Radius",
+            camera.r,
+            10.0,
+            1000.0,
         )
         imgui.separator()
         changed: bool = False
@@ -277,16 +291,25 @@ def imgui_menubar() -> None:
             ("Z_Worldspace", "pz"),
         ):
             c, v = imgui.slider_float(
-                label, getattr(controls, key), -200.0, 200.0
+                label,
+                getattr(controls, key),
+                -200.0,
+                200.0,
             )
             setattr(controls, key, v)
             changed = changed or c
         c, controls.rot_x = imgui.slider_float(
-            "Rot X", controls.rot_x, -math.pi, math.pi
+            "Rot X",
+            controls.rot_x,
+            -math.pi,
+            math.pi,
         )
         changed = changed or c
         c, controls.rot_y = imgui.slider_float(
-            "Rot Y", controls.rot_y, -math.pi, math.pi
+            "Rot Y",
+            controls.rot_y,
+            -math.pi,
+            math.pi,
         )
         changed = changed or c
         if changed:
@@ -314,17 +337,27 @@ def imgui_menubar() -> None:
             selected=win_state.fullscreen,
         )
         cayley_gl.menu_action(
-            "Show Graph", "G", _toggle_graph, selected=win_state.show_graph
+            "Show Graph",
+            "G",
+            _toggle_graph,
+            selected=win_state.show_graph,
         )
         _, state["line_width"] = imgui.slider_float(
-            "Line Width", state["line_width"], 1.0, 10.0
+            "Line Width",
+            state["line_width"],
+            1.0,
+            10.0,
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
 
 
 def on_key(
-    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int
+    window: "GLFWWindow",
+    key: int,
+    scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     cayley_gl.common_key(window, win_state, key, action)
     if action not in (glfw.PRESS, glfw.REPEAT):
@@ -356,7 +389,8 @@ def frame(w: int, h: int) -> None:
         if not win_state.show_graph:
             return
         imgui.set_next_window_size(
-            imgui.ImVec2(470, 480), imgui.Cond_.first_use_ever
+            imgui.ImVec2(470, 480),
+            imgui.Cond_.first_use_ever,
         )
         imgui.set_next_window_bg_alpha(0.7)
         imgui.begin("Cayley Graph", True)
@@ -374,13 +408,17 @@ def frame(w: int, h: int) -> None:
 
     if not state["paused"]:
         state["time"] = min(
-            animation.timeline.duration, state["time"] + state["speed"] / 60.0
+            animation.timeline.duration,
+            state["time"] + state["speed"] / 60.0,
         )
     t: float = state["time"]
     graph_panel(t)
 
     state["mouse"] = cayley_gl.orbit_input(
-        window, imguiio, camera, state["mouse"]
+        window,
+        imguiio,
+        camera,
+        state["mouse"],
     )
     cayley_gl.setup_orbit_view(camera, w, h)
     if state["center_on"]:
@@ -394,7 +432,8 @@ def frame(w: int, h: int) -> None:
             ]
         )
         ms.multiply(
-            ms.MatrixStack.view, cayleyscene.to_matrix(inverse(frame_fn))
+            ms.MatrixStack.view,
+            cayleyscene.to_matrix(inverse(frame_fn)),
         )
 
     # world reference: NDC cube + ground (un-morphed)

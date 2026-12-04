@@ -116,10 +116,12 @@ def test_light_defaults_round_trip(tmp_path: Path) -> None:
     es.write_glb(glb)
     loaded: Any = es.read_glb(glb)
     assert loaded.light_az_deg == pytest.approx(
-        es.DEFAULT_LIGHT_AZ_DEG, abs=1e-3
+        es.DEFAULT_LIGHT_AZ_DEG,
+        abs=1e-3,
     )
     assert loaded.light_el_deg == pytest.approx(
-        es.DEFAULT_LIGHT_EL_DEG, abs=1e-3
+        es.DEFAULT_LIGHT_EL_DEG,
+        abs=1e-3,
     )
 
 
@@ -128,7 +130,9 @@ def test_light_defaults_round_trip(tmp_path: Path) -> None:
     [(129.0, 43.0), (10.0, 80.0), (300.0, 15.0), (0.0, 5.0)],
 )
 def test_light_round_trips_at_several_angles(
-    tmp_path: Path, az_deg: float, el_deg: float
+    tmp_path: Path,
+    az_deg: float,
+    el_deg: float,
 ) -> None:
     glb: Path = tmp_path / "scene.glb"
     es.write_glb(glb, az_deg=az_deg, el_deg=el_deg)

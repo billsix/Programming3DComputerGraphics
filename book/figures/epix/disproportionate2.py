@@ -44,7 +44,10 @@ with framed_plot_scene(
     plot_path(points=[g, h, e, f, g])
     plot_markers(points=[c, d, a, b, g, h, e, f])
     plot_text(
-        at=a, text="(-0.8, 0.3)", offset=Point(x=6, y=8), align=epix.LabelPos.r
+        at=a,
+        text="(-0.8, 0.3)",
+        offset=Point(x=6, y=8),
+        align=epix.LabelPos.r,
     )
     plot_text(
         at=d,
@@ -53,7 +56,10 @@ with framed_plot_scene(
         align=epix.LabelPos.r,
     )
     plot_text(
-        at=b, text="(-1.0, 0.3)", offset=Point(x=-6, y=8), align=epix.LabelPos.l
+        at=b,
+        text="(-1.0, 0.3)",
+        offset=Point(x=-6, y=8),
+        align=epix.LabelPos.l,
     )
     plot_text(
         at=c,
@@ -62,13 +68,22 @@ with framed_plot_scene(
         align=epix.LabelPos.l,
     )
     plot_text(
-        at=e, text="(1.0, 0.3)", offset=Point(x=6, y=8), align=epix.LabelPos.r
+        at=e,
+        text="(1.0, 0.3)",
+        offset=Point(x=6, y=8),
+        align=epix.LabelPos.r,
     )
     plot_text(
-        at=h, text="(1.0, -0.3)", offset=Point(x=6, y=-8), align=epix.LabelPos.r
+        at=h,
+        text="(1.0, -0.3)",
+        offset=Point(x=6, y=-8),
+        align=epix.LabelPos.r,
     )
     plot_text(
-        at=f, text="(0.8, 0.3)", offset=Point(x=-6, y=8), align=epix.LabelPos.l
+        at=f,
+        text="(0.8, 0.3)",
+        offset=Point(x=-6, y=8),
+        align=epix.LabelPos.l,
     )
     plot_text(
         at=g,

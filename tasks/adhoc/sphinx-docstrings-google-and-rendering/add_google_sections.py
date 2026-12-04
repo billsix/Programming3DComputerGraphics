@@ -10,7 +10,9 @@ import ast
 import pathlib
 
 REPO_ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[3]
-TARGET: pathlib.Path = REPO_ROOT / "src/programming3dcomputergraphics/mathutils.py"
+TARGET: pathlib.Path = (
+    REPO_ROOT / "src/programming3dcomputergraphics/mathutils.py"
+)
 
 # qualified name -> body lines (unindented); a blank line separates sections
 SECTIONS: dict[str, list[str]] = {
@@ -179,12 +181,16 @@ def main() -> None:
     assert not missing, f"no docstring for {missing}"
     changed: int = 0
     for name, (_, doc) in sorted(
-        nodes.items(), key=lambda item: -item[1][1].end_lineno
+        nodes.items(),
+        key=lambda item: -item[1][1].end_lineno,
     ):
         body: list[str] | None = SECTIONS.get(name)
         if body is None:
             continue
-        if any(marker in str(doc.value) for marker in ("Args:", "Returns:", "Attributes:", "Yields:")):
+        if any(
+            marker in str(doc.value)
+            for marker in ("Args:", "Returns:", "Attributes:", "Yields:")
+        ):
             continue
         indent: str = " " * doc.col_offset
         closing: int = doc.end_lineno - 1  # 0-based index of the closing line

@@ -84,7 +84,9 @@ def draw_room() -> None:
     """The scene that is always visible: a floor and three pillars."""
 
     def draw_box(
-        half_width: float, half_height: float, half_depth: float
+        half_width: float,
+        half_height: float,
+        half_depth: float,
     ) -> None:
         """Draw an axis-aligned box centered on the origin."""
         GL.glBegin(GL.GL_QUADS)

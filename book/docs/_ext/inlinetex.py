@@ -53,7 +53,10 @@ BOX_MACRO = (
 def _generate_png(latex: str, size: int, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".tex", delete=False, encoding="utf-8"
+        mode="w",
+        suffix=".tex",
+        delete=False,
+        encoding="utf-8",
     ) as tmp:
         tmp.write(BOX_MACRO + "\n" + latex if r"\Box" in latex else latex)
         tex_path = tmp.name
@@ -61,9 +64,12 @@ def _generate_png(latex: str, size: int, out_path: str) -> None:
         result = subprocess.run(
             [
                 TEXEXPTOPNG_BIN,
-                "--file", tex_path,
-                "--size", str(size),
-                "--output", out_path,
+                "--file",
+                tex_path,
+                "--size",
+                str(size),
+                "--output",
+                out_path,
             ],
             capture_output=True,
             text=True,
@@ -126,7 +132,8 @@ class InlineTex(Directive):
                 logger.warning(
                     "inlinetex: %s not found on PATH; "
                     "rendering source as literal block. expression=%r",
-                    TEXEXPTOPNG_BIN, latex,
+                    TEXEXPTOPNG_BIN,
+                    latex,
                 )
                 literal = nodes.literal_block(latex, latex)
                 literal["language"] = "latex"
@@ -163,15 +170,24 @@ class InlineTex(Directive):
             if "caption" in self.options:
                 caption_text = self.options["caption"]
                 figure += nodes.caption(
-                    caption_text, "", nodes.Text(caption_text)
+                    caption_text,
+                    "",
+                    nodes.Text(caption_text),
                 )
             return [figure]
 
         return [image]
 
 
-def inlinetex_role(name, rawtext, text, lineno, inliner,
-                   options=None, content=None):
+def inlinetex_role(
+    name,
+    rawtext,
+    text,
+    lineno,
+    inliner,
+    options=None,
+    content=None,
+):
     """Inline-math role: ``:inlinetex:`x^2 + y^2 = z^2``` → inline image.
 
     Wraps the role text in ``$ ... $`` for inline math context, hashes
@@ -205,12 +221,14 @@ def inlinetex_role(name, rawtext, text, lineno, inliner,
             logger.warning(
                 "inlinetex (role): %s not found on PATH; "
                 "rendering source as literal. expression=%r",
-                TEXEXPTOPNG_BIN, latex,
+                TEXEXPTOPNG_BIN,
+                latex,
             )
             return [nodes.literal(rawtext, latex)], []
         except RuntimeError as exc:
             msg = inliner.reporter.error(
-                f"inlinetex role: {exc}", line=lineno,
+                f"inlinetex role: {exc}",
+                line=lineno,
             )
             return [inliner.problematic(rawtext, rawtext, msg)], [msg]
 

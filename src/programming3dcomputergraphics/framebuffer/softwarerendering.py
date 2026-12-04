@@ -143,7 +143,10 @@ class FrameBuffer:
 
     def __post_init__(self) -> None:
         self._framebuffer = np.random.randint(
-            0, 256, (self.height, self.width, 3), dtype=np.uint8
+            0,
+            256,
+            (self.height, self.width, 3),
+            dtype=np.uint8,
         )
 
     @property
