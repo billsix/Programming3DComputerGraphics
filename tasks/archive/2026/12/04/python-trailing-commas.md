@@ -21,7 +21,7 @@ image's pinned ruff 0.17.4 stacked them.
   not ruff-formatted: `book/docs/conf.py`, `book/docs/_ext/inlinetex.py`,
   `tools/check_doc_regions.py`, `tools/render_epix_figures.py` and the `tasks/adhoc/`
   script. Commit `d7fd180` formatted them first.
-- **Commits:** 298 commas in 59 files, then `ruff format` (`5b42cb4`). A second run of
+- **Commits:** 298 commas in 59 files, then `ruff format` (`52a335f`). A second run of
   the tool added nothing. Both format commits are in `.git-blame-ignore-revs`.
 - **Gates:** ruff check and ty clean; pytest 55 passed. `format.sh` still exits 1
   because the local image predates `entrypoint/install-mdformat.sh` (no mdformat), so
