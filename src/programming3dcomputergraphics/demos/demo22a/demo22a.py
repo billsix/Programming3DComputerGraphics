@@ -224,10 +224,10 @@ def load_texture(path: str) -> int:
     tex: int = GL.glGenTextures(1)
     GL.glBindTexture(GL.GL_TEXTURE_2D, tex)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
@@ -458,19 +458,19 @@ def make_vao(vertex_data: np.ndarray) -> tuple[int, int, int]:
     GL.glBindVertexArray(vao)
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo)
     GL.glBufferData(
-        GL.GL_ARRAY_BUFFER, vertex_data.nbytes, vertex_data, GL.GL_STATIC_DRAW
+        GL.GL_ARRAY_BUFFER, vertex_data.nbytes, vertex_data, GL.GL_STATIC_DRAW,
     )
     GL.glEnableVertexAttribArray(0)
     GL.glVertexAttribPointer(
-        0, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(0)
+        0, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(0),
     )
     GL.glEnableVertexAttribArray(1)
     GL.glVertexAttribPointer(
-        1, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(12)
+        1, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(12),
     )
     GL.glEnableVertexAttribArray(2)
     GL.glVertexAttribPointer(
-        2, 2, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(24)
+        2, 2, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(24),
     )
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
     GL.glBindVertexArray(0)
@@ -535,10 +535,10 @@ while not glfw.window_should_close(window):
 
     imgui.new_frame()
     imgui.set_next_window_size(
-        imgui.ImVec2(300, 260), imgui.Cond_.first_use_ever
+        imgui.ImVec2(300, 260), imgui.Cond_.first_use_ever,
     )
     imgui.set_next_window_size(
-        imgui.ImVec2(320, 340), imgui.Cond_.first_use_ever
+        imgui.ImVec2(320, 340), imgui.Cond_.first_use_ever,
     )
     imgui.begin("Pyramid", True)
     _, use_texture = imgui.checkbox("Textured", use_texture)
@@ -556,15 +556,15 @@ while not glfw.window_should_close(window):
     imgui.separator()
     imgui.text("Light direction (red cone + yellow bulb):")
     _, light_az_deg = imgui.slider_float(
-        "Azimuth (deg)", light_az_deg, 0.0, 360.0
+        "Azimuth (deg)", light_az_deg, 0.0, 360.0,
     )
     _, light_el_deg = imgui.slider_float(
-        "Elevation (deg)", light_el_deg, 5.0, 89.0
+        "Elevation (deg)", light_el_deg, 5.0, 89.0,
     )
     imgui.end()
 
     light_dir: tuple[float, float, float] = light_dir_ws(
-        light_az_deg, light_el_deg
+        light_az_deg, light_el_deg,
     )
 
     # Apply the imgui-selected texture filter (cheap; just sets two

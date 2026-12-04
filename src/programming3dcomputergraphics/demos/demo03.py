@@ -45,7 +45,7 @@ glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
 glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
 window: "GLFWWindow" = glfw.create_window(
-    500, 500, "Introduction to 3D Computer Graphics Demo 3", None, None
+    500, 500, "Introduction to 3D Computer Graphics Demo 3", None, None,
 )
 if not window:
     glfw.terminate()

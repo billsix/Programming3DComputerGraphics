@@ -123,7 +123,7 @@ window, impl, imguiio = cayley_gl.setup("Coordinate Systems (Cayley)")
 camera: cayley_gl._p.Camera = cayley_gl.make_camera(r=85.0)
 cayley_gl.install_scroll(window, imguiio, camera)
 standard_objects: cayley_gl.StandardObjects = cayley_gl.build_standard(
-    shader_dir=SHADER_DIR, animated=False
+    shader_dir=SHADER_DIR, animated=False,
 )
 
 state: dict[str, typing.Any] = {
@@ -143,12 +143,12 @@ def imgui_menubar() -> None:
         return
     if imgui.begin_menu("File", True):
         cayley_gl.menu_action(
-            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True)
+            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True),
         )
         imgui.end_menu()
     if imgui.begin_menu("Camera", True):
         _, camera.r = imgui.slider_float(
-            "Camera Radius", camera.r, 10.0, 1000.0
+            "Camera Radius", camera.r, 10.0, 1000.0,
         )
         imgui.end_menu()
     if imgui.begin_menu("View From", True):
@@ -161,36 +161,36 @@ def imgui_menubar() -> None:
             )
         imgui.end_menu()
     if imgui.begin_menu(
-        "Scene", True
+        "Scene", True,
     ):  # live-tweak the coordinate-system params
         if imgui.begin_menu("Paddle 1", True):
             _, params["p1x"] = imgui.slider_float(
-                "X", params["p1x"], -20.0, 20.0
+                "X", params["p1x"], -20.0, 20.0,
             )
             _, params["p1y"] = imgui.slider_float(
-                "Y", params["p1y"], -20.0, 20.0
+                "Y", params["p1y"], -20.0, 20.0,
             )
             _, params["p1rot"] = imgui.slider_float(
-                "Rotation", params["p1rot"], -math.pi, math.pi
+                "Rotation", params["p1rot"], -math.pi, math.pi,
             )
             imgui.end_menu()
         if imgui.begin_menu("Square (rel. Paddle 1)", True):
             _, params["around"] = imgui.slider_float(
-                "Rotate around Paddle 1", params["around"], -math.pi, math.pi
+                "Rotate around Paddle 1", params["around"], -math.pi, math.pi,
             )
             _, params["sqrot"] = imgui.slider_float(
-                "Square Rotation", params["sqrot"], -math.pi, math.pi
+                "Square Rotation", params["sqrot"], -math.pi, math.pi,
             )
             imgui.end_menu()
         if imgui.begin_menu("Paddle 2", True):
             _, params["p2x"] = imgui.slider_float(
-                "X", params["p2x"], -20.0, 20.0
+                "X", params["p2x"], -20.0, 20.0,
             )
             _, params["p2y"] = imgui.slider_float(
-                "Y", params["p2y"], -20.0, 20.0
+                "Y", params["p2y"], -20.0, 20.0,
             )
             _, params["p2rot"] = imgui.slider_float(
-                "Rotation", params["p2rot"], -math.pi, math.pi
+                "Rotation", params["p2rot"], -math.pi, math.pi,
             )
             imgui.end_menu()
         imgui.end_menu()
@@ -202,14 +202,14 @@ def imgui_menubar() -> None:
             selected=win_state.fullscreen,
         )
         _, state["line_width"] = imgui.slider_float(
-            "Line Width", state["line_width"], 1.0, 10.0
+            "Line Width", state["line_width"], 1.0, 10.0,
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
 
 
 def on_key(
-    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int
+    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int,
 ) -> None:
     cayley_gl.common_key(window, win_state, key, action)  # Esc, F11
 
@@ -239,7 +239,7 @@ def frame(w: int, h: int) -> None:
     sync_steps()
 
     state["mouse"] = cayley_gl.orbit_input(
-        window, imguiio, camera, state["mouse"]
+        window, imguiio, camera, state["mouse"],
     )
     cayley_gl.setup_orbit_view(camera, w, h)
     # focus: walk world -> space (against the arrows) and post-multiply the

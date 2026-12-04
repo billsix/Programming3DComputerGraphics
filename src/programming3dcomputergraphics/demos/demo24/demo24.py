@@ -223,7 +223,7 @@ def load_texture(path: str, repeat: bool) -> int:
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, wrap)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, wrap)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR_MIPMAP_LINEAR,
     )
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     channels: int = img.shape[2]
@@ -338,7 +338,7 @@ def _build_sphere(radius: float, slices: int, stacks: int) -> np.ndarray:
 
 
 def _build_torus(
-    major_radius: float, minor_radius: float, sides: int, rings: int
+    major_radius: float, minor_radius: float, sides: int, rings: int,
 ) -> np.ndarray:
     """Torus around the Y axis.  ``major_radius`` is centre-of-tube to the Y
     axis, ``minor_radius`` the tube thickness.  sides = segments around the
@@ -405,7 +405,7 @@ def _build_torus(
 
 
 def _build_ground(
-    extent: float, step: float, y: float, tex_step: float
+    extent: float, step: float, y: float, tex_step: float,
 ) -> np.ndarray:
     """Flat XZ grid at height y.  Normal points +Y everywhere.  UVs
     increment by tex_step per cell so the (REPEAT-wrapped) texture
@@ -459,19 +459,19 @@ def make_vao(vertex_data: np.ndarray) -> tuple[int, int, int]:
     GL.glBindVertexArray(vao)
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo)
     GL.glBufferData(
-        GL.GL_ARRAY_BUFFER, vertex_data.nbytes, vertex_data, GL.GL_STATIC_DRAW
+        GL.GL_ARRAY_BUFFER, vertex_data.nbytes, vertex_data, GL.GL_STATIC_DRAW,
     )
     GL.glEnableVertexAttribArray(0)
     GL.glVertexAttribPointer(
-        0, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(0)
+        0, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(0),
     )
     GL.glEnableVertexAttribArray(1)
     GL.glVertexAttribPointer(
-        1, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(12)
+        1, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(12),
     )
     GL.glEnableVertexAttribArray(2)
     GL.glVertexAttribPointer(
-        2, 2, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(24)
+        2, 2, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(24),
     )
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
     GL.glBindVertexArray(0)
@@ -526,7 +526,7 @@ for _ in range(NUM_INHABITANTS):
 
 
 def light_position_ws(
-    az_deg: float, el_deg: float, distance: float
+    az_deg: float, el_deg: float, distance: float,
 ) -> tuple[float, float, float]:
     """Spherical -> Cartesian.  azimuth=0 is along +X; positive azimuth
     rotates toward +Z (counter-clockwise looking down from +Y).
@@ -651,10 +651,10 @@ while not glfw.window_should_close(window):
 
     imgui.new_frame()
     imgui.set_next_window_size(
-        imgui.ImVec2(300, 280), imgui.Cond_.first_use_ever
+        imgui.ImVec2(300, 280), imgui.Cond_.first_use_ever,
     )
     imgui.set_next_window_size(
-        imgui.ImVec2(320, 360), imgui.Cond_.first_use_ever
+        imgui.ImVec2(320, 360), imgui.Cond_.first_use_ever,
     )
     imgui.begin("SphereWorld", True)
     _, shadows_on = imgui.checkbox("Shadows", shadows_on)
@@ -663,13 +663,13 @@ while not glfw.window_should_close(window):
     imgui.separator()
     imgui.text("Light position (yellow ball):")
     _, light_az_deg = imgui.slider_float(
-        "Azimuth (deg)", light_az_deg, 0.0, 360.0
+        "Azimuth (deg)", light_az_deg, 0.0, 360.0,
     )
     _, light_el_deg = imgui.slider_float(
-        "Elevation (deg)", light_el_deg, 5.0, 89.0
+        "Elevation (deg)", light_el_deg, 5.0, 89.0,
     )
     _, light_distance = imgui.slider_float(
-        "Distance", light_distance, 20.0, 200.0
+        "Distance", light_distance, 20.0, 200.0,
     )
     imgui.separator()
     _, ambient = imgui.slider_float("Ambient", ambient, 0.0, 1.0)
@@ -679,10 +679,10 @@ while not glfw.window_should_close(window):
     imgui.end()
 
     light_pos: tuple[float, float, float] = light_position_ws(
-        light_az_deg, light_el_deg, light_distance
+        light_az_deg, light_el_deg, light_distance,
     )
     shadow_matrix: np.ndarray = planar_shadow_matrix(
-        GROUND_PLANE, (light_pos[0], light_pos[1], light_pos[2], 1.0)
+        GROUND_PLANE, (light_pos[0], light_pos[1], light_pos[2], 1.0),
     )
 
     width, height = glfw.get_framebuffer_size(window)
@@ -695,7 +695,7 @@ while not glfw.window_should_close(window):
     )
 
     GL.glPolygonMode(
-        GL.GL_FRONT_AND_BACK, GL.GL_LINE if wireframe else GL.GL_FILL
+        GL.GL_FRONT_AND_BACK, GL.GL_LINE if wireframe else GL.GL_FILL,
     )
 
     ms.set_to_identity_matrix(ms.MatrixStack.model)

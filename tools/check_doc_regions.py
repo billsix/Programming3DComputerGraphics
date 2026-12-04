@@ -56,10 +56,10 @@ _LITERALINCLUDE: re.Pattern[str] = re.compile(
     re.MULTILINE,
 )
 _START_AFTER: re.Pattern[str] = re.compile(
-    r":start-after: doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r":start-after: doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE,
 )
 _END_BEFORE: re.Pattern[str] = re.compile(
-    r":end-before: doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r":end-before: doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE,
 )
 # Match only genuine marker COMMENTS -- a ``#`` at the START of the line (after
 # indentation) followed by the token.  Anchoring to line-start is what keeps the
@@ -68,10 +68,10 @@ _END_BEFORE: re.Pattern[str] = re.compile(
 # tests/test_check_doc_regions.py embeds the marker syntax in test strings);
 # real markers are always their own comment line, so nothing genuine is missed.
 _BEGIN_MARKER: re.Pattern[str] = re.compile(
-    r"^[ \t]*#[ \t]*doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r"^[ \t]*#[ \t]*doc-region-begin (?P<name>.+?)[ \t]*$", re.MULTILINE,
 )
 _END_MARKER: re.Pattern[str] = re.compile(
-    r"^[ \t]*#[ \t]*doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE
+    r"^[ \t]*#[ \t]*doc-region-end (?P<name>.+?)[ \t]*$", re.MULTILINE,
 )
 
 

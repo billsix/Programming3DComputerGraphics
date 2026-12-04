@@ -119,7 +119,7 @@ class GLPanel(wxgl.GLCanvas):
     def InitGL(self) -> None:
         vs: int = self.compile_shader(vertex_shader_src, GL.GL_VERTEX_SHADER)
         fs: int = self.compile_shader(
-            fragment_shader_src, GL.GL_FRAGMENT_SHADER
+            fragment_shader_src, GL.GL_FRAGMENT_SHADER,
         )
         self.program = GL.glCreateProgram()
         GL.glAttachShader(self.program, vs)
@@ -165,7 +165,7 @@ class GLPanel(wxgl.GLCanvas):
         GL.glBindVertexArray(self.vao)
         GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo)
         GL.glBufferData(
-            GL.GL_ARRAY_BUFFER, vertices.nbytes, vertices, GL.GL_STATIC_DRAW
+            GL.GL_ARRAY_BUFFER, vertices.nbytes, vertices, GL.GL_STATIC_DRAW,
         )
 
         stride: int = 6 * vertices.itemsize
@@ -196,7 +196,7 @@ class GLPanel(wxgl.GLCanvas):
         GL.glUseProgram(self.program)
         # angle_loc: where the shader's ``angle`` uniform lives
         GL.glUniform1f(
-            GL.glGetUniformLocation(self.program, "angle"), self.angle
+            GL.glGetUniformLocation(self.program, "angle"), self.angle,
         )
 
         GL.glBindVertexArray(self.vao)
@@ -207,7 +207,7 @@ class GLPanel(wxgl.GLCanvas):
 class MainFrame(wx.Frame):
     def __init__(self) -> None:
         super().__init__(
-            None, title="wxPython OpenGL 3.3 Example", size=wx.Size(600, 500)
+            None, title="wxPython OpenGL 3.3 Example", size=wx.Size(600, 500),
         )
         panel: wx.Panel = wx.Panel(self)
 
@@ -223,7 +223,7 @@ class MainFrame(wx.Frame):
         # Edit menu
         edit_menu: wx.Menu = wx.Menu()
         prefs_item: wx.MenuItem = edit_menu.Append(
-            wx.ID_PREFERENCES, "Preferences...\tCtrl+,"
+            wx.ID_PREFERENCES, "Preferences...\tCtrl+,",
         )
         self.Bind(wx.EVT_MENU, self.on_preferences, prefs_item)
         menubar.Append(edit_menu, "Edit")
@@ -241,7 +241,7 @@ class MainFrame(wx.Frame):
         btn2: wx.Button = wx.Button(panel, label="Reverse")
         btn3: wx.Button = wx.Button(panel, label="Reset")
         self.slider = wx.Slider(
-            panel, value=60, minValue=0, maxValue=360, style=wx.SL_HORIZONTAL
+            panel, value=60, minValue=0, maxValue=360, style=wx.SL_HORIZONTAL,
         )
 
         hbox: wx.BoxSizer = wx.BoxSizer(wx.HORIZONTAL)

@@ -181,7 +181,7 @@ def main() -> None:
     assert not missing, f"no docstring for {missing}"
     changed: int = 0
     for name, (_, doc) in sorted(
-        nodes.items(), key=lambda item: -item[1][1].end_lineno
+        nodes.items(), key=lambda item: -item[1][1].end_lineno,
     ):
         body: list[str] | None = SECTIONS.get(name)
         if body is None:

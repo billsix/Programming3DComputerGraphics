@@ -557,10 +557,10 @@ def _build_shadow_resources() -> ShadowResources:
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE,
     )
     # Hardware depth comparison so textureProj gives back 0/1 directly.
     GL.glTexParameteri(
@@ -569,7 +569,7 @@ def _build_shadow_resources() -> ShadowResources:
         GL.GL_COMPARE_REF_TO_TEXTURE,
     )
     GL.glTexParameteri(
-        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_COMPARE_FUNC, GL.GL_LEQUAL
+        GL.GL_TEXTURE_2D, GL.GL_TEXTURE_COMPARE_FUNC, GL.GL_LEQUAL,
     )
     GL.glFramebufferTexture2D(
         GL.GL_FRAMEBUFFER,
@@ -630,7 +630,7 @@ _SCALE_BIAS: np.ndarray = np.array(
 
 
 def render_shadow_map(
-    stage: int, light_dir: tuple[float, float, float]
+    stage: int, light_dir: tuple[float, float, float],
 ) -> np.ndarray:
     """Pass 1: render the cube (and the floor, just in case) into the
     depth FBO from the light's POV.  Returns the shadowMatrix
@@ -704,7 +704,7 @@ def render_shadow_map(
     saved_clear: typing.Any = (GL.GLfloat * 4)()
     GL.glGetFloatv(GL.GL_COLOR_CLEAR_VALUE, saved_clear)
     GL.glClearColor(
-        1.0, 1.0, 1.0, 1.0
+        1.0, 1.0, 1.0, 1.0,
     )  # depth=far for fragments we don't write
     GL.glClear(GL.GL_DEPTH_BUFFER_BIT | GL.GL_COLOR_BUFFER_BIT)  # ty: ignore
     # Polygon offset to fight self-shadowing acne on the cube.  The
@@ -723,7 +723,7 @@ def render_shadow_map(
             light_proj
             @ light_view
             @ np.asarray(
-                ms.get_current_matrix(ms.MatrixStack.model), dtype=np.float32
+                ms.get_current_matrix(ms.MatrixStack.model), dtype=np.float32,
             )
         )
         GL.glUniformMatrix4fv(
@@ -744,7 +744,7 @@ def render_shadow_map(
 
     GL.glDisable(GL.GL_POLYGON_OFFSET_FILL)
     GL.glClearColor(
-        saved_clear[0], saved_clear[1], saved_clear[2], saved_clear[3]
+        saved_clear[0], saved_clear[1], saved_clear[2], saved_clear[3],
     )
     GL.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0)
 
@@ -910,7 +910,7 @@ def _make_interleaved_mesh(vertex_data: np.ndarray) -> tuple[int, int, int]:
         return [
             AttribSpec(vbo=vbo, location=0, size=3, layout=(_STRIDE, 0)),  # pos
             AttribSpec(
-                vbo=vbo, location=1, size=3, layout=(_STRIDE, 12)
+                vbo=vbo, location=1, size=3, layout=(_STRIDE, 12),
             ),  # normal
             AttribSpec(vbo=vbo, location=2, size=2, layout=(_STRIDE, 24)),  # uv
         ]
@@ -1410,7 +1410,7 @@ while not glfw.window_should_close(window):
     # before swapping buffers.
     imgui.new_frame()
     imgui.set_next_window_size(
-        imgui.ImVec2(320, 320), imgui.Cond_.first_use_ever
+        imgui.ImVec2(320, 320), imgui.Cond_.first_use_ever,
     )
     imgui.begin("Rendering stage", True)
     imgui.text("Pick the level of realism:")
@@ -1421,28 +1421,28 @@ while not glfw.window_should_close(window):
     imgui.separator()
     imgui.text("Shadow algorithm (stages 3, 4):")
     if imgui.radio_button(
-        "planar (4x4 flatten matrix)", shadow_algo == "planar"
+        "planar (4x4 flatten matrix)", shadow_algo == "planar",
     ):
         shadow_algo = "planar"
         view_shadow_map = False  # planar has no shadow map to view
     if imgui.radio_button(
-        "shadow map (depth texture)", shadow_algo == "shadow_map"
+        "shadow map (depth texture)", shadow_algo == "shadow_map",
     ):
         shadow_algo = "shadow_map"
     if shadow_algo == "shadow_map":
         _, view_shadow_map = imgui.checkbox(
-            "View shadow map (replaces scene)", view_shadow_map
+            "View shadow map (replaces scene)", view_shadow_map,
         )
     imgui.separator()
     imgui.text("Light direction (red cone + yellow bulb):")
     _, light_az_deg = imgui.slider_float(
-        "Azimuth (deg)", light_az_deg, 0.0, 360.0
+        "Azimuth (deg)", light_az_deg, 0.0, 360.0,
     )
     _, light_el_deg = imgui.slider_float(
-        "Elevation (deg)", light_el_deg, 5.0, 89.0
+        "Elevation (deg)", light_el_deg, 5.0, 89.0,
     )
     _, light_radius = imgui.slider_float(
-        "Radius (marker only)", light_radius, 10.0, 150.0
+        "Radius (marker only)", light_radius, 10.0, 150.0,
     )
     imgui.end()
 
@@ -1450,10 +1450,10 @@ while not glfw.window_should_close(window):
     # the Lambert shading on the cube AND the planar shadow on the
     # floor.  light_dir is read by setup_uniforms via closure scope.
     light_dir: tuple[float, float, float] = light_dir_ws(
-        light_az_deg, light_el_deg
+        light_az_deg, light_el_deg,
     )
     shadow_matrix: np.ndarray = planar_shadow_matrix(
-        FLOOR_PLANE, (light_dir[0], light_dir[1], light_dir[2], 0.0)
+        FLOOR_PLANE, (light_dir[0], light_dir[1], light_dir[2], 0.0),
     )
 
     width, height = glfw.get_framebuffer_size(window)

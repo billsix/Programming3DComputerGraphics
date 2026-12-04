@@ -60,7 +60,7 @@ UNIT_SCALE_IN: float = 0.5  # inches per unit, kept equal on both axes
 
 
 def _frame_with_ticks(
-    lower_left: Point, upper_right: Point, tick_len: float
+    lower_left: Point, upper_right: Point, tick_len: float,
 ) -> None:
     """A gnuplot-style border box with inward tick marks on all four sides and
     numeric labels OUTSIDE the box (on the bottom and left), so a reader reads
@@ -90,7 +90,7 @@ def _frame_with_ticks(
     # x ticks on the bottom and top edges; numbers below the bottom edge.
     for i in range(math.ceil(left), math.floor(right) + 1):
         epix.line(
-            tail=Point(x=i, y=bottom), head=Point(x=i, y=bottom + tick_len)
+            tail=Point(x=i, y=bottom), head=Point(x=i, y=bottom + tick_len),
         )
         epix.line(tail=Point(x=i, y=top), head=Point(x=i, y=top - tick_len))
         epix.label(
@@ -138,10 +138,10 @@ def coordinate_axes_scene(
     margin_rt: float = 0.35
     margin_top: float = 1.1 if title else margin_rt
     canvas_ll: Point = Point(
-        x=lower_left.x1() - margin_lb, y=lower_left.x2() - margin_lb
+        x=lower_left.x1() - margin_lb, y=lower_left.x2() - margin_lb,
     )
     canvas_ur: Point = Point(
-        x=upper_right.x1() + margin_rt, y=upper_right.x2() + margin_top
+        x=upper_right.x1() + margin_rt, y=upper_right.x2() + margin_top,
     )
     canvas_w: float = canvas_ur.x1() - canvas_ll.x1()
     canvas_h: float = canvas_ur.x2() - canvas_ll.x2()
@@ -150,10 +150,10 @@ def coordinate_axes_scene(
     tick_len: float = 0.06 * max(width, height) / 8.0
     fig: PendingFigure
     with epix.figure(
-        lower_left=canvas_ll, upper_right=canvas_ur, size=size
+        lower_left=canvas_ll, upper_right=canvas_ur, size=size,
     ) as fig:
         _frame_with_ticks(
-            lower_left=lower_left, upper_right=upper_right, tick_len=tick_len
+            lower_left=lower_left, upper_right=upper_right, tick_len=tick_len,
         )
         if title:
             epix.font_size(size="large")
@@ -287,13 +287,13 @@ def framed_plot_scene(
         ).draw()
         epix.pen(color=epix.black(), width=0.8)
         for xv in _ticks(
-            lo=x_lo, hi=x_hi, interval=x_interval, decimals=decimals
+            lo=x_lo, hi=x_hi, interval=x_interval, decimals=decimals,
         ):
             epix.line(
-                tail=Point(x=xv, y=y_lo), head=Point(x=xv, y=y_lo + tick_y)
+                tail=Point(x=xv, y=y_lo), head=Point(x=xv, y=y_lo + tick_y),
             )
             epix.line(
-                tail=Point(x=xv, y=y_hi), head=Point(x=xv, y=y_hi - tick_y)
+                tail=Point(x=xv, y=y_hi), head=Point(x=xv, y=y_hi - tick_y),
             )
             epix.label(
                 at=Point(x=xv, y=y_lo),
@@ -302,13 +302,13 @@ def framed_plot_scene(
                 align=epix.LabelPos.c,
             )
         for yv in _ticks(
-            lo=y_lo, hi=y_hi, interval=y_interval, decimals=decimals
+            lo=y_lo, hi=y_hi, interval=y_interval, decimals=decimals,
         ):
             epix.line(
-                tail=Point(x=x_lo, y=yv), head=Point(x=x_lo + tick_x, y=yv)
+                tail=Point(x=x_lo, y=yv), head=Point(x=x_lo + tick_x, y=yv),
             )
             epix.line(
-                tail=Point(x=x_hi, y=yv), head=Point(x=x_hi - tick_x, y=yv)
+                tail=Point(x=x_hi, y=yv), head=Point(x=x_hi - tick_x, y=yv),
             )
             epix.label(
                 at=Point(x=x_lo, y=yv),
@@ -407,7 +407,7 @@ def clipped_rect(
     fy1: float = frame_upper_right.x2()
     for ex0, ey0, ex1, ey1 in edges:
         c: tuple[float, float, float, float] | None = _clip_seg(
-            ex0, ey0, ex1, ey1, fx0, fx1, fy0, fy1
+            ex0, ey0, ex1, ey1, fx0, fx1, fy0, fy1,
         )
         if c is not None:
             epix.line(tail=Point(x=c[0], y=c[1]), head=Point(x=c[2], y=c[3]))

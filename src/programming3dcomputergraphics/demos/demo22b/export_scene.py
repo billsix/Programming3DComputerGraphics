@@ -637,7 +637,7 @@ def read_glb(path: str | Path) -> LoadedScene:
         return azimuth, elevation
 
     def _decode_accessor(
-        gltf: GLTF2, blob: bytes, accessor_index: int
+        gltf: GLTF2, blob: bytes, accessor_index: int,
     ) -> np.ndarray:
         """Decode a FLOAT accessor into a ``(count, ncomp)`` float32 array.
 
@@ -653,12 +653,12 @@ def read_glb(path: str | Path) -> LoadedScene:
         stride: int = view.byteStride or (dtype.itemsize * ncomp)
         if stride == dtype.itemsize * ncomp:
             flat: np.ndarray = np.frombuffer(
-                blob, dtype=dtype, count=accessor.count * ncomp, offset=start
+                blob, dtype=dtype, count=accessor.count * ncomp, offset=start,
             )
             return flat.reshape(accessor.count, ncomp).astype(np.float32)
         rows: list[np.ndarray] = [
             np.frombuffer(
-                blob, dtype=dtype, count=ncomp, offset=start + i * stride
+                blob, dtype=dtype, count=ncomp, offset=start + i * stride,
             )
             for i in range(accessor.count)
         ]
@@ -672,13 +672,13 @@ def read_glb(path: str | Path) -> LoadedScene:
         mesh_name: str = mesh.name or f"mesh_{mesh_index}"
         primitive: Any = mesh.primitives[0]
         positions: np.ndarray = _decode_accessor(
-            gltf, blob, primitive.attributes.POSITION
+            gltf, blob, primitive.attributes.POSITION,
         )
         normals: np.ndarray = _decode_accessor(
-            gltf, blob, primitive.attributes.NORMAL
+            gltf, blob, primitive.attributes.NORMAL,
         )
         texcoords: np.ndarray = _decode_accessor(
-            gltf, blob, primitive.attributes.TEXCOORD_0
+            gltf, blob, primitive.attributes.TEXCOORD_0,
         )
         interleaved: np.ndarray = (
             np.hstack([positions, normals, texcoords])
@@ -707,7 +707,7 @@ def read_glb(path: str | Path) -> LoadedScene:
     for node in gltf.nodes:
         if node.name == "light" and node.matrix is not None:
             matrix: np.ndarray = np.array(
-                node.matrix, dtype=np.float32
+                node.matrix, dtype=np.float32,
             ).reshape(4, 4, order="F")
             light_az, light_el = _direction_to_az_el(matrix[:3, 2])
             break

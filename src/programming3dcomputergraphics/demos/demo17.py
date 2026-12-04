@@ -51,7 +51,7 @@ glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 1)
 glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
 window: typing.Any = glfw.create_window(  # glfw window handle
-    500, 500, "Introduction to 3D Computer Graphics Demo 17", None, None
+    500, 500, "Introduction to 3D Computer Graphics Demo 17", None, None,
 )
 if not window:
     glfw.terminate()
@@ -217,7 +217,7 @@ while not glfw.window_should_close(window):
     # cameraspace to NDC
     with push_transformation(
         ortho(
-            left=-10.0, right=10.0, bottom=-10.0, top=10.0, near=-0.1, far=-30.0
+            left=-10.0, right=10.0, bottom=-10.0, top=10.0, near=-0.1, far=-30.0,
         )
     ):
         # world space to camera space, which is inverse of camera space

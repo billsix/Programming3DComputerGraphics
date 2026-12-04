@@ -120,7 +120,7 @@ OUTSIDE: tuple[float, float, float] = (0.85, 0.85, 0.85)
 
 # %%
 def show(
-    title: str, texel_to_pixel: InvertibleFunction[Vector], pixels_across: int
+    title: str, texel_to_pixel: InvertibleFunction[Vector], pixels_across: int,
 ) -> None:
     """Sample the texture and plot the texture, picture and hit counts.
 
@@ -131,7 +131,7 @@ def show(
     """
 
     def sample(
-        texel_to_pixel: InvertibleFunction[Vector], pixels_across: int
+        texel_to_pixel: InvertibleFunction[Vector], pixels_across: int,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Draw ``texture`` through ``texel_to_pixel`` with nearest sampling.
 
@@ -149,7 +149,7 @@ def show(
             for pixel_column in range(pixels_across):
                 # a pixel is the point at its center
                 pixel_center: Vector = Vector(
-                    coeff_e_1=pixel_column + 0.5, coeff_e_2=pixel_row + 0.5
+                    coeff_e_1=pixel_column + 0.5, coeff_e_2=pixel_row + 0.5,
                 )
                 u, v = inverse(texel_to_pixel)(pixel_center)
                 # the texel whose cell contains the point
@@ -169,7 +169,7 @@ def show(
 
     picture, hits = sample(texel_to_pixel, pixels_across)
     figure, (texture_axes, picture_axes, hits_axes) = plt.subplots(
-        1, 3, figsize=(11, 3.8)
+        1, 3, figsize=(11, 3.8),
     )
     figure.suptitle(title)
     texture_axes.imshow(texture, interpolation="nearest")
@@ -251,7 +251,7 @@ show("Stage 2b: scale 0.4, minification", minify, pixels_across=3)
 
 # %%
 TEXTURE_CENTER: Vector = Vector(
-    coeff_e_1=TEXELS_ACROSS / 2, coeff_e_2=TEXELS_ACROSS / 2
+    coeff_e_1=TEXELS_ACROSS / 2, coeff_e_2=TEXELS_ACROSS / 2,
 )
 PICTURE_CENTER: Vector = Vector(coeff_e_1=6.0, coeff_e_2=6.0)
 

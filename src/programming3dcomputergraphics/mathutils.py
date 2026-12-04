@@ -111,7 +111,7 @@ rotate: typing.Callable[[float], InvertibleFunction[g2.Vector]] = (
 
 # doc-region-begin define rotate around
 def rotate_around(
-    angle_in_radians: float, center: g2.Vector
+    angle_in_radians: float, center: g2.Vector,
 ) -> InvertibleFunction[g2.Vector]:
     # doc-region-end rotate around signature
     """Rotate about ``center`` instead of about the origin.
@@ -372,7 +372,7 @@ def find_normal(p1: g3.Vector, p2: g3.Vector, p3: g3.Vector) -> g3.Vector:
 
 
 def plane_equation(
-    p1: g3.Vector, p2: g3.Vector, p3: g3.Vector
+    p1: g3.Vector, p2: g3.Vector, p3: g3.Vector,
 ) -> typing.Tuple[g3.Vector, float]:
     """The plane through three points as ``(normal, d)`` with
     :math:`\\vec{n} \\cdot P + d = 0` for all points :math:`P` on the plane.
@@ -434,7 +434,7 @@ def plane_equation(
 
 
 def distance_to_plane(
-    point: g3.Vector, plane: typing.Tuple[g3.Vector, float]
+    point: g3.Vector, plane: typing.Tuple[g3.Vector, float],
 ) -> float:
     """Signed distance from ``point`` to ``plane`` (the ``(normal, d)`` tuple
     from :func:`plane_equation`).  Positive on the side the normal points
@@ -568,7 +568,7 @@ def ortho(
 
 # doc-region-begin define perspective
 def perspective(
-    field_of_view: float, aspect_ratio: float, near_z: float, far_z: float
+    field_of_view: float, aspect_ratio: float, near_z: float, far_z: float,
 ) -> InvertibleFunction[g3.Vector]:
     # doc-region-end perspective signature
     """Map the viewable *frustum* onto NDC, so distant things appear smaller.
@@ -696,7 +696,7 @@ def cs_to_ndc_space_fn(vector: g3.Vector) -> InvertibleFunction[g3.Vector]:
     """
     # doc-region-begin camera space to ndc body
     return perspective(
-        field_of_view=45.0, aspect_ratio=1.0, near_z=-0.1, far_z=-1000.0
+        field_of_view=45.0, aspect_ratio=1.0, near_z=-0.1, far_z=-1000.0,
     )
 
 

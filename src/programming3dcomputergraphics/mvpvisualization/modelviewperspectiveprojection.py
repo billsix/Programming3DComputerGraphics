@@ -120,10 +120,10 @@ scene: cayleyscene.Scene = cayleyscene.Scene(
             dwell_before=2.0,
         ),
         cayleyscene.CoordinateFrame(
-            space=Space.square, parent=Space.paddle1, geometry="square"
+            space=Space.square, parent=Space.paddle1, geometry="square",
         ),
         cayleyscene.CoordinateFrame(
-            space=Space.paddle2, parent=Space.world, geometry="paddle2"
+            space=Space.paddle2, parent=Space.world, geometry="paddle2",
         ),
         cayleyscene.CoordinateFrame(
             space=Space.camera,
@@ -339,7 +339,7 @@ def imgui_menubar() -> None:
         return
     if imgui.begin_menu("File", True):
         cayley_gl.menu_action(
-            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True)
+            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True),
         )
         imgui.end_menu()
     if imgui.begin_menu("Playback", True):
@@ -351,7 +351,7 @@ def imgui_menubar() -> None:
         )
         cayley_gl.menu_action("Restart", "R", _restart)
         _, state["speed"] = imgui.slider_float(
-            "Sim Speed", state["speed"], -10.0, 10.0
+            "Sim Speed", state["speed"], -10.0, 10.0,
         )
         imgui.menu_item(
             f"t = {state['time']:.1f}s / {TOTAL_DUR:.0f}s",
@@ -362,7 +362,7 @@ def imgui_menubar() -> None:
         imgui.end_menu()
     if imgui.begin_menu("Camera", True):
         _, camera.r = imgui.slider_float(
-            "Camera Radius", camera.r, 10.0, 1000.0
+            "Camera Radius", camera.r, 10.0, 1000.0,
         )
         imgui.separator()
         cam_changed: bool = False
@@ -372,16 +372,16 @@ def imgui_menubar() -> None:
             ("Z_Worldspace", "pz"),
         ):
             c, v = imgui.slider_float(
-                label, getattr(controls, key), -200.0, 200.0
+                label, getattr(controls, key), -200.0, 200.0,
             )
             setattr(controls, key, v)
             cam_changed = cam_changed or c
         c, controls.rot_x = imgui.slider_float(
-            "Rot X", controls.rot_x, -math.pi, math.pi
+            "Rot X", controls.rot_x, -math.pi, math.pi,
         )
         cam_changed = cam_changed or c
         c, controls.rot_y = imgui.slider_float(
-            "Rot Y", controls.rot_y, -math.pi, math.pi
+            "Rot Y", controls.rot_y, -math.pi, math.pi,
         )
         cam_changed = cam_changed or c
         if cam_changed:
@@ -396,13 +396,13 @@ def imgui_menubar() -> None:
         fr: cayley_gl.Frustum | None = standard_objects.frustum
         assert fr is not None  # this scene always has a perspective frustum
         c, fr.field_of_view = imgui.slider_float(
-            "Frustum FOV", fr.field_of_view, 5.0, 120.0
+            "Frustum FOV", fr.field_of_view, 5.0, 120.0,
         )
         fr_changed = fr_changed or c
         # Frustum aspect is DERIVED from the framebuffer pixel W/H (see the
         # Framebuffer menu), not set here -- it is one number everywhere.
         c, fr.near_z = imgui.slider_float(
-            "Frustum near_z", fr.near_z, -200.0, -1.0
+            "Frustum near_z", fr.near_z, -200.0, -1.0,
         )
         fr_changed = fr_changed or c
         c, fr.far_z = imgui.slider_float(
@@ -470,17 +470,17 @@ def imgui_menubar() -> None:
             selected=win_state.fullscreen,
         )
         cayley_gl.menu_action(
-            "Show Graph", "G", _toggle_graph, selected=win_state.show_graph
+            "Show Graph", "G", _toggle_graph, selected=win_state.show_graph,
         )
         _, state["line_width"] = imgui.slider_float(
-            "Line Width", state["line_width"], 1.0, 10.0
+            "Line Width", state["line_width"], 1.0, 10.0,
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
 
 
 def on_key(
-    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int
+    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int,
 ) -> None:
     cayley_gl.common_key(window, win_state, key, action)
     if action not in (glfw.PRESS, glfw.REPEAT):
@@ -512,7 +512,7 @@ def frame(w: int, h: int) -> None:
     def graph_panel(t: float) -> None:
 
         def _bracket_button(
-            label: str, start: float, dur: float, t: float
+            label: str, start: float, dur: float, t: float,
         ) -> cayleyscene.GuiButton:
             """A graph-panel jump-button for a prologue/epilogue warp step.
 
@@ -527,7 +527,7 @@ def frame(w: int, h: int) -> None:
                 "NDC -> Framebuffer (epilogue)",
                 [
                     _bracket_button(
-                        "NDC -> Prism (*W *H)", start, EPILOGUE_WARP, t
+                        "NDC -> Prism (*W *H)", start, EPILOGUE_WARP, t,
                     ),
                     _bracket_button(
                         "Center -> bottom-left",
@@ -543,7 +543,7 @@ def frame(w: int, h: int) -> None:
                 "Framebuffer -> NDC (prologue)",
                 [
                     _bracket_button(
-                        "Translate to center", PROLOGUE_HOLD, MORPH_DUR, t
+                        "Translate to center", PROLOGUE_HOLD, MORPH_DUR, t,
                     ),
                     _bracket_button(
                         "Warp to NDC square (/W /H)",
@@ -574,7 +574,7 @@ def frame(w: int, h: int) -> None:
             jump(start + PROLOGUE_DUR)
 
         imgui.set_next_window_size(
-            imgui.ImVec2(470, 480), imgui.Cond_.first_use_ever
+            imgui.ImVec2(470, 480), imgui.Cond_.first_use_ever,
         )
         imgui.set_next_window_bg_alpha(0.7)
         imgui.begin("Cayley Graph", True)
@@ -622,7 +622,7 @@ def frame(w: int, h: int) -> None:
         epi: float = PROLOGUE_DUR + DEMO_DUR
         r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
         r_trans: float = cayleyscene.interp(
-            t, epi + EPILOGUE_WARP, EPILOGUE_TRANSLATE
+            t, epi + EPILOGUE_WARP, EPILOGUE_TRANSLATE,
         )
         return compose(
             [
@@ -665,10 +665,10 @@ def frame(w: int, h: int) -> None:
             # (z*1).
             tau: float = cayleyscene.interp(t, PROLOGUE_HOLD, MORPH_DUR)
             warp: float = cayleyscene.interp(
-                t, PROLOGUE_HOLD + MORPH_DUR, MORPH_DUR
+                t, PROLOGUE_HOLD + MORPH_DUR, MORPH_DUR,
             )
             ez: float = cayleyscene.interp(
-                t, PROLOGUE_HOLD + 2.0 * MORPH_DUR, MORPH_DUR
+                t, PROLOGUE_HOLD + 2.0 * MORPH_DUR, MORPH_DUR,
             )
             f: InvertibleFunction = compose(
                 [
@@ -744,7 +744,7 @@ def frame(w: int, h: int) -> None:
             GL.glUniform4f(p.u_squash, sx, sy, tz, sc)
 
     state["mouse"] = cayley_gl.orbit_input(
-        window, imguiio, camera, state["mouse"]
+        window, imguiio, camera, state["mouse"],
     )
     cayley_gl.setup_orbit_view(camera, w, h)
 
@@ -761,7 +761,7 @@ def frame(w: int, h: int) -> None:
         # rotation), so translating the view by -centre is enough.
         fb_m: np.ndarray = grid_matrix(t)[0]
         centre: Vector = Vector(
-            float(fb_m[0, 3]), float(fb_m[1, 3]), float(fb_m[2, 3])
+            float(fb_m[0, 3]), float(fb_m[1, 3]), float(fb_m[2, 3]),
         )
         ms.multiply(
             ms.MatrixStack.view,
@@ -778,7 +778,7 @@ def frame(w: int, h: int) -> None:
             ]
         )
         ms.multiply(
-            ms.MatrixStack.view, cayleyscene.to_matrix(inverse(frame_fn))
+            ms.MatrixStack.view, cayleyscene.to_matrix(inverse(frame_fn)),
         )
 
     # world reference (un-morphed), with layered depth clears

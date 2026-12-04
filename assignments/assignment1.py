@@ -144,7 +144,7 @@ def draw_x_squared_with_precomputed_values() -> None:
 
 # doc-region-begin generic plot function
 def plot(
-    fn: Callable[[float], float], domain: tuple[float, float], interval: float
+    fn: Callable[[float], float], domain: tuple[float, float], interval: float,
 ) -> None:
     GL.glBegin(GL.GL_LINES)
     GL.glVertex2f(domain[0], fn(domain[0]))
@@ -227,7 +227,7 @@ def draw_circle() -> None:
     for theta in np.arange(0.0, 2 * math.pi, theta_increment):
         GL.glVertex2f(0.0, 0.0)
         GL.glVertex2f(
-            scale_radius * math.cos(theta), scale_radius * math.sin(theta)
+            scale_radius * math.cos(theta), scale_radius * math.sin(theta),
         )
         GL.glVertex2f(
             scale_radius * math.cos(theta + theta_increment),
