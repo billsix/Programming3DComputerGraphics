@@ -1,35 +1,28 @@
 # Python: wrapped calls stack one argument per line (trailing commas)
 
-**Status:** in progress (overnight batch, 2026-12-04)
+**Created:** 2026-12-04 (William Emerison Six <billsix@gmail.com>). **Done:**
+2026-12-04, overnight batch, branch `overnight-2026-12-04`.
 
-**Priority:** 3
+## What was done
 
-**Difficulty:** 2
-
-**Created:** 2026-12-04 (William Emerison Six <billsix@gmail.com>)
-
-## BLUF
-
-The shared Python coding standard now says a wrapped call, signature or display stacks
-its items one per line, by a trailing comma after the last item
+The shared Python coding standard says a wrapped call, signature or display stacks its
+items one per line, by a trailing comma after the last item
 (github.com/billsix/runClaudeInContainer `tasks/reference/python-coding-standard.md`, "A
-wrapped call stacks its arguments one per line"). Add those commas here with the shared
-tool `add_trailing_commas.py` (same repository, `tasks/reference/`), then `ruff format`.
-Done means a second run of the tool adds nothing and the gates pass.
+wrapped call stacks its arguments one per line"). The shared tool
+`add_trailing_commas.py` (same repository, `tasks/reference/`) added the commas, and the
+image's pinned ruff 0.17.4 stacked them.
 
-## Scope
-
-Every tracked `.py` file of this repository's own: `assignments/`, `book/docs/`,
-`book/figures/`, `setup.py`, `src/`, `tasks/adhoc/`, `tests/` and `tools/`. Left out:
-`entrypoint/dotfiles/` (the vendored Emacs tree) and `tools/check_local_annotations.py`
-and `tools/ci_local.py` (shared tools kept byte-identical to their canonical copies in
-runClaudeInContainer, which get the commas there).
-
-## Progress
-
-- [x] `ruff format` (the image's pinned 0.17.4) on the five files `format.sh` does not
-  reach: `book/docs/conf.py`, `book/docs/_ext/inlinetex.py`,
-  `tools/check_doc_regions.py`, `tools/render_epix_figures.py`, the `tasks/adhoc/`
-  script (commit `d7fd180`).
-- [x] The tool added 298 commas in 59 files (this commit).
-- [ ] `ruff format`, then the gates.
+- **Scope:** every tracked `.py` file of this repository's own: `assignments/`,
+  `book/docs/`, `book/figures/`, `setup.py`, `src/`, `tasks/adhoc/`, `tests/` and
+  `tools/`. Left out: `entrypoint/dotfiles/` (the vendored Emacs tree), and
+  `tools/check_local_annotations.py` and `tools/ci_local.py`, shared tools kept
+  byte-identical to their canonical copies in runClaudeInContainer.
+- **Baseline:** five files outside `format.sh`'s paths (`assignments src tests`) were
+  not ruff-formatted: `book/docs/conf.py`, `book/docs/_ext/inlinetex.py`,
+  `tools/check_doc_regions.py`, `tools/render_epix_figures.py` and the `tasks/adhoc/`
+  script. Commit `d7fd180` formatted them first.
+- **Commits:** 298 commas in 59 files, then `ruff format` (`5b42cb4`). A second run of
+  the tool added nothing. Both format commits are in `.git-blame-ignore-revs`.
+- **Gates:** ruff check and ty clean; pytest 55 passed. `format.sh` still exits 1
+  because the local image predates `entrypoint/install-mdformat.sh` (no mdformat), so
+  its Markdown step is unverified until a `make image`.
