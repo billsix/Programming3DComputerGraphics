@@ -36,28 +36,6 @@ carry: angle-based 2D/axis rotations (built on top of gacalc vectors), the
 ``FunctionStack`` (the Python analogue of OpenGL's matrix stack).
 """
 
-import contextlib
-import dataclasses
-import math
-import typing
-
-import gacalc.g2 as g2
-import gacalc.g3 as g3
-
-# gacalc pieces used INTERNALLY by the helpers below (not re-exported -- callers
-# import these from gacalc directly).
-from gacalc.base import MultiVectorBase
-from gacalc.measure import area, signed_area
-from gacalc.transforms import (
-    InvertibleFunction,
-    Linearity,
-    compose,
-    inverse,
-    plane_rotation,
-    scale_non_uniform,
-    translate,
-)
-
 __all__: list[str] = [
     # Only the graphics-specific math DEFINED here.  The vector algebra and the
     # transform layer are gacalc's -- import those from gacalc directly
@@ -83,6 +61,28 @@ __all__: list[str] = [
     "fn_stack",
 ]
 
+
+import contextlib
+import dataclasses
+import math
+import typing
+
+import gacalc.g2 as g2
+import gacalc.g3 as g3
+
+# gacalc pieces used INTERNALLY by the helpers below (not re-exported -- callers
+# import these from gacalc directly).
+from gacalc.base import MultiVectorBase
+from gacalc.measure import area, signed_area
+from gacalc.transforms import (
+    InvertibleFunction,
+    Linearity,
+    compose,
+    inverse,
+    plane_rotation,
+    scale_non_uniform,
+    translate,
+)
 
 #: Type variable for a vector representation an ``InvertibleFunction``
 #: transforms; bound to ``MultiVectorBase``, matching gacalc's

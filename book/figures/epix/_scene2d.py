@@ -15,18 +15,6 @@ description.
 
 from __future__ import annotations
 
-import math
-from collections.abc import Iterator
-from contextlib import contextmanager
-
-import epix
-from epix import Point
-
-# What `epix.figure(...)` yields: a proxy that becomes the rendered `Figure` after the
-# `with` block (its `.eepic`/`.png`/`.save` forward to it). epix keeps the class
-# private, so the figure files type their `fig` through this alias.
-from epix.figure import _Pending as PendingFigure
-
 __all__: list[str] = [
     "BACKGROUND",
     "PendingFigure",
@@ -44,6 +32,20 @@ __all__: list[str] = [
     "PLOT_LINE",
     "PLOT_MARKER",
 ]
+
+
+import math
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+import epix
+from epix import Point
+
+# What `epix.figure(...)` yields: a proxy that becomes the rendered `Figure` after the
+# `with` block (its `.eepic`/`.png`/`.save` forward to it). epix keeps the class
+# private, so the figure files type their `fig` through this alias.
+from epix.figure import _Pending as PendingFigure
+
 
 # gnuplot-default-ish colours for the static coordinate plots (plot1-4, screenspace,
 # ndcSpace, viewport, disproportionate): a violet path and cyan point markers.

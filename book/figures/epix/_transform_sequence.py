@@ -24,23 +24,6 @@ argument is passed by keyword.
 
 from __future__ import annotations
 
-from _scene2d import (
-    BACKGROUND,  # noqa: F401  (read by tools/render_epix_figures.py from the globals)
-    PendingFigure,
-    Point,
-    coordinate_axes_scene,
-    epix,
-)
-from gacalc.g2 import Vector
-from gacalc.transforms import InvertibleFunction
-
-from programming3dcomputergraphics.mathutils import (
-    compose,
-    rotate,
-    scale_non_uniform,
-    translate,
-)
-
 __all__: list[str] = [
     "BACKGROUND",
     "PendingFigure",
@@ -58,6 +41,25 @@ __all__: list[str] = [
     "translate",
     "transform_frame",
 ]
+
+
+from _scene2d import (
+    BACKGROUND,  # noqa: F401  (read by tools/render_epix_figures.py from the globals)
+    PendingFigure,
+    Point,
+    coordinate_axes_scene,
+    epix,
+)
+from gacalc.g2 import Vector
+from gacalc.transforms import InvertibleFunction
+
+from programming3dcomputergraphics.mathutils import (
+    compose,
+    rotate,
+    scale_non_uniform,
+    translate,
+)
+
 
 E1: Vector = Vector.e_1
 E2: Vector = Vector.e_2
