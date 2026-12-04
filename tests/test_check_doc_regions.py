@@ -31,7 +31,8 @@ _CHECKER_PATH: pathlib.Path = _REPO_ROOT / "tools" / "check_doc_regions.py"
 def _load_checker() -> types.ModuleType:
     spec: importlib.machinery.ModuleSpec | None = (
         importlib.util.spec_from_file_location(
-            "check_doc_regions", _CHECKER_PATH,
+            "check_doc_regions",
+            _CHECKER_PATH,
         )
     )
     assert spec is not None and spec.loader is not None
@@ -69,13 +70,17 @@ checker: types.ModuleType = _load_checker()
     ],
 )
 def test_region_is_empty(
-    source: str, start: str, end: str, expected: bool,
+    source: str,
+    start: str,
+    end: str,
+    expected: bool,
 ) -> None:
     assert checker._region_is_empty(source, start, end) is expected
 
 
 def test_empty_region_errors_flags_adjacent_only(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """End to end: a directive whose markers are adjacent is flagged; a
     directive over a non-empty region on the same file is not."""
@@ -125,7 +130,8 @@ def test_markers_match_only_comment_lines() -> None:
 
 
 def test_dead_marker_report_flags_only_unreferenced(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A marker a literalinclude references is not reported; one nothing
     references is."""

@@ -63,7 +63,10 @@ def draw_unit_axes(scale: float = 1.0) -> None:
         GL.glEnd()
 
     def _draw_solid_cylinder(
-        base_radius: float, top_radius: float, height: float, slices: int,
+        base_radius: float,
+        top_radius: float,
+        height: float,
+        slices: int,
     ) -> None:
         """Cylinder side surface, oriented along +Z (replacement for
         gluCylinder)."""

@@ -150,11 +150,15 @@ assert fn(3.0 * e_1) == 12.0 * e_1
 # doc-region-begin defined functions
 celsius_to_kelvin: InvertibleFunction[Vector] = translate(b=273.15 * e_1)
 assert celsius_to_kelvin(0.0 * e_1).isclose(
-    273.15 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    273.15 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 assert celsius_to_kelvin(100.0 * e_1).isclose(
-    373.15 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    373.15 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 
@@ -162,20 +166,28 @@ fahrenheit_to_celsius: InvertibleFunction[Vector] = compose(
     [uniform_scale(m=5.0 / 9.0), translate(b=-32.0 * e_1)]
 )
 assert fahrenheit_to_celsius(32.0 * e_1).isclose(
-    0.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    0.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 assert fahrenheit_to_celsius(212.0 * e_1).isclose(
-    100.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    100.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 
 kelvin_to_celsius: InvertibleFunction[Vector] = inverse(celsius_to_kelvin)
 assert kelvin_to_celsius(273.15 * e_1).isclose(
-    0.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    0.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 assert kelvin_to_celsius(373.15 * e_1).isclose(
-    100.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    100.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 # doc-region-end defined functions
 
@@ -193,28 +205,40 @@ assert kelvin_to_celsius(373.15 * e_1).isclose(
 # doc-region-begin work to do
 fahrenheit_to_kelvin: InvertibleFunction[Vector] = translate(b=0.0 * e_1)
 assert fahrenheit_to_kelvin(32.0 * e_1).isclose(
-    273.15 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    273.15 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 assert fahrenheit_to_kelvin(212.0 * e_1).isclose(
-    373.15 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    373.15 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 celsius_to_fahrenheit: InvertibleFunction[Vector] = translate(b=0.0 * e_1)
 assert celsius_to_fahrenheit(0.0 * e_1).isclose(
-    32.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    32.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 assert celsius_to_fahrenheit(100.0 * e_1).isclose(
-    212.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    212.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 
 
 kelvin_to_fahrenheit: InvertibleFunction[Vector] = translate(b=0.0 * e_1)
 assert kelvin_to_fahrenheit(273.15 * e_1).isclose(
-    32.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    32.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 assert kelvin_to_fahrenheit(373.15 * e_1).isclose(
-    212.0 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+    212.0 * e_1,
+    rel_tol=1e-5,
+    abs_tol=1e-5,
 )
 # doc-region-end work to do
 

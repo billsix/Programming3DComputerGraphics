@@ -102,10 +102,14 @@ def test_rotate_is_linear_and_animatable() -> None:
     assert fn.linearity is Linearity.LINEAR
     # at(0) is identity, at(1) the full rotation
     assert fn.at(0.0)(g2.Vector.e_1).isclose(
-        g2.Vector.e_1, rel_tol=1e-5, abs_tol=1e-5,
+        g2.Vector.e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
     assert fn.at(1.0)(g2.Vector.e_1).isclose(
-        g2.Vector.e_2, rel_tol=1e-5, abs_tol=1e-5,
+        g2.Vector.e_2,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
 
 
@@ -172,26 +176,36 @@ def test_function_stack_push_pop() -> None:
 
     fn_stack.push(uniform_scale(m=1.0))
     assert fn_stack.modelspace_to_ndc_fn()(e_1).isclose(
-        e_1, rel_tol=1e-5, abs_tol=1e-5,
+        e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
 
     fn_stack.push(translate(b=e_1))  # x + 1
     assert fn_stack.modelspace_to_ndc_fn()(e_1).isclose(
-        2 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+        2 * e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
 
     fn_stack.push(uniform_scale(m=2.0))  # (x * 2) + 1
     assert fn_stack.modelspace_to_ndc_fn()(e_1).isclose(
-        3 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+        3 * e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
 
     fn_stack.pop()
     assert fn_stack.modelspace_to_ndc_fn()(e_1).isclose(
-        2 * e_1, rel_tol=1e-5, abs_tol=1e-5,
+        2 * e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
     fn_stack.pop()
     assert fn_stack.modelspace_to_ndc_fn()(e_1).isclose(
-        e_1, rel_tol=1e-5, abs_tol=1e-5,
+        e_1,
+        rel_tol=1e-5,
+        abs_tol=1e-5,
     )
     fn_stack.clear()
     # doc-region-end function stack examples definitions
@@ -205,7 +219,8 @@ def test_function_stack_push_pop() -> None:
 def test_to_matrix_of_rotate_z_is_homogeneous_rotation() -> None:
     # a linear 3D map is still a 4x4 with a zero translation column.
     transform_matrix: np.ndarray | sympy.Matrix = to_matrix(
-        rotate_z(math.radians(90.0)), g3.Vector,
+        rotate_z(math.radians(90.0)),
+        g3.Vector,
     )
     assert transform_matrix.shape == (4, 4)
     assert np.allclose(transform_matrix[:3, 3], [0, 0, 0])  # zero translation

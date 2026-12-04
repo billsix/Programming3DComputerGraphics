@@ -101,7 +101,12 @@ def _end_frame(window) -> None:
             (width, height),
             bytes(
                 GL.glReadPixels(
-                    0, 0, width, height, GL.GL_RGB, GL.GL_UNSIGNED_BYTE,
+                    0,
+                    0,
+                    width,
+                    height,
+                    GL.GL_RGB,
+                    GL.GL_UNSIGNED_BYTE,
                 )
             ),
         ).transpose(Image.FLIP_TOP_BOTTOM)

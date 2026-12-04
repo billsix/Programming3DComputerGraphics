@@ -51,7 +51,11 @@ glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 4)
 
 # doc-region-begin create window
 window: "GLFWWindow" = glfw.create_window(
-    500, 500, "Introduction to 3D Computer Graphics Demo 1", None, None,
+    500,
+    500,
+    "Introduction to 3D Computer Graphics Demo 1",
+    None,
+    None,
 )
 # doc-region-end create window
 

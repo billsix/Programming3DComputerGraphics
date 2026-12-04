@@ -131,10 +131,15 @@ def main() -> int:
         description=__doc__
     )
     parser.add_argument(
-        "--dpi", type=int, default=200, help="PNG resolution (default 200)",
+        "--dpi",
+        type=int,
+        default=200,
+        help="PNG resolution (default 200)",
     )
     parser.add_argument(
-        "names", nargs="*", help="figure stems to render (default: all)",
+        "names",
+        nargs="*",
+        help="figure stems to render (default: all)",
     )
     args: argparse.Namespace = parser.parse_args()
 

@@ -136,7 +136,8 @@ scene: cayleyscene.Scene = cayleyscene.Scene(
             group_title="World->Camera",
         ),
         cayleyscene.NonInvertibleTransformation(
-            group_title="Camera->NDC", step_labels=["Scale"],
+            group_title="Camera->NDC",
+            step_labels=["Scale"],
         ),
     ],
 )
@@ -166,7 +167,9 @@ standard_objects: cayley_gl.StandardObjects = cayley_gl.build_standard(
     animated=True,
     project="project_modelview2d.glsl",
     rect_prism=cayley_gl.RectangularPrism(
-        half_size=10.0, near_z=0.0, far_z=0.0,
+        half_size=10.0,
+        near_z=0.0,
+        far_z=0.0,
     ),
 )
 
@@ -219,7 +222,9 @@ def imgui_menubar() -> None:
         return
     if imgui.begin_menu("File", True):
         cayley_gl.menu_action(
-            "Quit", "Esc", lambda: glfw.set_window_should_close(window, True),
+            "Quit",
+            "Esc",
+            lambda: glfw.set_window_should_close(window, True),
         )
         imgui.end_menu()
     if imgui.begin_menu("Playback", True):
@@ -231,7 +236,10 @@ def imgui_menubar() -> None:
         )
         cayley_gl.menu_action("Restart", "R", _restart)
         _, state["speed"] = imgui.slider_float(
-            "Sim Speed", state["speed"], -10.0, 10.0,
+            "Sim Speed",
+            state["speed"],
+            -10.0,
+            10.0,
         )
         imgui.menu_item(
             f"t = {state['time']:.1f}s / {animation.timeline.duration:.0f}s",
@@ -248,7 +256,10 @@ def imgui_menubar() -> None:
             ("Z_Worldspace", "z"),
         ):
             c, cam_pos[key] = imgui.slider_float(
-                label, cam_pos[key], -25.0, 25.0,
+                label,
+                cam_pos[key],
+                -25.0,
+                25.0,
             )
             changed = changed or c
         if changed:
@@ -267,21 +278,34 @@ def imgui_menubar() -> None:
             selected=win_state.fullscreen,
         )
         cayley_gl.menu_action(
-            "Show Graph", "G", _toggle_graph, selected=win_state.show_graph,
+            "Show Graph",
+            "G",
+            _toggle_graph,
+            selected=win_state.show_graph,
         )
         # zoom the ortho extent down to the NDC square (15 -> 1)
         cayley_gl.menu_action(
-            "NDC (zoom)", "N", _toggle_ndc, selected=state["ndc"],
+            "NDC (zoom)",
+            "N",
+            _toggle_ndc,
+            selected=state["ndc"],
         )
         _, state["line_width"] = imgui.slider_float(
-            "Line Width", state["line_width"], 1.0, 10.0,
+            "Line Width",
+            state["line_width"],
+            1.0,
+            10.0,
         )
         imgui.end_menu()
     imgui.end_main_menu_bar()
 
 
 def on_key(
-    window: "GLFWWindow", key: int, scancode: int, action: int, mods: int,
+    window: "GLFWWindow",
+    key: int,
+    scancode: int,
+    action: int,
+    mods: int,
 ) -> None:
     cayley_gl.common_key(window, win_state, key, action)
     if action not in (glfw.PRESS, glfw.REPEAT):
@@ -315,7 +339,8 @@ def frame(w: int, h: int) -> None:
         if not win_state.show_graph:
             return
         imgui.set_next_window_size(
-            imgui.ImVec2(470, 480), imgui.Cond_.first_use_ever,
+            imgui.ImVec2(470, 480),
+            imgui.Cond_.first_use_ever,
         )
         imgui.set_next_window_bg_alpha(0.7)
         imgui.begin("Cayley Graph", True)
@@ -333,13 +358,16 @@ def frame(w: int, h: int) -> None:
 
     if not state["paused"]:
         state["time"] = min(
-            animation.timeline.duration, state["time"] + state["speed"] / 60.0,
+            animation.timeline.duration,
+            state["time"] + state["speed"] / 60.0,
         )
     t: float = state["time"]
     graph_panel(t)
 
     cayley_gl.setup_ortho_2d_view(
-        w, h, half_extent=1.0 if state["ndc"] else 15.0,
+        w,
+        h,
+        half_extent=1.0 if state["ndc"] else 15.0,
     )
     GL.glDisable(GL.GL_DEPTH_TEST)  # flat 2D -> painter order
 

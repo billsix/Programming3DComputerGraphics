@@ -237,7 +237,10 @@ while not glfw.window_should_close(window):
     # cameraspace to NDC
     with push_transformation(
         perspective(
-            field_of_view=45.0, aspect_ratio=1.0, near_z=-0.1, far_z=-1000.0,
+            field_of_view=45.0,
+            aspect_ratio=1.0,
+            near_z=-0.1,
+            far_z=-1000.0,
         )
     ):
         # world space to camera space, which is inverse of camera space to

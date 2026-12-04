@@ -330,10 +330,16 @@ square_vertices: NDArray = np.array(
 )
 
 paddle1_color: colorutils.Color4 = colorutils.Color4(
-    r=0.578123, g=0.0, b=1.0, a=0.75,
+    r=0.578123,
+    g=0.0,
+    b=1.0,
+    a=0.75,
 )
 paddle2_color: colorutils.Color4 = colorutils.Color4(
-    r=1.0, g=1.0, b=0.0, a=0.75,
+    r=1.0,
+    g=1.0,
+    b=0.0,
+    a=0.75,
 )
 square_color: colorutils.Color4 = colorutils.Color4(r=0.0, g=0.0, b=1.0, a=0.75)
 
@@ -527,7 +533,10 @@ while not glfw.window_should_close(window):
     if imgui.begin_main_menu_bar():
         if imgui.begin_menu("File", True):
             clicked_quit, selected_quit = imgui.menu_item(
-                "Quit", "Cmd+Q", False, True,
+                "Quit",
+                "Cmd+Q",
+                False,
+                True,
             )
 
             if clicked_quit:
@@ -539,7 +548,8 @@ while not glfw.window_should_close(window):
     imgui.begin("Custom window", True)
 
     changed, __enable_blend__ = imgui.checkbox(
-        label="Blend", v=__enable_blend__,
+        label="Blend",
+        v=__enable_blend__,
     )
 
     if changed:

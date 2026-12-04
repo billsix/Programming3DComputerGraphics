@@ -291,7 +291,10 @@ _JET_TRIS: list[JetTriangle] = [
         normal=None,
     ),
     JetTriangle(
-        a=(60.0, 2.0, -8.0), b=(0.0, 7.0, -8.0), c=(0.0, 2.0, 27.0), normal=None,
+        a=(60.0, 2.0, -8.0),
+        b=(0.0, 7.0, -8.0),
+        c=(0.0, 2.0, 27.0),
+        normal=None,
     ),
     JetTriangle(
         a=(60.0, 2.0, -8.0),
@@ -441,15 +444,28 @@ def make_vao(vertex_data: np.ndarray) -> tuple[int, int, int]:
     GL.glBindVertexArray(vao)
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, vbo)
     GL.glBufferData(
-        GL.GL_ARRAY_BUFFER, vertex_data.nbytes, vertex_data, GL.GL_STATIC_DRAW,
+        GL.GL_ARRAY_BUFFER,
+        vertex_data.nbytes,
+        vertex_data,
+        GL.GL_STATIC_DRAW,
     )
     GL.glEnableVertexAttribArray(0)
     GL.glVertexAttribPointer(
-        0, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(0),
+        0,
+        3,
+        GL.GL_FLOAT,
+        False,
+        _STRIDE,
+        ctypes.c_void_p(0),
     )
     GL.glEnableVertexAttribArray(1)
     GL.glVertexAttribPointer(
-        1, 3, GL.GL_FLOAT, False, _STRIDE, ctypes.c_void_p(12),
+        1,
+        3,
+        GL.GL_FLOAT,
+        False,
+        _STRIDE,
+        ctypes.c_void_p(12),
     )
     GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
     GL.glBindVertexArray(0)
@@ -509,7 +525,8 @@ while not glfw.window_should_close(window):
 
     imgui.new_frame()
     imgui.set_next_window_size(
-        imgui.ImVec2(320, 360), imgui.Cond_.first_use_ever,
+        imgui.ImVec2(320, 360),
+        imgui.Cond_.first_use_ever,
     )
     imgui.begin("Lit Jet", True)
     imgui.text("Lighting model:")
@@ -529,15 +546,22 @@ while not glfw.window_should_close(window):
     imgui.separator()
     imgui.text("Light direction (red cone + yellow bulb):")
     _, light_az_deg = imgui.slider_float(
-        "Azimuth (deg)", light_az_deg, 0.0, 360.0,
+        "Azimuth (deg)",
+        light_az_deg,
+        0.0,
+        360.0,
     )
     _, light_el_deg = imgui.slider_float(
-        "Elevation (deg)", light_el_deg, 5.0, 89.0,
+        "Elevation (deg)",
+        light_el_deg,
+        5.0,
+        89.0,
     )
     imgui.end()
 
     light_dir: tuple[float, float, float] = light_dir_ws(
-        light_az_deg, light_el_deg,
+        light_az_deg,
+        light_el_deg,
     )
 
     width, height = glfw.get_framebuffer_size(window)

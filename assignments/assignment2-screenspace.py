@@ -102,7 +102,9 @@ GL.glClearColor(0.0289, 0.071875, 0.0972, 1.0)
 
 # doc-region-begin ndc to screenspace full screen
 def ndc_to_screenspace_full_screen(
-    ndc: Vector, width: float, height: float,
+    ndc: Vector,
+    width: float,
+    height: float,
 ) -> Vector:
     """Map the NDC square onto the whole window.
 
@@ -121,7 +123,9 @@ def ndc_to_screenspace_full_screen(
 
 # doc-region-begin ndc to screenspace aspect not distorted
 def ndc_to_screenspace_aspect_not_distorted(
-    ndc: Vector, width: float, height: float,
+    ndc: Vector,
+    width: float,
+    height: float,
 ) -> Vector:
     """Map the NDC square onto the window without distorting it.
 

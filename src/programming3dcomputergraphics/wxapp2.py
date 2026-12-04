@@ -121,7 +121,9 @@ class OpenGLPanel(wx.glcanvas.GLCanvas):
             24,
         ]
         super().__init__(
-            parent, attribList=attrib_list, style=wx.FULL_REPAINT_ON_RESIZE,
+            parent,
+            attribList=attrib_list,
+            style=wx.FULL_REPAINT_ON_RESIZE,
         )
         self.context = wx.glcanvas.GLContext(self)
         self.init_gl = False
@@ -203,7 +205,8 @@ class MainFrame(wx.Frame):
         # Central pane: OpenGL canvas
         self.opengl_panel = OpenGLPanel(self)
         self._mgr.AddPane(
-            self.opengl_panel, wx.aui.AuiPaneInfo().CenterPane().Name("opengl"),
+            self.opengl_panel,
+            wx.aui.AuiPaneInfo().CenterPane().Name("opengl"),
         )
 
         self.control_panel = ControlPanel(self, self.opengl_panel)

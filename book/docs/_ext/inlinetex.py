@@ -53,7 +53,10 @@ BOX_MACRO = (
 def _generate_png(latex: str, size: int, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".tex", delete=False, encoding="utf-8",
+        mode="w",
+        suffix=".tex",
+        delete=False,
+        encoding="utf-8",
     ) as tmp:
         tmp.write(BOX_MACRO + "\n" + latex if r"\Box" in latex else latex)
         tex_path = tmp.name
@@ -167,7 +170,9 @@ class InlineTex(Directive):
             if "caption" in self.options:
                 caption_text = self.options["caption"]
                 figure += nodes.caption(
-                    caption_text, "", nodes.Text(caption_text),
+                    caption_text,
+                    "",
+                    nodes.Text(caption_text),
                 )
             return [figure]
 
@@ -175,7 +180,13 @@ class InlineTex(Directive):
 
 
 def inlinetex_role(
-    name, rawtext, text, lineno, inliner, options=None, content=None,
+    name,
+    rawtext,
+    text,
+    lineno,
+    inliner,
+    options=None,
+    content=None,
 ):
     """Inline-math role: ``:inlinetex:`x^2 + y^2 = z^2``` → inline image.
 
