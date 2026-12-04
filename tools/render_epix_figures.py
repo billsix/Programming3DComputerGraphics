@@ -60,12 +60,6 @@ print(g.get("BACKGROUND", ""), end="")
 """
 
 
-
-
-
-
-
-
 def main() -> int:
 
     def render_one(src: Path, dpi: int) -> None:
@@ -73,17 +67,25 @@ def main() -> int:
 
         def flatten_png(png: Path, background: str) -> None:
             """Replace the PNG's transparent background with a solid colour (ImageMagick)."""
-            magick: str | None = shutil.which("magick") or shutil.which("convert")
+            magick: str | None = shutil.which("magick") or shutil.which(
+                "convert"
+            )
             if magick is None:
                 raise FileNotFoundError(
                     "ImageMagick (magick/convert) is needed to flatten PNGs"
                 )
             subprocess.run(
-                [magick, str(png), "-background", background, "-flatten", str(png)],
+                [
+                    magick,
+                    str(png),
+                    "-background",
+                    background,
+                    "-flatten",
+                    str(png),
+                ],
                 check=True,
                 capture_output=True,
             )
-
 
         def eepic_to_pdf(eepic: Path, pdf: Path) -> None:
             """``elaps --pdf`` in a scratch dir (elaps litters its cwd with TeX transcripts)."""
