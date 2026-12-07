@@ -1,9 +1,10 @@
 # %% [markdown]
 # # incorrectrotate-forwards-2 — modelspace frame slid to (-9,2) (step 2)
 #
-# ePiX replacement for `_static/incorrectrotate-forwards-2.svg` (ch06). The paddle is
-# rotated about the WRONG centre (the world origin), swinging it away — the mistake the
-# figure teaches. All positions come from `mathutils` (translate / rotate / compose).
+# ePiX replacement for `_static/incorrectrotate-forwards-2.svg` (ch06). The
+# paddle is rotated about the WRONG centre (the world origin), swinging it away
+# — the mistake the figure teaches. All positions come from `mathutils`
+# (translate / rotate / compose).
 
 # %%
 from __future__ import annotations

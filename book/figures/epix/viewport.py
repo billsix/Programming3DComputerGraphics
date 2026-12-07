@@ -1,8 +1,8 @@
 # %% [markdown]
 # # viewport — the NDC square mapped into a 1920x1200 viewport (ch10)
 #
-# ePiX replacement for `_static/viewport.svg`. The white box is the viewport; the corner
-# labels are the NDC coordinates that map to each corner.
+# ePiX replacement for `_static/viewport.svg`. The white box is the viewport;
+# the corner labels are the NDC coordinates that map to each corner.
 
 # %%
 from __future__ import annotations

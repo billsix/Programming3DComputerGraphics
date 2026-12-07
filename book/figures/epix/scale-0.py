@@ -1,7 +1,8 @@
 # %% [markdown]
 # # scale-0 — paddle1 in its modelspace (step 1)
 #
-# ePiX replacement for `_static/scale-0.svg` (ch06), via `mathutils.scale_non_uniform`.
+# ePiX replacement for `_static/scale-0.svg` (ch06), via
+# `mathutils.scale_non_uniform`.
 
 # %%
 from __future__ import annotations

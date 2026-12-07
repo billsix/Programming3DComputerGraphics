@@ -1,8 +1,9 @@
 # %% [markdown]
 # # translation-forwards-3 — paddle at its world location, axes home (step 2)
 #
-# ePiX replacement for `_static/translation-forwards-3.svg` (ch06). The paddle is at its
-# world position (via `mathutils.translate`); the modelspace marker is back at the origin.
+# ePiX replacement for `_static/translation-forwards-3.svg` (ch06). The paddle
+# is at its world position (via `mathutils.translate`); the modelspace marker is
+# back at the origin.
 
 # %%
 from __future__ import annotations

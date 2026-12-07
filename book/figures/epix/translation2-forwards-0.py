@@ -1,7 +1,8 @@
 # %% [markdown]
 # # translation2-forwards-0 — paddle2 in its modelspace (step 1)
 #
-# ePiX replacement for `_static/translation2-forwards-0.svg` (ch06), via `mathutils`.
+# ePiX replacement for `_static/translation2-forwards-0.svg` (ch06), via
+# `mathutils`.
 
 # %%
 from __future__ import annotations

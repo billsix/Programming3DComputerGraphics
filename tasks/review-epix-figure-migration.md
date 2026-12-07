@@ -1,6 +1,7 @@
 # Review the ePiX figure migration
 
-**Status:** proposed — needs review
+**Status:** open — the agent's half done 2026-12-07 (branch `overnight-2026-12-07`);
+left: the maintainer's visual review (A) and the marker-colour and tick calls (B)
 
 **Priority:** 3
 
@@ -56,29 +57,42 @@ these are quality/polish/verification items.
   gnuplot originals used **cyan** (`pt 7`). `plot_markers` has a `PLOT_MARKER` cyan
   default but ePiX `dot` draws in the pen colour — decide: keep black (cleaner), or make
   the markers actually cyan (needs a coloured-dot path in `_scene2d.py`).
-- [ ] **`E501` in figure sources.** `book/figures/epix/*.py` and
-  `tools/render_epix_figures.py` have comment/docstring lines > 80 cols. **`format.sh`
-  does not lint `book/figures/` or `tools/`, so these are not gate failures.** Decide:
-  reflow the comments/docstrings to 80 for house consistency, or leave (these sources
-  are never displayed in the PDF — the 80-col rule targets displayed listings).
+- [x] **`E501` in figure sources.** Done 2026-12-07: reflowed to 80 columns (decided by
+  the maintainer's go-ahead of the overnight plan). The 142 long lines went three ways:
+  the Markdown cells by
+  `tasks/adhoc/review-epix-figure-migration/reflow_figure_prose.py` (gacalc's
+  `check_notebook_prose_width.py` at 80 columns, idempotent); the docstrings and comment
+  blocks of `_scene2d.py`, `_transform_sequence.py` and `tools/render_epix_figures.py`
+  by an allowlist of paragraphs read first,
+  `tasks/adhoc/review-epix-figure-migration/reflow_docstrings.py` (idempotent); and the
+  rest by hand (one-line docstrings reworded, the step list and the string literals
+  shortened or split, one-word orphan lines reworded away). **Left long on purpose:**
+  the Markdown headings of 7 figure files (`incorrectrotate-forwards-4`, `plot1`,
+  `rotate-sloppy-forwards-8`, `screenspace`, `screenspace2`, `translation-forwards-2`,
+  `translation2-forwards-2`), since a heading cannot wrap. `format.sh` still does not
+  lint `book/figures/` or `tools/`.
 - [ ] **Tick intervals / aspect.** The gnuplot figures use hand-picked tick intervals
   and `scale_x`/`scale_y` approximating gnuplot's auto-choices and `set size ratio`.
   Confirm they read well; nudge intervals/scales if a figure looks off.
 
 ### C. Gate / tooling loose ends
 
-- [ ] **Port `check_epix_keywords.py`** from gacalc (`/foo/opt/geometricalgebra/tools/`)
-  and adapt its `KNOWN` table to mvp's helpers (`framed_plot_scene`,
-  `coordinate_axes_scene`, `transform_frame`, `filled_rect`, `clipped_rect`,
-  `plot_path/markers/text`, `point_label`, `vector`), then wire into `format.sh` — OR
-  decide to skip it. (The figures already use keyword args throughout; this just
-  enforces it.)
-- [ ] **Full build:** run the real `make html` + `make latexpdf` + `make epub` in the
-  container on a clean tree (`git clean -fdx` first) and confirm all three build. Only
-  `sphinx-build html` was verified during the port.
-- [ ] **`USE_EPIX=0` / lean degrade:** confirm a `BUILD_DOCS=1 USE_EPIX=0` image fails
-  the renderer cleanly (the `elaps`-absent guard returns exit 2 with a message) rather
-  than cryptically.
+- [x] **Port `check_epix_keywords.py`.** Done 2026-12-07:
+  `tools/check_epix_keywords.py`, from github.com/billsix/geometricalgebra
+  `tools/check_epix_keywords.py`, with the table rebuilt for this book's helpers (the
+  public ones and the private ones in `_scene2d.py` / `_transform_sequence.py`) and
+  `translate(b=...)`; it exempts the positional-only or variadic `compose`,
+  `scale_non_uniform` and `rotate` (typed `Callable[[float], ...]`, so a keyword would
+  not type-check), transforms held in variables, and method calls on values. Wired into
+  `entrypoint/format.sh`. The figure files already passed; its `--fix` inserted 34
+  keywords, all in the private helper calls of `_scene2d.py` (8) and
+  `_transform_sequence.py` (26).
+- [x] **Full build:** done 2026-12-07 after the reflow and keyword edits:
+  `rm -rf book/docs/_build`, then the image's `entrypoint.sh` (html, latexpdf, epub)
+  through `make shell-exec`. Exit 0, all three forms built, all 35 figures rendered.
+- [x] **`USE_EPIX=0` / lean degrade:** checked 2026-12-07 without building a second
+  image: the renderer run in the project image with `elaps` taken off `PATH` printed the
+  `USE_EPIX=0` message and exited nonzero.
 
 ### D. Docs to update
 
@@ -90,19 +104,25 @@ these are quality/polish/verification items.
   Makefile … in sync" section (`USE_EPIX`/`EPIX_COMMIT` late layer, the
   `entrypoint/epix/` scripts, the pin matching gacalc, figures from `book/figures/epix/`
   driving `mathutils`).
-- [ ] **`conf.py` imgconverter:** documented (keep it — it now serves only the remaining
-  committed SVG art, `Maththing.svg` + CC images). Still confirm empirically in the full
-  `make latexpdf` that nothing regressed when the math-plot SVGs disappeared.
+- [x] **`conf.py` imgconverter:** documented (kept; it serves only the remaining
+  committed SVG art, `Maththing.svg` and the CC images). The clean `make latexpdf` of
+  2026-12-07 built the PDF.
 
 ### E. Cleanliness checks
 
-- [ ] `rg "_static/(monitor|screenspace|ndcSpace|viewport|plot[1-4]|disproportionate|translation-forwards|translation2-forwards|scale-[024]|incorrectrotate|rotate-sloppy|modelspace)\.(svg|png)" book/docs/*.rst`
-  → **zero** (all rewired to `_static/epix/<name>.*`).
-- [ ] `rg "generate_plots_for_book|plotsforbook|_static/gnuplot" .` (excl. `.venv`, task
-  docs/archive) → **zero live references** (retired).
-- [ ] Clean-build warning count hasn't regressed vs the count recorded in
+- [x] `rg "_static/(monitor|screenspace|ndcSpace|viewport|plot[1-4]|disproportionate|translation-forwards|translation2-forwards|scale-[024]|incorrectrotate|rotate-sloppy|modelspace)\.(svg|png)" book/docs/*.rst`
+  → **zero** (checked with `git grep` 2026-12-07).
+- [x] `rg "generate_plots_for_book|plotsforbook|_static/gnuplot" .` (excl. `.venv`, task
+  docs/archive) → **zero live references** (2026-12-07; the one match is the
+  `_scene2d.py` docstring naming the family `framed_plot_scene` replaced).
+- [x] Clean-build warning count hasn't regressed vs the count recorded in
   `book-figures-and-images.md` (nbsphinx's 3 "kernel over TCP" warnings are expected and
-  unrelated).
+  unrelated). Checked 2026-12-07: the clean HTML build has 3 warnings, none from a
+  figure (`framebuffer` and `ndc` twice in the `index.rst` toctree;
+  `Title underline too short` at `book/docs/programmingproj1.rst:36`), below the 10
+  recorded for 2026-07-23. The EPUB builder adds its own `duplicated ToC entry` and
+  `unknown mimetype` notices for every non-page file under `_static/` (the `.dot`,
+  `.tex` and figure `.pdf` sources), which are not figure failures.
 
 ## Done-but-record
 

@@ -1,9 +1,10 @@
 # %% [markdown]
 # # incorrectrotate-forwards-5 — swung paddle, axes home (step 3)
 #
-# ePiX replacement for `_static/incorrectrotate-forwards-5.svg` (ch06). The paddle is
-# rotated about the WRONG centre (the world origin), swinging it away — the mistake the
-# figure teaches. All positions come from `mathutils` (translate / rotate / compose).
+# ePiX replacement for `_static/incorrectrotate-forwards-5.svg` (ch06). The
+# paddle is rotated about the WRONG centre (the world origin), swinging it away
+# — the mistake the figure teaches. All positions come from `mathutils`
+# (translate / rotate / compose).
 
 # %%
 from __future__ import annotations

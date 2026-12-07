@@ -38,21 +38,25 @@ Mechanics worth knowing before touching any of it:
   `tasks/archive/2026/10/12/replace-book-figures-with-epix.md`). Each figure is one
   jupytext-percent `.py` under `book/figures/epix/`, **one figure per file** (the
   renderer runs each in a fresh interpreter because `libepix` keeps global drawing
-  state), every argument keyword-only. `render_epix_figures.py` writes `<name>.pdf` (via
-  `elaps --pdf`) and `<name>.png` (flattened onto a solid background so dark-mode HTML
-  pages don't show a transparent sheet) into `_static/epix/`. Chapters reference
-  `.. figure:: _static/epix/<name>.*` — the wildcard resolves to the PDF for the `latex`
-  builder and the PNG for `html`; there is **no SVG** in this path. The transform
-  figures (`translation*`, `scale*`, `*rotate*`, `modelspace`) **drive mvp's own taught
-  code** — they import `programming3dcomputergraphics.mathutils` over gacalc
-  `Vector`/`InvertibleFunction`s, so the renderer runs *after* the editable install in
-  `entrypoint.sh`; the 13 static coordinate plots use no `mathutils`. The build is gated
-  by `USE_EPIX` (a Dockerfile LATE layer pinning `EPIX_COMMIT`, matching the gacalc pin:
-  `fd02850` since 2026-12-01, `tasks/archive/2026/12/01/bump-epix-mirror-to-newest.md`;
-  the package is installed in compat editable mode so type checkers can read its stubs);
-  with `USE_EPIX=0` the renderer exits 2 with a message rather than failing cryptically.
-  Shared scene helpers: `_scene2d.py` (framed plots, clipped rects, markers) and
-  `_transform_sequence.py` (`transform_frame`).
+  state), every argument keyword-only (checked by `tools/check_epix_keywords.py`, a
+  `format.sh` step; `--fix` inserts the missing names, and its table lists each helper's
+  parameters and the positional-only callees it exempts). Prose in the figure files
+  stays within 80 columns except a figure's Markdown heading, which cannot wrap.
+  `render_epix_figures.py` writes `<name>.pdf` (via `elaps --pdf`) and `<name>.png`
+  (flattened onto a solid background so dark-mode HTML pages don't show a transparent
+  sheet) into `_static/epix/`. Chapters reference `.. figure:: _static/epix/<name>.*` —
+  the wildcard resolves to the PDF for the `latex` builder and the PNG for `html`; there
+  is **no SVG** in this path. The transform figures (`translation*`, `scale*`,
+  `*rotate*`, `modelspace`) **drive mvp's own taught code** — they import
+  `programming3dcomputergraphics.mathutils` over gacalc `Vector`/`InvertibleFunction`s,
+  so the renderer runs *after* the editable install in `entrypoint.sh`; the 13 static
+  coordinate plots use no `mathutils`. The build is gated by `USE_EPIX` (a Dockerfile
+  LATE layer pinning `EPIX_COMMIT`, matching the gacalc pin: `fd02850` since 2026-12-01,
+  `tasks/archive/2026/12/01/bump-epix-mirror-to-newest.md`; the package is installed in
+  compat editable mode so type checkers can read its stubs); with `USE_EPIX=0` the
+  renderer exits 2 with a message rather than failing cryptically. Shared scene helpers:
+  `_scene2d.py` (framed plots, clipped rects, markers) and `_transform_sequence.py`
+  (`transform_frame`).
 - **The ePiX outputs are not tracked** (`_static/epix/` is gitignored — the pdf+png are
   build artifacts). As with the old generated SVGs, they persist on disk across
   incremental builds, so **a clean build is the only honest test** (below).
