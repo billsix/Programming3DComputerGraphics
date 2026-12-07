@@ -1,9 +1,10 @@
 # %% [markdown]
 # # rotate-sloppy-forwards-8 — slid out to (-9,2): rotated about its centre (step 5)
 #
-# ePiX replacement for `_static/rotate-sloppy-forwards-8.svg` (ch06). The correct
-# result (rotate the paddle about its own centre) reached the sloppy way: translate out,
-# rotate, translate back. All positions come from `mathutils` (translate / rotate / compose).
+# ePiX replacement for `_static/rotate-sloppy-forwards-8.svg` (ch06). The
+# correct result (rotate the paddle about its own centre) reached the sloppy
+# way: translate out, rotate, translate back. All positions come from
+# `mathutils` (translate / rotate / compose).
 
 # %%
 from __future__ import annotations

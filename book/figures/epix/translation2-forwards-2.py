@@ -1,7 +1,8 @@
 # %% [markdown]
 # # translation2-forwards-2 — paddle2 frame + paddle slid to world (9, -4) (step 2)
 #
-# ePiX replacement for `_static/translation2-forwards-2.svg` (ch06), via `mathutils`.
+# ePiX replacement for `_static/translation2-forwards-2.svg` (ch06), via
+# `mathutils`.
 
 # %%
 from __future__ import annotations

@@ -23,8 +23,8 @@
 ## Verification
 
 Run in the `modelviewprojection` image (the project image would not rebuild in the
-sandbox, see `tasks/sphinx-docstrings-google-and-rendering.md`): `mathutils`, `util` and
-`tests` doctests plus the suite (52 passed), `ty check src tests`,
-`tools/check_local_annotations.py --include-module src tests` and
+sandbox, see `tasks/archive/2026/12/07/sphinx-docstrings-google-and-rendering.md`):
+`mathutils`, `util` and `tests` doctests plus the suite (52 passed),
+`ty check src tests`, `tools/check_local_annotations.py --include-module src tests` and
 `entrypoint/format.sh`, all clean. Both rewrites return the same numbers, so the
 doctests did not change.

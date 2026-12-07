@@ -1,7 +1,8 @@
 # %% [markdown]
 # # scale-4 — paddle scaled, world unit axes back at origin (step 3)
 #
-# ePiX replacement for `_static/scale-4.svg` (ch06), via `mathutils.scale_non_uniform`.
+# ePiX replacement for `_static/scale-4.svg` (ch06), via
+# `mathutils.scale_non_uniform`.
 
 # %%
 from __future__ import annotations

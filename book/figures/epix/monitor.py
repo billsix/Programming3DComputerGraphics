@@ -1,7 +1,8 @@
 # %% [markdown]
 # # monitor — a 1024x768 monitor in pixel coordinates (ch02)
 #
-# ePiX replacement for `_static/monitor.svg`. A static pixel-space frame; no transform.
+# ePiX replacement for `_static/monitor.svg`. A static pixel-space frame; no
+# transform.
 
 # %%
 from __future__ import annotations

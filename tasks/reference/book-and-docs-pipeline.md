@@ -332,7 +332,15 @@ Unicode from autodoc'd gacalc docstrings (e.g. `|A| = √(A~ * A)`, the U+221A r
 would otherwise abort the PDF build; `latex_use_xindy = False` keeps `makeindex` (the
 image ships it; xindy would drag in clisp). `autodoc_typehints = "none"`: the types live
 in the Google `Args:`/`Returns:` prose, and rendering the annotations too produces
-unresolvable cross-references (undefined hyperrefs in the PDF).
+unresolvable cross-references (undefined hyperrefs in the PDF). The `latex_elements`
+preamble re-declares Sphinx's FreeMono code font with a luaotfload fallback to
+`DejaVuSans.ttf` (named by file), because FreeMono has no `∧` (U+2227) and the included
+gacalc docstrings use it; the re-declaration repeats Sphinx's own options (`Scale=0.9`,
+the `*Oblique`/`*Bold` faces), so only the fallback is new. A `Missing character` line
+in `book/docs/_build/latex/programming3dcomputergraphics.log` means another glyph needs
+a fallback font (add it to the same list). The `_build/latex/` directory can hold a
+stale `.tex` of an earlier package name, which `make latexpdf` still compiles: count the
+warnings in the current log only.
 
 **Run sequence** — see §1. Summary: pytest gate → regenerate notebooks → editable
 install → populate `_gacalc_src` → `check_doc_regions.py` gate → html+pdf+epub → copy to

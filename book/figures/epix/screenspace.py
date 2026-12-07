@@ -1,8 +1,8 @@
 # %% [markdown]
 # # screenspace — two paddles in screen (pixel) space, clipped to the monitor (ch02)
 #
-# ePiX replacement for `_static/screenspace.svg`. The paddles extend past the top/right
-# of the 1024x768 monitor, so only the on-screen part shows.
+# ePiX replacement for `_static/screenspace.svg`. The paddles extend past the
+# top/right of the 1024x768 monitor, so only the on-screen part shows.
 
 # %%
 from __future__ import annotations

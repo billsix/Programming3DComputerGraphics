@@ -28,5 +28,5 @@
 `make html` on the host: confirm the two `:doc:` targets resolve (a bad one is a
 warning, not an error) and that the new sections render in light and dark furo. The
 sandbox could not build the book (its image does not rebuild here; see
-`tasks/sphinx-docstrings-google-and-rendering.md`). A docutils parse of the four
-chapters showed no problem beyond Sphinx-only directives it does not know.
+`tasks/archive/2026/12/07/sphinx-docstrings-google-and-rendering.md`). A docutils parse
+of the four chapters showed no problem beyond Sphinx-only directives it does not know.

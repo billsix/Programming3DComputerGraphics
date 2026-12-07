@@ -1,8 +1,9 @@
 # %% [markdown]
 # # disproportionate2 — two paddles drawn with a wide (ratio 0.5) aspect (ch08)
 #
-# ePiX replacement for `_static/disproportionate2.svg`. Same paddles as plot2, with an
-# unequal x/y scale, to show how a disproportionate viewport distorts them.
+# ePiX replacement for `_static/disproportionate2.svg`. Same paddles as plot2,
+# with an unequal x/y scale, to show how a disproportionate viewport distorts
+# them.
 
 # %%
 from __future__ import annotations

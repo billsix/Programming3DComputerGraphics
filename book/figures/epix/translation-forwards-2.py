@@ -1,8 +1,9 @@
 # %% [markdown]
 # # translation-forwards-2 — modelspace frame + paddle slid to world (-9, 2) (step 2)
 #
-# ePiX replacement for `_static/translation-forwards-2.svg` (ch06). The moved frame and
-# the paddle positions are both computed by `mathutils.translate` — the taught code.
+# ePiX replacement for `_static/translation-forwards-2.svg` (ch06). The moved
+# frame and the paddle positions are both computed by `mathutils.translate` —
+# the taught code.
 
 # %%
 from __future__ import annotations

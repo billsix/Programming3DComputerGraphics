@@ -1,9 +1,10 @@
 # %% [markdown]
 # # modelspace — the paddle's modelspace
 #
-# The paddle defined in its own modelspace: a rectangle from (-1,-3) to (1,3), its
-# four corners labelled a, b, c, d. This is the ePiX replacement for the gnuplot
-# figure `_static/modelspace.svg` (ch16). Built with the `epix` Python package.
+# The paddle defined in its own modelspace: a rectangle from (-1,-3) to (1,3),
+# its four corners labelled a, b, c, d. This is the ePiX replacement for the
+# gnuplot figure `_static/modelspace.svg` (ch16). Built with the `epix` Python
+# package.
 
 # %%
 from __future__ import annotations

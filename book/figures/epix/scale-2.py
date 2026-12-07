@@ -1,8 +1,9 @@
 # %% [markdown]
 # # scale-2 — modelspace basis scaled by (2, 3), paddle scaled (step 2)
 #
-# ePiX replacement for `_static/scale-2.svg` (ch06). The modelspace basis axes stretch
-# to (2,0) and (0,3) and the paddle scales, all via `mathutils.scale_non_uniform`.
+# ePiX replacement for `_static/scale-2.svg` (ch06). The modelspace basis axes
+# stretch to (2,0) and (0,3) and the paddle scales, all via
+# `mathutils.scale_non_uniform`.
 
 # %%
 from __future__ import annotations

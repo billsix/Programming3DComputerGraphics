@@ -49,4 +49,4 @@ clean.
 `make docs` on the host: the figures and the new `literalinclude` in `ch15` have not
 gone through Sphinx, and a real-display run of `stencillens.py` (the lens keys, `s`) has
 not been done. The sandbox's project image does not rebuild; see
-`tasks/sphinx-docstrings-google-and-rendering.md`.
+`tasks/archive/2026/12/07/sphinx-docstrings-google-and-rendering.md`.

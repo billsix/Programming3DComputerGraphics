@@ -46,4 +46,4 @@ figure was viewed.
 
 `make docs` on the host to confirm the page builds into the book and renders in light
 and dark furo (the sandbox's project image does not rebuild; see
-`tasks/sphinx-docstrings-google-and-rendering.md`).
+`tasks/archive/2026/12/07/sphinx-docstrings-google-and-rendering.md`).

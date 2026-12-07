@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """Render the book's ePiX figures (``book/figures/epix/*.py``) for Sphinx.
 
-Each figure is a jupytext percent-format Python file, written the way epix-mirror's
-own ``notebooks/`` are: it builds a scene with the ``epix`` package and leaves the
-result in a module-level ``fig`` (an ``epix.Figure``). Figures may drive mvp's own
-taught transforms (``programming3dcomputergraphics.mathutils``) so a picture is produced by the
+Each figure is a jupytext percent-format Python file, written the way
+epix-mirror's own ``notebooks/`` are: it builds a scene with the ``epix``
+package and leaves the result in a module-level ``fig`` (an ``epix.Figure``).
+Figures may drive mvp's own taught transforms
+(``programming3dcomputergraphics.mathutils``) so a picture is produced by the
 exact functions its chapter teaches. This script runs each file in a **fresh
-interpreter** (libepix keeps global drawing state with no public reset, so figures
-must not share a process), then writes next to each other under
+interpreter** (libepix keeps global drawing state with no public reset, so
+figures must not share a process), then writes next to each other under
 ``book/docs/_static/epix/``:
 
-- ``<name>.pdf`` -- ``elaps --pdf`` over the figure's eepic text, for the LuaLaTeX
-  build (Sphinx picks it for the ``latex`` builder);
-- ``<name>.png`` -- the figure's lazily rasterized PNG (``elaps`` -> eps -> ``gs``),
-  for the HTML builder. ghostscript's ``pngalpha`` leaves the background transparent,
-  which reads badly on a dark-mode page; so every PNG is flattened (ImageMagick) onto
-  ``DEFAULT_BACKGROUND`` (``#f2f2f2``), or onto a module-level ``BACKGROUND``
-  (``"#rrggbb"``) a figure defines to override it.
+- ``<name>.pdf`` -- ``elaps --pdf`` over the figure's eepic text, for the
+  LuaLaTeX build (Sphinx picks it for the ``latex`` builder);
+- ``<name>.png`` -- the figure's lazily rasterized PNG (``elaps`` -> eps ->
+  ``gs``), for the HTML builder. ghostscript's ``pngalpha`` leaves the
+  background transparent, which reads badly on a dark-mode page; so every
+  PNG is flattened (ImageMagick) onto ``DEFAULT_BACKGROUND`` (``#f2f2f2``),
+  or onto a module-level ``BACKGROUND`` (``"#rrggbb"``) a figure defines to
+  override it.
 
-A page then references the figure as ``.. figure:: _static/epix/<name>.*`` and Sphinx
-chooses the format per builder. Run from the repo root, inside the image. Every figure
-is attempted; the exit status is nonzero if any failed. Adapted from the sibling
-geometricalgebra repo (github.com/billsix/geometricalgebra).
+A page then references the figure as ``.. figure:: _static/epix/<name>.*`` and
+Sphinx chooses the format per builder. Run from the repo root, inside the image.
+Every figure is attempted; the exit status is nonzero if any failed. Adapted
+from the sibling geometricalgebra repo (github.com/billsix/geometricalgebra).
 
 Usage: ``python tools/render_epix_figures.py [--dpi N] [NAME ...]``
 """
@@ -39,16 +41,17 @@ REPO: Path = Path(__file__).resolve().parents[1]
 FIGURES: Path = REPO / "book" / "figures" / "epix"
 OUT: Path = REPO / "book" / "docs" / "_static" / "epix"
 
-# Every figure's PNG is flattened onto this unless the figure overrides it with a
-# module-level BACKGROUND -- so no figure renders with a transparent background (which
-# reads badly on a dark-mode HTML page).
+# Every figure's PNG is flattened onto this unless the figure overrides it with
+# a module-level BACKGROUND -- so no figure renders with a transparent
+# background (which reads badly on a dark-mode HTML page).
 DEFAULT_BACKGROUND: str = "#f2f2f2"
 
-# Runs inside the fresh interpreter: execute the figure file, then emit its eepic
-# and PNG to the paths given on the command line.
+# Runs inside the fresh interpreter: execute the figure file, then emit its
+# eepic and PNG to the paths given on the command line.
 _CHILD: str = r"""
 import runpy, sys
-src, eepic_out, png_out, dpi = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+src, eepic_out, png_out = sys.argv[1], sys.argv[2], sys.argv[3]
+dpi = int(sys.argv[4])
 g = runpy.run_path(src)
 fig = g["fig"]
 with open(eepic_out, "w") as f:
@@ -63,10 +66,10 @@ print(g.get("BACKGROUND", ""), end="")
 def main() -> int:
 
     def render_one(src: Path, dpi: int) -> None:
-        """Run one figure file in a fresh process and write its .pdf and .png."""
+        """Run one figure file in a fresh process; write its .pdf and .png."""
 
         def flatten_png(png: Path, background: str) -> None:
-            """Replace the PNG's transparent background with a solid colour (ImageMagick)."""
+            """Flatten the PNG onto a solid ``background`` (ImageMagick)."""
             magick: str | None = shutil.which("magick") or shutil.which(
                 "convert"
             )
@@ -88,7 +91,7 @@ def main() -> int:
             )
 
         def eepic_to_pdf(eepic: Path, pdf: Path) -> None:
-            """``elaps --pdf`` in a scratch dir (elaps litters its cwd with TeX transcripts)."""
+            """``elaps --pdf`` in a scratch dir (elaps leaves TeX logs)."""
             with tempfile.TemporaryDirectory() as d:
                 shutil.copy(eepic, Path(d) / eepic.name)
                 subprocess.run(
@@ -119,12 +122,13 @@ def main() -> int:
                 capture_output=True,
                 text=True,
             )
-            # background: the figure's own BACKGROUND (the child prints it), or the
-            # default so nothing is left transparent
+            # background: the figure's own BACKGROUND (the child prints it), or
+            # the default so nothing is left transparent
             flatten_png(png, child.stdout.strip() or DEFAULT_BACKGROUND)
             eepic_to_pdf(eepic, pdf)
         print(
-            f"rendered {src.relative_to(REPO)} -> {pdf.relative_to(REPO)}, {png.name}"
+            f"rendered {src.relative_to(REPO)} -> "
+            f"{pdf.relative_to(REPO)}, {png.name}"
         )
 
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
@@ -145,8 +149,9 @@ def main() -> int:
 
     if shutil.which("elaps") is None:
         print(
-            "render_epix_figures: `elaps` not found -- this image was built without\n"
-            "ePiX (USE_EPIX=0); rebuild with `make image` (USE_EPIX defaults on).",
+            "render_epix_figures: `elaps` not found -- this image was built "
+            "without\nePiX (USE_EPIX=0); rebuild with `make image` (USE_EPIX "
+            "defaults on).",
             file=sys.stderr,
         )
         return 2

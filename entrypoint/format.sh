@@ -27,6 +27,10 @@ run ruff format tests
 run ty check src
 run ty check tests
 
+# Every argument in the ePiX figure files is passed by keyword (an AST check;
+# `python3 tools/check_epix_keywords.py --fix` inserts the missing names).
+run python3 tools/check_epix_keywords.py
+
 # The repo's Markdown (mdformat, configured by the root .mdformat.toml).
 run bash entrypoint/format-markdown.sh
 exit $status
