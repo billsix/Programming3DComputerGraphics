@@ -80,6 +80,19 @@ latex_elements = {
 \def\fps@figure{H}  % Force images to stay in their position
 \setkeys{Gin}{width=0.5\textwidth}  % Set default image width
 \makeatother
+% FreeMono lacks the wedge ∧ (U+2227) that the included gacalc docstrings use, so the
+% monospace font falls back to DejaVu Sans (named by file, so no luaotfload name
+% database is needed) for any glyph it does not have. The other options repeat
+% Sphinx's own lualatex FreeMono declaration, which this one replaces.
+\directlua{luaotfload.add_fallback("monofallback", {"file:DejaVuSans.ttf:mode=harf;"})}
+\setmonofont{FreeMono}[Scale=0.9,
+  Extension      = .otf,
+  UprightFont    = *,
+  ItalicFont     = *Oblique,
+  BoldFont       = *Bold,
+  BoldItalicFont = *BoldOblique,
+  RawFeature     = {fallback=monofallback},
+]
 """
 }
 
