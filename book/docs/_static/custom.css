@@ -1,3 +1,17 @@
-svg, img[src$=".svg"] {
-    background-color: white !important;
+/* Dark mode. Every generated image has a dark-mode twin that furo swaps in
+   (only-light / only-dark, paired by _ext/darkimages.py). An image with no twin
+   (a photo or screenshot) is classed dark-matte: in dark mode it gets a light
+   frame, so its own white edge does not end abruptly against the dark page. */
+body[data-theme="dark"] img.dark-matte {
+    background-color: #f2f2f2;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) img.dark-matte {
+        background-color: #f2f2f2;
+        padding: 4px;
+        border-radius: 4px;
+    }
 }

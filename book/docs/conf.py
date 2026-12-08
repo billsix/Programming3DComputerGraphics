@@ -106,6 +106,7 @@ extensions = [
     "nbsphinx",
     "myst_nb",
     "inlinetex",
+    "darkimages",
 ]
 
 # texExpToPng --size DPI for inlinetex-rendered PNGs. 300 (the extension

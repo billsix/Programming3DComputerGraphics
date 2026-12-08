@@ -2,17 +2,15 @@
 
 **Reference document** — how every image and executed notebook in the book comes to
 exist: the four figure toolchains, the custom `inlinetex` Sphinx extension, and the
-jupytext notebook pipeline. Not a task; update in place. Last updated 2026-10-12 (the
-math plots moved from gnuplot + matplotlib to **ePiX**; see
-`tasks/archive/2026/10/12/replace-book-figures-with-epix.md`).
+jupytext notebook pipeline. Not a task; update in place. Last updated 2026-12-08
+(dark-mode twins, §5; 2026-10-12: the math plots moved from gnuplot + matplotlib to
+**ePiX**; see `tasks/archive/2026/10/12/replace-book-figures-with-epix.md`).
 
 Sibling of `tasks/reference/book-and-docs-pipeline.md`, which owns the Sphinx build
 sequence and the doc-region `literalinclude` mechanism. This doc owns everything that
 produces a PNG/SVG/notebook the chapters embed.
 
-Open future work on these images: `tasks/dark-mode-images.md` — making the generated
-figures render correctly in furo's dark mode (they currently show as white boxes;
-direction decided = best-fidelity dual light/dark assets, implementation deferred).
+Every generated image has a dark-mode twin, shown when furo is in dark mode (§5).
 
 ______________________________________________________________________
 
@@ -200,3 +198,43 @@ PDF/EPUB consistency is the point). Use `.. inlinetex::` / the inline role.
   §1); `glossary.rst` has three placeholder entries (World Space, Modelspace defined as
   themselves); `references.bib`'s key `AbstractAlegbra` is misspelled and cite sites
   depend on the misspelling.
+
+## 5. Dark mode: every generated image has a dark twin
+
+furo follows the reader's light/dark preference. Every generated image has a twin drawn
+for a dark page, at the same path under `book/docs/_static/dark/` (gitignored, built
+with the light images), and `book/docs/_ext/darkimages.py` pairs them (William Emerison
+Six <billsix@gmail.com>, 2026-12-08; record:
+`tasks/archive/2026/12/08/dark-mode-images.md`).
+
+- **Pairing.** On `doctree-read`, ahead of Sphinx's image collector, the extension adds
+  each image's twin right after it (light classed `only-light`, twin `only-dark`; furo
+  shows one per theme). A source never names a twin: a new figure gets one by having its
+  twin generated. Builders other than `html`/`dirhtml`/`singlehtml` (LaTeX, EPUB) drop
+  the twins on `doctree-resolved`. An image with no twin gets `dark-matte`, which
+  `_static/custom.css` frames in light grey in dark mode (photos, screenshots).
+- **ePiX figures.** `tools/render_epix_figures.py --theme dark` (run by
+  `entrypoint/entrypoint.sh` after the light render) runs each figure with
+  `BOOK_FIGURE_THEME=dark` and writes only the PNG, to `_static/dark/epix/`. The shared
+  helpers read it: `_scene2d.py` defines `DARK`, `themed(light=…, dark=…)`, `INK`
+  (outlines, ticks, text), `PAPER` (a shape's default fill) and the theme-aware
+  `BACKGROUND`, and sets the dark default label colour at each figure's start;
+  `_transform_sequence.py` themes the paddle, grid and axis colours. **A figure draws
+  through these names, never `epix.black()`**, or its dark twin has black on a dark
+  panel. The light render is byte-identical to the one before the switch (checked by
+  hashing every figure's eepic).
+- **Math labels and graphs** (`_static/Makefile`, target `darkImages`): each `.tex`
+  rendered on a transparent background, then recoloured `#e6e6e6` with
+  `magick -fill … -colorize 100` (keeps the anti-aliasing). **texExpToPng's `--fg` has
+  no effect** — its output stays black whatever colour is passed (also in
+  `tasks/reference/gl-and-imgui-gotchas.md`; seen again 2026-12-08 with the image's
+  pinned texExpToPng). Each `.dot` drawn from a copy inside `dark/`, so its `<IMG SRC>`
+  labels resolve to the dark ones (graphviz resolves them beside the `.dot` file), with
+  the default node/edge/font colours overridden; an edge's own colour (the red ones)
+  stays.
+- **inlinetex** writes `_static/dark/inlinetex/<hash>.png` beside each light PNG the
+  same way; a failure there only warns.
+- **The two hand-drawn SVGs** (`Maththing.svg`, `math.svg`): `sed` swaps their black
+  (`#000000`, `#1a1a1a`) for `#e6e6e6`.
+- Not covered: the matplotlib outputs inside the executed notebooks (`ndc.ipynb`,
+  `sampling.ipynb`), which are cell outputs rather than images.

@@ -11,12 +11,21 @@ Figure files are jupytext percent notebooks in the style of epix-mirror's
 (and skips these ``_``-prefixed helpers). Modelled on the sibling
 geometricalgebra repo's ``_scene2d.py``. Every argument is passed by keyword, so
 a figure reads as a scene description.
+
+Each figure renders twice for the HTML book: once as is, and once with
+``BOOK_FIGURE_THEME=dark`` for furo's dark mode (``tools/render_epix_figures.py
+--theme dark``). The dark render swaps the palette below -- light ink on a dark
+panel, lighter colours -- so a figure draws its colours through these names
+(``INK``, ``PAPER``, :func:`themed`), never ``INK``.
 """
 
 from __future__ import annotations
 
 __all__: list[str] = [
     "BACKGROUND",
+    "DARK",
+    "INK",
+    "PAPER",
     "PendingFigure",
     "Point",
     "epix",
@@ -31,10 +40,12 @@ __all__: list[str] = [
     "plot_text",
     "PLOT_LINE",
     "PLOT_MARKER",
+    "themed",
 ]
 
 
 import math
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -47,15 +58,43 @@ from epix import Point
 from epix.figure import _Pending as PendingFigure
 
 
+# the dark-mode render (BOOK_FIGURE_THEME=dark), else the ordinary light one
+DARK: bool = os.environ.get("BOOK_FIGURE_THEME", "light") == "dark"
+
+
+def themed(light: epix.Color, dark: epix.Color) -> epix.Color:
+    """``light`` in the ordinary render, ``dark`` in the dark-mode one."""
+    return dark if DARK else light
+
+
+# outlines, ticks and text
+INK: epix.Color = themed(light=epix.black(), dark=epix.white(intensity=0.9))
+# the default fill of a shape, the colour of a sheet of paper
+PAPER: epix.Color = themed(
+    light=epix.white(intensity=1.0), dark=epix.rgb(r=0.20, g=0.21, b=0.24)
+)
+
 # gnuplot-default-ish colours for the static coordinate plots (plot1-4,
 # screenspace, ndcSpace, viewport, disproportionate): a violet path and cyan
 # point markers.
-PLOT_LINE: epix.Color = epix.rgb(r=0.60, g=0.20, b=0.80)
-PLOT_MARKER: epix.Color = epix.rgb(r=0.25, g=0.60, b=0.85)
+PLOT_LINE: epix.Color = themed(
+    light=epix.rgb(r=0.60, g=0.20, b=0.80), dark=epix.rgb(r=0.80, g=0.55, b=1.00)
+)
+PLOT_MARKER: epix.Color = themed(
+    light=epix.rgb(r=0.25, g=0.60, b=0.85), dark=epix.rgb(r=0.45, g=0.78, b=1.00)
+)
 
-# The PNGs for the HTML book are flattened onto this so a dark-mode page shows a
-# uniform light panel instead of a transparent sheet.
-BACKGROUND: str = "#f2f2f2"
+# The PNGs for the HTML book are flattened onto this panel colour: light grey in
+# the ordinary render, near furo's dark page in the dark one.
+BACKGROUND: str = "#202124" if DARK else "#f2f2f2"
+
+
+def _start_figure() -> None:
+    """Set what a dark figure needs at its start: its default label colour.
+
+    A no-op in the light render, so that render's eepic is unchanged."""
+    if DARK:
+        epix.label_color(color=INK)
 
 UNIT_SCALE_IN: float = 0.5  # inches per unit, kept equal on both axes
 
@@ -69,7 +108,7 @@ def _frame_with_ticks(
     numeric labels OUTSIDE the box (on the bottom and left), so a reader reads
     coordinates off the border and nothing the figure draws can occlude them.
     """
-    epix.pen(color=epix.black(), width=1.0)
+    epix.pen(color=INK, width=1.0)
     # The last point repeats the first so the closing (left) edge is an explicit
     # segment: ePiX strokes the polyline segments but NOT the implicit closing
     # edge of a closed Path, so without this the left border is missing.
@@ -84,7 +123,7 @@ def _frame_with_ticks(
         closed=False,
         filled=False,
     ).draw()
-    epix.pen(color=epix.black(), width=0.8)
+    epix.pen(color=INK, width=0.8)
     epix.font_size(size="normalsize")
     bottom: float = lower_left.x2()
     top: float = upper_right.x2()
@@ -160,6 +199,7 @@ def coordinate_axes_scene(
         upper_right=canvas_ur,
         size=size,
     ) as fig:
+        _start_figure()
         _frame_with_ticks(
             lower_left=lower_left,
             upper_right=upper_right,
@@ -182,10 +222,10 @@ def coordinate_axes_scene(
 def filled_rect(
     lower_left: Point,
     upper_right: Point,
-    color: epix.Color = epix.white(intensity=1.0),
+    color: epix.Color = PAPER,
     edge_width: float = 1.2,
 ) -> None:
-    """A filled, black-edged rectangle, ``lower_left`` to ``upper_right``."""
+    """A filled rectangle edged in the ink colour, ``lower_left`` to ``upper_right``."""
     corners: list[Point] = [
         lower_left,
         Point(x=upper_right.x1(), y=lower_left.x2()),
@@ -196,7 +236,7 @@ def filled_rect(
     # explicit polyline back to the start: ePiX does not stroke a closed Path's
     # implicit closing edge, so a plain closed Path drops the left side.
     epix.fill(color=color)
-    epix.pen(color=epix.black(), width=edge_width)
+    epix.pen(color=INK, width=edge_width)
     epix.Path(data=corners, closed=True, filled=True).draw()
     epix.nofill()
     epix.Path(data=[*corners, lower_left], closed=False, filled=False).draw()
@@ -209,7 +249,7 @@ def point_label(
     align: epix.LabelPos = epix.LabelPos.c,
 ) -> None:
     """A small dot at ``at`` with a label offset from it (offset in points)."""
-    epix.pen(color=epix.black(), width=1.0)
+    epix.pen(color=INK, width=1.0)
     epix.dot(at=at)
     epix.label(at=at, offset=offset, text=text, align=align)
 
@@ -219,7 +259,7 @@ def vector(
     head: Point,
     text: str = "",
     offset: Point = Point(x=7, y=0),
-    color: epix.Color = epix.black(),
+    color: epix.Color = INK,
     align: epix.LabelPos = epix.LabelPos.r,
 ) -> None:
     """A coloured arrow ``tail``->``head``, optionally labelled in colour."""
@@ -228,7 +268,7 @@ def vector(
     if text:
         epix.label_color(color=color)
         epix.label(at=head, offset=offset, text=text, align=align)
-        epix.label_color(color=epix.black())
+        epix.label_color(color=INK)
 
 
 def _ticks(lo: float, hi: float, interval: float, decimals: int) -> list[float]:
@@ -281,8 +321,9 @@ def framed_plot_scene(
         upper_right=Point(x=x_hi + margin_rt_x, y=y_hi + margin_rt_y),
         size=size,
     ) as fig:
+        _start_figure()
         epix.font_size(size="normalsize")
-        epix.pen(color=epix.black(), width=1.0)
+        epix.pen(color=INK, width=1.0)
         # Repeat the first point last so the closing (left) edge draws: ePiX
         # does not stroke a closed Path's closing edge (see _frame_with_ticks).
         epix.Path(
@@ -296,7 +337,7 @@ def framed_plot_scene(
             closed=False,
             filled=False,
         ).draw()
-        epix.pen(color=epix.black(), width=0.8)
+        epix.pen(color=INK, width=0.8)
         for xv in _ticks(
             lo=x_lo,
             hi=x_hi,
@@ -359,8 +400,8 @@ def plot_text(
     offset: Point = Point(x=0, y=0),
     align: epix.LabelPos = epix.LabelPos.c,
 ) -> None:
-    """A black text label placed at a data coordinate."""
-    epix.label_color(color=epix.black())
+    """A text label in the ink colour, placed at a data coordinate."""
+    epix.label_color(color=INK)
     epix.label(at=at, offset=offset, text=text, align=align)
 
 
@@ -421,7 +462,7 @@ def clipped_rect(
         (x1, y1, x0, y1),  # top
         (x0, y1, x0, y0),  # left
     ]
-    epix.pen(color=epix.black(), width=width)
+    epix.pen(color=INK, width=width)
     fx0: float = frame_lower_left.x1()
     fy0: float = frame_lower_left.x2()
     fx1: float = frame_upper_right.x1()

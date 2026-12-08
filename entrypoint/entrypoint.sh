@@ -30,6 +30,9 @@ pip install --quiet --no-deps --no-index --no-build-isolation -e .
 # (USE_EPIX=1, the default).  The graphviz (.dot) and texExpToPng (.tex) figures are
 # still built by book/docs/_static/Makefile during the Sphinx make below.
 python tools/render_epix_figures.py || exit
+# ... and their dark-mode twins (_static/dark/epix/), which the darkimages Sphinx
+# extension shows when furo is in dark mode.
+python tools/render_epix_figures.py --theme dark || exit
 
 # Populate the docs-only gacalc source tree (baked into the image at
 # /opt/gacalc-src by the Dockerfile) so the book's literalinclude directives can

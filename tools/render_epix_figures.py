@@ -21,16 +21,23 @@ figures must not share a process), then writes next to each other under
   override it.
 
 A page then references the figure as ``.. figure:: _static/epix/<name>.*`` and
-Sphinx chooses the format per builder. Run from the repo root, inside the image.
+Sphinx chooses the format per builder.
+
+``--theme dark`` renders the dark-mode twins instead: each figure runs with
+``BOOK_FIGURE_THEME=dark`` (the shared helpers then draw with their dark
+palette, see ``book/figures/epix/_scene2d.py``) and only its PNG is written,
+to ``book/docs/_static/dark/epix/``; the ``darkimages`` Sphinx extension shows
+it in place of the light one when furo is in dark mode. Run from the repo root, inside the image.
 Every figure is attempted; the exit status is nonzero if any failed. Adapted
 from the sibling geometricalgebra repo (github.com/billsix/geometricalgebra).
 
-Usage: ``python tools/render_epix_figures.py [--dpi N] [NAME ...]``
+Usage: ``python tools/render_epix_figures.py [--dpi N] [--theme light|dark] [NAME ...]``
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -40,11 +47,13 @@ from pathlib import Path
 REPO: Path = Path(__file__).resolve().parents[1]
 FIGURES: Path = REPO / "book" / "figures" / "epix"
 OUT: Path = REPO / "book" / "docs" / "_static" / "epix"
+DARK_OUT: Path = REPO / "book" / "docs" / "_static" / "dark" / "epix"
 
 # Every figure's PNG is flattened onto this unless the figure overrides it with
 # a module-level BACKGROUND -- so no figure renders with a transparent
 # background (which reads badly on a dark-mode HTML page).
 DEFAULT_BACKGROUND: str = "#f2f2f2"
+DARK_DEFAULT_BACKGROUND: str = "#202124"
 
 # Runs inside the fresh interpreter: execute the figure file, then emit its
 # eepic and PNG to the paths given on the command line.
@@ -65,8 +74,9 @@ print(g.get("BACKGROUND", ""), end="")
 
 def main() -> int:
 
-    def render_one(src: Path, dpi: int) -> None:
-        """Run one figure file in a fresh process; write its .pdf and .png."""
+    def render_one(src: Path, dpi: int, theme: str) -> None:
+        """Run one figure file in a fresh process; write its .png, and its .pdf
+        in the light theme (LaTeX has no dark mode)."""
 
         def flatten_png(png: Path, background: str) -> None:
             """Flatten the PNG onto a solid ``background`` (ImageMagick)."""
@@ -103,8 +113,10 @@ def main() -> int:
                 )
 
         name: str = src.stem.replace("_", "-")
-        pdf: Path = OUT / f"{name}.pdf"
-        png: Path = OUT / f"{name}.png"
+        dark: bool = theme == "dark"
+        out: Path = DARK_OUT if dark else OUT
+        pdf: Path = out / f"{name}.pdf"
+        png: Path = out / f"{name}.png"
         with tempfile.TemporaryDirectory() as d:
             eepic: Path = Path(d) / f"{name}.eepic"
             child: subprocess.CompletedProcess[str] = subprocess.run(
@@ -121,14 +133,20 @@ def main() -> int:
                 cwd=src.parent,
                 capture_output=True,
                 text=True,
+                env={**os.environ, "BOOK_FIGURE_THEME": theme},
             )
             # background: the figure's own BACKGROUND (the child prints it), or
             # the default so nothing is left transparent
-            flatten_png(png, child.stdout.strip() or DEFAULT_BACKGROUND)
-            eepic_to_pdf(eepic, pdf)
+            flatten_png(
+                png,
+                child.stdout.strip()
+                or (DARK_DEFAULT_BACKGROUND if dark else DEFAULT_BACKGROUND),
+            )
+            if not dark:
+                eepic_to_pdf(eepic, pdf)
         print(
             f"rendered {src.relative_to(REPO)} -> "
-            f"{pdf.relative_to(REPO)}, {png.name}"
+            f"{png.relative_to(REPO)}" + ("" if dark else f", {pdf.name}")
         )
 
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
@@ -139,6 +157,12 @@ def main() -> int:
         type=int,
         default=200,
         help="PNG resolution (default 200)",
+    )
+    parser.add_argument(
+        "--theme",
+        choices=["light", "dark"],
+        default="light",
+        help="light: the PDF and PNG (default); dark: the dark-mode PNG",
     )
     parser.add_argument(
         "names",
@@ -156,7 +180,7 @@ def main() -> int:
         )
         return 2
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    (DARK_OUT if args.theme == "dark" else OUT).mkdir(parents=True, exist_ok=True)
     sources: list[Path] = sorted(
         p for p in FIGURES.glob("*.py") if not p.name.startswith("_")
     )  # _-prefixed files are shared helpers, not figures
@@ -170,7 +194,7 @@ def main() -> int:
     status: int = 0
     for src in sources:
         try:
-            render_one(src, args.dpi)
+            render_one(src, args.dpi, args.theme)
         except (
             subprocess.CalledProcessError
         ) as exc:  # keep going; report all the red

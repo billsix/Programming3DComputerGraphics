@@ -47,6 +47,8 @@ __all__: list[str] = [
 
 from _scene2d import (
     BACKGROUND,  # noqa: F401  (read by tools/render_epix_figures.py from the globals)
+    INK,
+    themed,
     PendingFigure,
     Point,
     coordinate_axes_scene,
@@ -77,13 +79,25 @@ _CORNERS: list[tuple[Vector, str]] = [
 PADDLE1: list[tuple[Vector, str]] = _CORNERS
 PADDLE2: list[tuple[Vector, str]] = _CORNERS
 
-PADDLE1_COLOR: epix.Color = epix.rgb(r=0.578, g=0.0, b=1.0)  # purple
-PADDLE2_COLOR: epix.Color = epix.rgb(r=1.0, g=0.0, b=0.0)  # red
+PADDLE1_COLOR: epix.Color = themed(  # purple
+    light=epix.rgb(r=0.578, g=0.0, b=1.0), dark=epix.rgb(r=0.78, g=0.50, b=1.0)
+)
+PADDLE2_COLOR: epix.Color = themed(  # red
+    light=epix.rgb(r=1.0, g=0.0, b=0.0), dark=epix.rgb(r=1.0, g=0.40, b=0.40)
+)
 
-GRID: epix.Color = epix.rgb(r=0.72, g=0.76, b=0.92)
-BAND: epix.Color = epix.rgb(r=0.80, g=0.84, b=0.95)
-X_AXIS: epix.Color = epix.rgb(r=0.0, g=0.0, b=1.0)  # modelspace x, blue
-Y_AXIS: epix.Color = epix.rgb(r=1.0, g=0.0, b=1.0)  # modelspace y, magenta
+GRID: epix.Color = themed(
+    light=epix.rgb(r=0.72, g=0.76, b=0.92), dark=epix.rgb(r=0.32, g=0.35, b=0.48)
+)
+BAND: epix.Color = themed(
+    light=epix.rgb(r=0.80, g=0.84, b=0.95), dark=epix.rgb(r=0.26, g=0.29, b=0.40)
+)
+X_AXIS: epix.Color = themed(  # modelspace x, blue
+    light=epix.rgb(r=0.0, g=0.0, b=1.0), dark=epix.rgb(r=0.45, g=0.62, b=1.0)
+)
+Y_AXIS: epix.Color = themed(  # modelspace y, magenta
+    light=epix.rgb(r=1.0, g=0.0, b=1.0), dark=epix.rgb(r=1.0, g=0.45, b=1.0)
+)
 
 
 def identity() -> InvertibleFunction[Vector]:
@@ -218,7 +232,7 @@ def _draw_geometry(
             text=f"${name}$",
             align=epix.LabelPos.c,
         )
-    epix.label_color(color=epix.black())
+    epix.label_color(color=INK)
 
 
 def transform_frame(
