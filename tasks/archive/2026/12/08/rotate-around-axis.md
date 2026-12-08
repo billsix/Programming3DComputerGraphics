@@ -19,12 +19,14 @@ It is the matrix-stack equivalent of `glRotatef(angle, x, y, z)` and SuperBible'
 As the maintainer asked, it is built from rotations the student already knows rather
 than from Rodrigues' formula:
 
-    R(v) = Rz(φ) * Ry(-ψ) * Rx(rads) * Ry(ψ) * Rz(-φ) * v
+```
+R(v) = Rz(φ) * Ry(-ψ) * Rx(rads) * Ry(ψ) * Rz(-φ) * v
+```
 
-with φ = atan2(ay, ax) (rotating by -φ about Z puts the axis in the XZ plane) and
-ψ = atan2(az, sqrt(ax^2 + ay^2)) (rotating by ψ about Y then lays it on +X). The
-function calls `rotate_z`, `rotate_y`, `rotate_x`, `rotate_y`, `rotate_z` on the stack
-in that order, since the stack post-multiplies. The docstring derives φ and ψ and names
+with φ = atan2(ay, ax) (rotating by -φ about Z puts the axis in the XZ plane) and ψ =
+atan2(az, sqrt(ax^2 + ay^2)) (rotating by ψ about Y then lays it on +X). The function
+calls `rotate_z`, `rotate_y`, `rotate_x`, `rotate_y`, `rotate_z` on the stack in that
+order, since the stack post-multiplies. The docstring derives φ and ψ and names
 Rodrigues' formula without deriving it. The axis needs no normalizing (atan2 uses only
 its direction); a zero axis raises `ValueError`.
 

@@ -165,19 +165,19 @@ book as it is now:
 
 1. **Pairing is automatic: a small Sphinx extension (`book/docs/_ext/darkimages.py`)**,
    not a hand-written `only-light`/`only-dark` pair on every directive. For each image
-   whose generated dark twin exists under `_static/dark/` (same relative path), the
-   HTML build gets both, the light one classed `only-light` and the twin `only-dark`
-   (furo shows one per theme). LaTeX and EPUB builds keep only the light image. Images
-   with no twin (photos, screenshots) are left alone. (Answer to open question 2 as the
+   whose generated dark twin exists under `_static/dark/` (same relative path), the HTML
+   build gets both, the light one classed `only-light` and the twin `only-dark` (furo
+   shows one per theme). LaTeX and EPUB builds keep only the light image. Images with no
+   twin (photos, screenshots) are left alone. (Answer to open question 2 as the
    maintainer accepted it, 2026-12-08: option (b).)
 2. **Every dark twin is generated at build time**, like the light images (all
    gitignored), under `book/docs/_static/dark/`:
-   - **ePiX figures** (`book/figures/epix/`, which replaced the matplotlib/gnuplot
-     plots since this research): rendered a second time with
-     `BOOK_FIGURE_THEME=dark`, which the two shared helpers (`_scene2d.py`,
-     `_transform_sequence.py`) read to switch to a dark palette (light ink, dark
-     panel, lighter colours); `tools/render_epix_figures.py --theme dark` writes the
-     PNGs to `_static/dark/epix/`. The light render is unchanged.
+   - **ePiX figures** (`book/figures/epix/`, which replaced the matplotlib/gnuplot plots
+     since this research): rendered a second time with `BOOK_FIGURE_THEME=dark`, which
+     the two shared helpers (`_scene2d.py`, `_transform_sequence.py`) read to switch to
+     a dark palette (light ink, dark panel, lighter colours);
+     `tools/render_epix_figures.py --theme dark` writes the PNGs to
+     `_static/dark/epix/`. The light render is unchanged.
    - **texExpToPng math** (`_static/*.tex`) and the **inlinetex** cache: white
      foreground on a transparent background.
    - **graphviz** (`_static/*.dot`): light node/edge/font colours on a transparent
