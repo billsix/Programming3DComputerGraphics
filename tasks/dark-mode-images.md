@@ -1,7 +1,6 @@
 # Dark-mode-friendly images for the furo HTML book
 
-**Status:** research complete — **direction decided (best fidelity)**, implementation
-not started
+**Status:** in progress — implementing (2026-12-08)
 
 **Priority:** 6
 
@@ -158,20 +157,37 @@ Nothing done yet — awaiting go-ahead + open questions.
    (toggle `data-theme`), check math legibility, plot colors, and that no screenshot got
    inverted.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-08)
 
-1. **Effort appetite** — cheap-and-good-enough (hybrid D: invert everything monochrome,
-   approximate the colored plots) or best-fidelity (dual-generate colored plots too)?
-   Recommended: hybrid D; revisit dual-gen only if a specific plot looks wrong.
-2. **Tagging** — add a `book-invertible` class to generated-image directives (robust,
-   edits directives), or a path-based CSS selector excluding photos (no edits,
-   path-fragile)? Recommended: path-based to start (zero directive churn), tighten later
-   if needed.
-3. **Colored matplotlib plots** — accept invert+hue-rotate, or dual-generate a dark
-   matplotlib style for just those? Recommended: accept the approximation first; look at
-   the result before investing in dual-gen.
-4. **Photos** — leave as-is, or add a light matte/border so the white edge isn't harsh
-   in dark mode? Recommended: small matte/border, no per-photo dark variants.
+The 2026-08-02 decision (best fidelity: real light and dark assets) settles open
+questions 1, 3 and 4. The remaining one, and how the agent applied the decision to the
+book as it is now:
+
+1. **Pairing is automatic: a small Sphinx extension (`book/docs/_ext/darkimages.py`)**,
+   not a hand-written `only-light`/`only-dark` pair on every directive. For each image
+   whose generated dark twin exists under `_static/dark/` (same relative path), the
+   HTML build gets both, the light one classed `only-light` and the twin `only-dark`
+   (furo shows one per theme). LaTeX and EPUB builds keep only the light image. Images
+   with no twin (photos, screenshots) are left alone. (Answer to open question 2 as the
+   maintainer accepted it, 2026-12-08: option (b).)
+2. **Every dark twin is generated at build time**, like the light images (all
+   gitignored), under `book/docs/_static/dark/`:
+   - **ePiX figures** (`book/figures/epix/`, which replaced the matplotlib/gnuplot
+     plots since this research): rendered a second time with
+     `BOOK_FIGURE_THEME=dark`, which the two shared helpers (`_scene2d.py`,
+     `_transform_sequence.py`) read to switch to a dark palette (light ink, dark
+     panel, lighter colours); `tools/render_epix_figures.py --theme dark` writes the
+     PNGs to `_static/dark/epix/`. The light render is unchanged.
+   - **texExpToPng math** (`_static/*.tex`) and the **inlinetex** cache: white
+     foreground on a transparent background.
+   - **graphviz** (`_static/*.dot`): light node/edge/font colours on a transparent
+     background, embedding the dark label PNGs.
+   - **the two hand-drawn SVGs** (`Maththing.svg`, `math.svg`): their black strokes and
+     fills recoloured light.
+3. **Photos and screenshots get a thin matte** in dark mode, no dark variants; the
+   `custom.css` rule that forced a white background behind every SVG goes.
+4. Left out: the matplotlib outputs inside the two executed notebooks (`ndc.ipynb`,
+   `sampling.ipynb`) — they are cell outputs, not book images.
 
 ## Sources
 
