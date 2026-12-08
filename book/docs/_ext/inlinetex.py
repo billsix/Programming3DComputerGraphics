@@ -8,6 +8,11 @@ generated file.
 
 Identical expressions dedupe by hash. The on-disk PNG is the cache: if
 the file already exists for a given hash, ``texExpToPng`` is skipped.
+
+Each PNG also gets a dark-mode twin, ``_static/dark/inlinetex/<hash>.png``:
+the same LaTeX on a transparent background, its black glyphs recoloured light
+with ImageMagick (texExpToPng's ``--fg`` has no effect). The ``darkimages``
+extension shows the twin when furo is in dark mode.
 """
 
 import hashlib
@@ -26,6 +31,8 @@ logger = logging.getLogger(__name__)
 TEXEXPTOPNG_BIN = "texExpToPng"
 DEFAULT_SIZE = 300
 OUTPUT_SUBDIR = ("_static", "inlinetex")
+DARK_OUTPUT_SUBDIR = ("_static", "dark", "inlinetex")
+DARK_INK = "#e6e6e6"
 
 
 def _normalize(content: str) -> str:
@@ -50,7 +57,9 @@ BOX_MACRO = (
 )
 
 
-def _generate_png(latex: str, size: int, out_path: str) -> None:
+def _generate_png(
+    latex: str, size: int, out_path: str, transparent: bool = False
+) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w",
@@ -68,6 +77,7 @@ def _generate_png(latex: str, size: int, out_path: str) -> None:
                 tex_path,
                 "--size",
                 str(size),
+                *(["--bg", "Transparent"] if transparent else []),
                 "--output",
                 out_path,
             ],
@@ -84,6 +94,24 @@ def _generate_png(latex: str, size: int, out_path: str) -> None:
             os.unlink(tex_path)
         except OSError:
             pass
+
+
+def _ensure_dark_png(latex: str, size: int, digest: str, srcdir: str) -> None:
+    """Write the dark-mode twin of a rendered expression, unless it exists.
+
+    A failure only warns: the light image still shows in dark mode."""
+    out_path = os.path.join(srcdir, *DARK_OUTPUT_SUBDIR, f"{digest}.png")
+    if os.path.exists(out_path):
+        return
+    try:
+        _generate_png(latex, size, out_path, transparent=True)
+        subprocess.run(
+            ["magick", out_path, "-fill", DARK_INK, "-colorize", "100", out_path],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        logger.warning("inlinetex: no dark-mode twin for %r: %s", latex, exc)
 
 
 def _align_choice(arg):
@@ -144,6 +172,7 @@ class InlineTex(Directive):
                     line=self.lineno,
                 )
                 return [error]
+        _ensure_dark_png(latex, size, digest, env.app.srcdir)
 
         # Leading slash => relative to source root (book/docs/), so the
         # directive works from any chapter regardless of its depth.
@@ -231,6 +260,7 @@ def inlinetex_role(
                 line=lineno,
             )
             return [inliner.problematic(rawtext, rawtext, msg)], [msg]
+    _ensure_dark_png(latex, size, digest, env.app.srcdir)
 
     uri = "/" + "/".join(OUTPUT_SUBDIR) + f"/{digest}.png"
     image = nodes.image(

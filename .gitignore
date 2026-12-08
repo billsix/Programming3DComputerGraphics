@@ -39,6 +39,10 @@ book/docs/_static/epix/
 # inlinetex extension's hash-named PNG cache
 book/docs/_static/inlinetex/
 
+# dark-mode twins of every generated image (tools/render_epix_figures.py --theme dark,
+# _static/Makefile darkImages, the inlinetex extension)
+book/docs/_static/dark/
+
 # Auto-generated jupyter notebooks (jupytext'd from src/programming3dcomputergraphics/notebooksrc/)
 book/docs/*.ipynb
 notebooks/*.ipynb
