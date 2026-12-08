@@ -226,11 +226,12 @@ Six <billsix@gmail.com>, 2026-12-08; record:
 - **Math labels and graphs** (`_static/Makefile`, target `darkImages`): each `.tex`
   rendered on a transparent background, then recoloured `#e6e6e6` with
   `magick -fill … -colorize 100` (keeps the anti-aliasing). **texExpToPng's `--fg` has
-  no effect** — its output stays black whatever colour is passed (seen 2026-12-08 with
-  the image's pinned texExpToPng). Each `.dot` drawn from a copy inside `dark/`, so its
-  `<IMG SRC>` labels resolve to the dark ones (graphviz resolves them beside the `.dot`
-  file), with the default node/edge/font colours overridden; an edge's own colour (the
-  red ones) stays.
+  no effect** — its output stays black whatever colour is passed (also in
+  `tasks/reference/gl-and-imgui-gotchas.md`; seen again 2026-12-08 with the image's
+  pinned texExpToPng). Each `.dot` drawn from a copy inside `dark/`, so its `<IMG SRC>`
+  labels resolve to the dark ones (graphviz resolves them beside the `.dot` file), with
+  the default node/edge/font colours overridden; an edge's own colour (the red ones)
+  stays.
 - **inlinetex** writes `_static/dark/inlinetex/<hash>.png` beside each light PNG the
   same way; a failure there only warns.
 - **The two hand-drawn SVGs** (`Maththing.svg`, `math.svg`): `sed` swaps their black
