@@ -42,8 +42,9 @@ dark mode. How it works now is in `tasks/reference/book-figures-and-images.md` Â
 ## Verification
 
 - The light ePiX render is byte-identical: the eepic of all 35 figures hashed the same
-  before and after (`tasks/adhoc/dark-mode-images/figure_eepic_hashes.py`, run on a
-  `git archive` of the unchanged figures and on the working tree).
+  before and after (a one-shot script,
+  `tasks/adhoc/dark-mode-images/figure_eepic_hashes.py` in this record's work commit,
+  run on a `git archive` of the unchanged figures and on the working tree).
 - The full `entrypoint/entrypoint.sh` build (HTML, PDF, EPUB) exited 0 in the existing
   image. 252 `only-dark` images on 20 HTML pages, each pointing at a file in `_images/`;
   104 `dark-matte` images; no twin in the LaTeX source or the EPUB.
