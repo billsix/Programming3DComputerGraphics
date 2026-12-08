@@ -182,7 +182,7 @@ Mechanical, uniform — new ports match these so students can read across demos.
 | `glutSolidSphere` | `draw_solid_sphere` — `chapt04/atom/atom.py` (QUAD_STRIP latitude bands) |
 | `gltDrawTorus` | `draw_torus` — `chapt04/transformgl/transformgl.py` |
 | `gltLoadTGA` | `load_tga_texture` (imageio + `np.flipud` + `ascontiguousarray`) — `chapt01/block/Block.py` |
-| `m3dRotationMatrix44` | `rotation_matrix_about_axis` (direct Rodrigues) — `chapt04/transform/transform.py`. The *curriculum* side deliberately differs: `matrix_stack`'s planned `rotate_around_axis` is a decomposition into axis-aligned rotations (`tasks/rotate-around-axis.md`) |
+| `m3dRotationMatrix44` | `rotation_matrix_about_axis` (direct Rodrigues) — `chapt04/transform/transform.py`. The *curriculum* side deliberately differs: gacalc `matrix_stack`'s `rotate_around_axis` is a decomposition into axis-aligned rotations (`tasks/archive/2026/12/08/rotate-around-axis.md`) |
 | `m3dTransformVector3` | `transform_vector3` — `chapt04/transform/transform.py` |
 | `m3dMakePlanarShadowMatrix` | `make_planar_shadow_matrix` (with the sign fix) — `chapt01/block/Block.py` |
 | GLUT menus → imgui | `chapt03/star/star.py`, `chapt03/triangle/triangle.py` |
