@@ -1,6 +1,6 @@
 # Plan: `rotate_around_axis` in `matrix_stack`
 
-**Status:** not started — research-only until Bill OKs the decomposition below.
+**Status:** in progress — decisions recorded 2026-12-08; implementing in gacalc.
 
 **Priority:** 5
 
@@ -130,14 +130,16 @@ Following the `matrix_stack` convention (the docstring explains the math by hand
   rotations through demo18).
 - Caching alignment angles for an axis used many times in one frame. (Don't optimize.)
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-08)
 
-- **Why "3 rotations" for alignment?** Bill said "rotate the vector to the x axis,
-  through 3 rotations." The standard alignment needs 2 (rotate-Z then rotate-Y). I'll
-  start the plan with 2, but flag this — Bill might be remembering a 3-step
-  decomposition I don't know, or might want a redundant third step for some pedagogical
-  reason. Confirm before implementing.
-- Bill's docstring style explains the matrix multiplication by hand. For this function,
-  the student-facing math is the *composition derivation*, not the final 4×4 product.
-  The docstring should reflect that — show the alignment, not the elements of the final
-  matrix.
+1. **Two alignment rotations, not three.** The axis is brought onto +X with `rotate_z`
+   then `rotate_y`; no third rotation.
+2. **Sequential application (implementation (a)).** The function calls the existing
+   `rotate_z`/`rotate_y`/`rotate_x` on the same stack, so it is visibly a sequence of
+   rotations the student already knows.
+3. **Where the code goes.** `matrix_stack` moved into gacalc
+   (`src/gacalc/gl/matrix_stack.py` in github.com/billsix/geometricalgebra) after this
+   doc was written, so the function and its tests land there; this repository picks it
+   up with the next gacalc bump.
+4. The docstring shows the alignment and the composition, not the entries of the final
+   4x4 matrix, and names Rodrigues' formula without deriving it.
