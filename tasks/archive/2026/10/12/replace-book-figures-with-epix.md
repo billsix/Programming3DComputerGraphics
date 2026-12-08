@@ -1,7 +1,7 @@
 # Replace book figure generation with ePiX (ported from geometricalgebra)
 
 **Status:** done 2026-10-12 (William Emerison Six <billsix@gmail.com>) — remaining
-polish tracked in `tasks/review-epix-figure-migration.md`
+polish tracked in `tasks/archive/2026/12/07/review-epix-figure-migration.md`
 
 **Priority:** 6
 
@@ -172,6 +172,6 @@ Two incidental finds during verification, both unrelated to the figures:
 ## Remaining
 
 The review + finish pass the maintainer asked for is tracked in
-`tasks/review-epix-figure-migration.md`: visual-parity sign-off, the marker-colour and
-figure-source-E501 policy calls, the optional `check_epix_keywords` gate, and confirming
-the `USE_EPIX=0` lean degrade.
+`tasks/archive/2026/12/07/review-epix-figure-migration.md`: visual-parity sign-off, the
+marker-colour and figure-source-E501 policy calls, the optional `check_epix_keywords`
+gate, and confirming the `USE_EPIX=0` lean degrade.
