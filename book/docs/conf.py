@@ -39,7 +39,7 @@ html_theme_options = {
 # -- Project information -----------------------------------------------------
 
 project = "Introduction to 3D Computer Graphics"
-copyright = "2020-2025, William Emerison Six"
+copyright = "2020-2025, William Emerison Six"  # noqa: A001 (Sphinx reads this name)
 author = "William Emerison Six"
 
 # The PDF's file name is fixed here: `make release-book-assets` copies output/<CONTAINER_NAME>/<CONTAINER_NAME>.pdf. Without this,
