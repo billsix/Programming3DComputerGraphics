@@ -36,6 +36,7 @@ DARK_INK = "#e6e6e6"
 
 
 def _normalize(content: str) -> str:
+    # Each run of whitespace, newlines included, becomes one space.
     return re.sub(r"\s+", " ", content).strip()
 
 

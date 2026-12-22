@@ -425,6 +425,10 @@ release: ## (host) version-tag guard + git tag v$(VERSION); push it to run relea
 ci-local: ## (local only) Run every CI job's make commands, images built fresh (CACHED=1 reuses the cache)
 	python3 tools/ci_local.py $(if $(filter 1,$(CACHED)),--cached)
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 .PHONY: help
 help:
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'

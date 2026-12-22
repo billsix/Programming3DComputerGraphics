@@ -55,10 +55,14 @@ _LITERALINCLUDE: re.Pattern[str] = re.compile(
     r"(?P<options>(?:[ \t]+:[^\n]*\n)+)",
     re.MULTILINE,
 )
+# A ":start-after: doc-region-begin NAME" option line: group "name" is NAME,
+# without trailing blanks.
 _START_AFTER: re.Pattern[str] = re.compile(
     r":start-after: doc-region-begin (?P<name>.+?)[ \t]*$",
     re.MULTILINE,
 )
+# A ":end-before: doc-region-end NAME" option line: group "name" is NAME,
+# without trailing blanks.
 _END_BEFORE: re.Pattern[str] = re.compile(
     r":end-before: doc-region-end (?P<name>.+?)[ \t]*$",
     re.MULTILINE,
@@ -73,6 +77,7 @@ _BEGIN_MARKER: re.Pattern[str] = re.compile(
     r"^[ \t]*#[ \t]*doc-region-begin (?P<name>.+?)[ \t]*$",
     re.MULTILINE,
 )
+# The closing twin of _BEGIN_MARKER: a "# doc-region-end NAME" comment line.
 _END_MARKER: re.Pattern[str] = re.compile(
     r"^[ \t]*#[ \t]*doc-region-end (?P<name>.+?)[ \t]*$",
     re.MULTILINE,
