@@ -76,6 +76,8 @@ for perm in "${PERMS[@]}"; do
   vals=($BUILD_DOCS $USE_EMACS $USE_JUPYTER $USE_SPYDER $USE_X_WINDOWS)
   for i in 0 1 2 3 4; do
     want=${vals[$i]}
+    # Does any user-installed package name match this flag's PATTERN entry (e.g.
+    # "^emacs$", the whole name)?
     if grep -qE "${PATTERN[$i]}" <<<"$ui"; then got=1; else got=0; fi
     if [ "$got" = "$want" ]; then
       echo "  ok   ${NAMES[$i]}=$want -> ${PATTERN[$i]} userinstalled=$got"

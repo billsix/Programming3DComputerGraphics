@@ -1,26 +1,37 @@
 # A comment above every regular expression
 
-**Status:** in progress
+**Completed:** 2026-12-22, on branch `regex-comments-2026-12-22` (William Emerison Six
+<billsix@gmail.com>, 2026-12-22: approved the fan-out,
+`tasks/archive/2026/12/22/comment-above-every-regex-fan-out.md` in
+github.com/billsix/runClaudeInContainer).
 
-**Priority:** 6
+## What was done
 
-**Difficulty:** 2
+Every regular expression in this repository's own code got a plain-words comment above
+it, per "A regular expression gets a comment above it" in
+github.com/billsix/runClaudeInContainer `tasks/reference/code-style-conventions.md`.
+`tasks/adhoc/comment-above-every-regex/discover.sh` (the fan-out's discovery script,
+plus `--extended-regexp` and the C, JavaScript and Emacs Lisp idioms) listed 9 sites in
+`data/regex-sites.txt`; 7 comments were added. The script and its list were removed when
+this task was archived; they are in the work commit.
 
-**Part of:** `tasks/comment-above-every-regex-fan-out.md` in
-github.com/billsix/runClaudeInContainer (approved by William Emerison Six
-<billsix@gmail.com>, 2026-12-22).
+- `Makefile`: the `help` target's `grep --extended-regexp` (which lists each target with
+  a `## description` comment) got its comment above `.PHONY: help`, outside the recipe.
+- `book/docs/_ext/inlinetex.py` (whitespace collapse), `tools/check_doc_regions.py`
+  (`_START_AFTER`, `_END_BEFORE`, `_END_MARKER`), `tools/spellcheck.sh` (the markup
+  filter) and `tools/verify_dockerfile_permutations.sh` (the package-name match) got
+  comments.
+- Already commented: `_LITERALINCLUDE` and `_BEGIN_MARKER` in `check_doc_regions.py`.
+- `tools/ci_local.py` was not commented in place: it was re-copied byte-identical from
+  the canonical in github.com/billsix/runClaudeInContainer `tasks/reference/ci_local.py`
+  (the copy matched the canonical's previous version, so it had no local changes).
+- Nothing else was excluded beyond the fan-out's standing exclusions.
 
-## BLUF
+## Verification
 
-Put a plain-words comment above every regular expression in this repository's own code,
-saying what it matches and why. The rule is "A regular expression gets a comment above
-it" in github.com/billsix/runClaudeInContainer
-`tasks/reference/code-style-conventions.md`. Done means every site that
-`tasks/adhoc/comment-above-every-regex/discover.sh` lists has such a comment, or is
-recorded here as a false positive or out of scope.
-
-## Context
-
-- Out of scope: vendored third-party code, Markdown, `tasks/review/` records, archived
-  tasks.
-- Three commits: this task, the comments with the done-record, the archive move.
+`make help` still prints the target list. `python3 -m py_compile` passes on the three
+changed Python files. `ruff format --check` (line length 80) reports `inlinetex.py` and
+`tools/ci_local.py` unformatted, as on `master` (neither difference is on a changed
+line; the shared `ci_local.py` is formatted at the canonical's 88 columns). `bash -n`
+passes on both changed shell scripts, and shellcheck reports the same findings as on
+`master`.

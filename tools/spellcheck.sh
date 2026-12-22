@@ -24,6 +24,8 @@ cd "$here/../book/docs"
 dict=./mvp_dict.pws
 
 strip_markup() {
+    # Deletes ``inline literals`` and :role:`text` spans, then every line that
+    # starts (after blanks) with ".." (a directive) or ":word:" (an option).
     sed -E \
         -e 's/``[^`]*``//g' \
         -e 's/:[a-zA-Z0-9_+.-]+:`[^`]*`//g' \

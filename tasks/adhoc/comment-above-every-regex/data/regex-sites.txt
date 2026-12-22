@@ -1,0 +1,9 @@
+Makefile:428:	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+book/docs/_ext/inlinetex.py:39:    return re.sub(r"\s+", " ", content).strip()
+tools/check_doc_regions.py:53:_LITERALINCLUDE: re.Pattern[str] = re.compile(
+tools/check_doc_regions.py:58:_START_AFTER: re.Pattern[str] = re.compile(
+tools/check_doc_regions.py:62:_END_BEFORE: re.Pattern[str] = re.compile(
+tools/check_doc_regions.py:72:_BEGIN_MARKER: re.Pattern[str] = re.compile(
+tools/check_doc_regions.py:76:_END_MARKER: re.Pattern[str] = re.compile(
+tools/spellcheck.sh:27:    sed -E \
+tools/verify_dockerfile_permutations.sh:79:    if grep -qE "${PATTERN[$i]}" <<<"$ui"; then got=1; else got=0; fi
