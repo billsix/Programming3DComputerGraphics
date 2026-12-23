@@ -5,8 +5,8 @@
 **Created:** 2026-12-04 (William Emerison Six <billsix@gmail.com>)
 
 gacalc 0.2.0, published on PyPI on 2026-12-22, makes `g2.G.from_real(x)` (and the same
-in every generated module) return a `Scalar` rather than a general `G`. This project is
-gacalc's one downstream user, so it had to be checked before the pin moved.
+in every generated module) return a `Scalar` rather than a general `G`. It had to be
+checked before the pin moved.
 
 ## What was done
 
