@@ -1,17 +1,9 @@
 # Check this project against gacalc's `G.from_real` returning a `Scalar`
 
-**Status:** blocked
+**Status:** in progress on branch `bump-gacalc-0.2.0`. Unblocked 2026-12-23: gacalc
+0.2.0 was published on PyPI on 2026-12-22, and its CHANGELOG lists the change.
 
-**Blocked on:** a gacalc release with the change of github.com/billsix/geometricalgebra
-`tasks/scalar-to-from-real-in-generated-code.md` (each generated `G.from_real` returns
-that module's `Scalar`; breaking).
-
-**Recheck:**
-`curl -s https://pypi.org/pypi/gacalc/json | python3 -c "import json,sys; print(json.load(sys.stdin)['info']['version'])"`
-prints a version newer than the `gacalc==` pin in `constraints.txt` whose CHANGELOG
-lists the change.
-
-**Priority:** 7
+**Priority:** 2
 
 **Difficulty:** 2
 
