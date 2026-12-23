@@ -191,7 +191,7 @@ RUN  echo "source ~/.extrabashrc" >> ~/.bashrc && \
 # the runtime wheel and the docs source, so the book never documents a version
 # the code does not run.  Declared HERE so a version bump only rebuilds this
 # layer and the baked source below.
-ARG GACALC_VERSION=0.1.1
+ARG GACALC_VERSION=0.2.0
 # Pull the gacalc SOURCE (its PyPI sdist) into the image, purely so the book can
 # ``literalinclude`` gacalc's doc-region markers.  This is DOCS-ONLY: nothing
 # imports it and it is never on sys.path -- the runtime dependency is the gacalc
