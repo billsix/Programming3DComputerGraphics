@@ -21,10 +21,11 @@ mesh and the drawing are :func:`gacalc.gl.grapher3d.run`
 
 import math
 
+from gacalc.base import Real
 from gacalc.gl import grapher3d
 
 
-def _ripple(x: float, y: float) -> float:
+def _ripple(x: Real, y: Real) -> Real:
     # r: the distance from the origin
     return 2.0 * math.sin(math.sqrt(x * x + y * y))
 
