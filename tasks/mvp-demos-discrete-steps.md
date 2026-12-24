@@ -1,6 +1,6 @@
 # An option to run the mvp demos in discrete steps
 
-**Status:** proposed
+**Status:** in progress
 
 **Priority:** 3
 
@@ -8,7 +8,8 @@
 
 **Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
 
-**Depends on:** `tasks/mvp-demos-discrete-or-continuous.md`
+**Depends on:** `tasks/archive/2026/12/24/mvp-demos-discrete-or-continuous.md` (done:
+there are none)
 
 **Next:** `tasks/mvp-demos-vertex-values.md`
 
@@ -27,3 +28,21 @@ the continuous animation is unchanged when the option is off.
   `gacalc.cayley.cayleyscene`. Its `Timeline` gives every step a start and a duration.
 - The perspective demo has more phases than its `Scene`: the framebuffer prologue, the
   fragment tests and the epilogue.
+
+## Decisions (the agent's, at the maintainer's request to use its discretion)
+
+1. **The clock stays; only what is drawn is snapped.** With the option on, the picture
+   is the current step's end, whatever the clock says inside it. Pause, Restart, Sim
+   Speed and the jump buttons then work as before, and turning the option off returns to
+   the animation at the same step.
+2. **All six animated programs get it**, from one shared module, off by default.
+3. **Turning it on pauses.** The student then moves with Right and Left, or with buttons
+   in a small "Discrete Steps" window that names the step. Resume plays the steps one
+   after another without interpolating.
+4. **`T` turns it on and off**, and it is in the Playback menu.
+5. **A graph-panel button shows its step applied**, and the panel highlights the step
+   that was just applied, not the next one.
+6. **The fragment tests count as one step** of the perspective demo. They are already
+   discrete, so their own clock and buttons keep working inside it.
+7. The code goes in this repository, not gacalc: gacalc is pinned to a release, and the
+   maintainer has not seen this yet.
