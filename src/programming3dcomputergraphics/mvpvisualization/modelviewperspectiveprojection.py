@@ -55,6 +55,10 @@ from programming3dcomputergraphics.framebuffer.fragmenttests import (
     wedge_tests,
 )
 from programming3dcomputergraphics.mathutils import rotate_x, rotate_y, rotate_z
+from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
+    StepControls,
+)
+from programming3dcomputergraphics.util.stepping import Step, timeline_steps
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -491,6 +495,35 @@ def total_duration() -> float:
     return epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE + EPILOGUE_HOLD
 
 
+def demo_steps() -> list[Step]:
+    """Every step, from the framebuffer to NDC and back to the framebuffer."""
+
+    def morph(label: str, start: float) -> Step:
+        return Step(label, start, start + MORPH_DUR)
+
+    return [
+        morph("Framebuffer: translate to center", PROLOGUE_HOLD),
+        morph("Framebuffer: warp to NDC square", PROLOGUE_HOLD + MORPH_DUR),
+        morph("Framebuffer: extrude in Z", PROLOGUE_HOLD + 2.0 * MORPH_DUR),
+        *timeline_steps(animation.timeline, offset=PROLOGUE_DUR),
+        # the tests are discrete already, and have a clock of their own
+        Step(
+            "Fragments inside each triangle",
+            RASTER_START,
+            walk_end(),
+            continuous=True,
+        ),
+        morph("NDC -> Framebuffer: scale", epilogue_start()),
+        morph(
+            "NDC -> Framebuffer: center -> bottom-left",
+            epilogue_start() + EPILOGUE_WARP,
+        ),
+    ]
+
+
+steps: StepControls = StepControls(state, demo_steps)
+
+
 def _toggle_pause() -> None:
     state["paused"] = not state["paused"]
 
@@ -574,6 +607,7 @@ def imgui_menubar() -> None:
             selected=state["paused"],
         )
         cayley_gl.menu_action("Restart", "R", _restart)
+        steps.menu()
         _, state["speed"] = imgui.slider_float(
             "Sim Speed",
             state["speed"],
@@ -696,7 +730,7 @@ def imgui_menubar() -> None:
         # at its original bottom-left space -- after the epilogue warp AND
         # translate finish.  Derived from the phase durations, so it still
         # means "after the framebuffer is home" if more steps are added later.
-        fb_settled: bool = state["time"] >= (
+        fb_settled: bool = steps.shown_time() >= (
             epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE
         )
         cayley_gl.menu_action(
@@ -763,6 +797,8 @@ def on_key(
             _toggle_graph()
         elif key == glfw.KEY_B:
             _toggle_framebuffer()
+        else:
+            steps.on_key(key)
 
 
 def shown_test() -> FragmentTest | None:
@@ -1398,11 +1434,13 @@ def frame(w: int, h: int) -> None:
     update_raster()
     if state["show_fb"] and state["time"] >= RASTER_START:
         framebuffer_window()
-    t: float = state["time"]
+    # the clock, or the end of its step when the steps are discrete
+    t: float = steps.shown_time()
     # The existing demo is driven by demo-local time; the prologue plays before
     # it (demo frozen at 0) and the epilogue after it (frozen at its end).
     demo_t: float = max(0.0, min(DEMO_DUR, t - PROLOGUE_DUR))
-    graph_panel(t)
+    graph_panel(steps.panel_time())
+    steps.window()
 
     # Drive the perspective squash from the timeline, not hardcoded shader
     # times: one progress value per squash step (Animation.gpu_progress) ->

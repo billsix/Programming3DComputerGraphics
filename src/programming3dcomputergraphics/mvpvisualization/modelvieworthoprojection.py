@@ -39,6 +39,10 @@ from gacalc.transforms import (
 )
 
 from programming3dcomputergraphics.mathutils import rotate_x, rotate_y, rotate_z
+from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
+    StepControls,
+)
+from programming3dcomputergraphics.util.stepping import timeline_steps
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -199,6 +203,10 @@ state: dict[str, typing.Any] = {
     "center_on": None,
 }
 win_state: cayley_gl.WindowState = cayley_gl.WindowState()
+steps: StepControls = StepControls(
+    state,
+    lambda: timeline_steps(animation.timeline),
+)
 
 
 def _toggle_pause() -> None:
@@ -261,6 +269,7 @@ def imgui_menubar() -> None:
             selected=state["paused"],
         )
         cayley_gl.menu_action("Restart", "R", _restart)
+        steps.menu()
         _, state["speed"] = imgui.slider_float(
             "Sim Speed",
             state["speed"],
@@ -377,6 +386,8 @@ def on_key(
             _restart()
         elif key == glfw.KEY_G:
             _toggle_graph()
+        else:
+            steps.on_key(key)
 
 
 def frame(w: int, h: int) -> None:
@@ -411,8 +422,10 @@ def frame(w: int, h: int) -> None:
             animation.timeline.duration,
             state["time"] + state["speed"] / 60.0,
         )
-    t: float = state["time"]
-    graph_panel(t)
+    # the clock, or the end of its step when the steps are discrete
+    t: float = steps.shown_time()
+    graph_panel(steps.panel_time())
+    steps.window()
 
     state["mouse"] = cayley_gl.orbit_input(
         window,

@@ -1,6 +1,6 @@
 # An option to run the mvp demos in discrete steps
 
-**Status:** in progress
+**Status:** built 2026-12-24 — waiting for the maintainer's look on a real display
 
 **Priority:** 3
 
@@ -46,3 +46,22 @@ the continuous animation is unchanged when the option is off.
    discrete, so their own clock and buttons keep working inside it.
 7. The code goes in this repository, not gacalc: gacalc is pinned to a release, and the
    maintainer has not seen this yet.
+
+## Built
+
+- `src/programming3dcomputergraphics/util/stepping.py`: the steps of a timeline and the
+  snapping, with doctests. No GL.
+- `src/programming3dcomputergraphics/mvpvisualization/stepcontrols.py`: the menu items,
+  the keys and the window, shared by the six demos.
+- **The time drawn during a pause is the middle of the pause**, not the step's end: a
+  demo that reacts to the pause (`modelview` brightens the world axis) then shows it.
+- **Checked headlessly** with `tasks/adhoc/mvp-demos-discrete-steps/probe_steps.py`, on
+  every step of all six: the picture is the same wherever the clock is inside the step,
+  it equals the animation's picture once the step is over, and playing changes the
+  picture only from step to step.
+
+## Known
+
+- When a step places the last part of an object and the next step starts another object
+  with no pause between them, the next object's axes are already drawn, not yet moved.
+  The animation shows the same at that instant.
