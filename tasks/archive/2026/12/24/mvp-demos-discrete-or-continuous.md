@@ -4,7 +4,7 @@
 
 **Asked by:** William Emerison Six <billsix@gmail.com>, 2026-12-24
 
-**Next:** `tasks/mvp-demos-discrete-steps.md`
+**Next:** `tasks/archive/2026/12/24/mvp-demos-discrete-steps.md`
 
 ## Answer
 
