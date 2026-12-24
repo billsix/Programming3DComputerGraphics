@@ -1,6 +1,6 @@
 # Show the inside-triangle test per fragment, in the perspective visualization
 
-**Status:** built 2026-12-24
+**Status:** in progress — built, moving the test to NDC
 
 **Started:** 2026-09-17; declined 2026-12-01; reopened with a new target 2026-12-24
 (William Emerison Six <billsix@gmail.com>)
@@ -27,6 +27,8 @@ the "fragment" light up with that color"*, using the wedge product.
    selecting a pixel showed its details.
 3. The calculation was both drawn and printed.
 4. All fragments were tested by default, with a bounding-box option in the window.
+5. **The test happens in NDC, -1 to 1, not in screen space** (added after the first
+   version was built).
 
 ## What was built
 
@@ -42,6 +44,22 @@ the "fragment" light up with that color"*, using the wedge product.
   was skipped, and the window said so.
 
 The design is in `tasks/reference/notable-subsystems.md`, section 1.
+
+## Change: test in NDC
+
+The first version tested in framebuffer coordinates, one unit per pixel, after the scene
+had been warped onto the pixel grid. Decision 5 changes that:
+
+- The triangle's vertices stay in NDC. A fragment is still a pixel, so its center is
+  taken to NDC: `((x + 0.5) * 2 / width - 1, (y + 0.5) * 2 / height - 1)`.
+- The wedge products are of NDC vectors. An area in NDC is the area in pixels times
+  `4 / (width * height)`, so every sign, and so every answer, is unchanged.
+- **The phase moves to before the epilogue**, while the scene and the pixel grid are
+  still in the NDC cube, so that the drawn vectors are the ones in the numbers. The warp
+  to the framebuffer then follows, with the pixels already lit. (The agent's reading of
+  "should happen in NDC space".)
+- The epilogue's start then depends on the number of tests, so it stops being a
+  constant.
 
 ## Resume looked dead in three states (fixed 2026-12-24)
 
