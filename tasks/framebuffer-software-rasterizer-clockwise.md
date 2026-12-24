@@ -1,6 +1,7 @@
 # Show the inside-triangle test per fragment, in the perspective visualization
 
-**Status:** built 2026-12-24 — waiting for the maintainer's look on a real display
+**Status:** done 2026-12-24; the maintainer said it all looked good so far, and will
+reopen it if issues turn up
 
 **Started:** 2026-09-17; declined 2026-12-01; reopened with a new target 2026-12-24
 (William Emerison Six <billsix@gmail.com>)
@@ -56,7 +57,8 @@ had been warped onto the pixel grid. Decision 5 changed that:
 - The phase moved to before the epilogue, while the scene and the pixel grid are in the
   NDC cube, so that the drawn vectors are the ones in the numbers. The warp to the
   framebuffer follows, with the pixels already lit. This order was the agent's reading
-  of "should happen in NDC space".
+  of "should happen in NDC space"; the maintainer was asked about it and raised no
+  objection.
 - The epilogue's start depends on the number of tests, so it became a function
   (`epilogue_start`). Changing an input after the tests keeps the clock at the same
   point of the epilogue; during them it goes back to the first test.
@@ -69,10 +71,10 @@ Reported by the maintainer: after a pause, stepping worked and Resume did nothin
 was one paused flag, and Resume always cleared it, but nothing appeared to move when Sim
 Speed was 0, when the tests were finished, or while a pixel was selected.
 
-The button now says Pause, Resume or Replay. Resume sets a Sim Speed of 0 back to 1,
-Replay goes back to the first test, and both, like the step buttons, clear the selected
-pixel. A line says whether the tests are playing, paused, stopped or finished. The probe
-clicks the button in each of those states.
+The button was made to say Pause, Resume or Replay. Resume set a Sim Speed of 0 back to
+1, Replay went back to the first test, and both, like the step buttons, cleared the
+selected pixel. A line said whether the tests were playing, paused, stopped or finished.
+The probe clicked the button in each of those states.
 
 ## An older bug, fixed on the way
 
@@ -88,4 +90,3 @@ frustum. Record: `tasks/archive/2026/12/24/perspective-demo-ignored-its-frustum.
   by clicking, and that the bounding box (44 tests) found the same fragments as all
   1,200.
 - With the default camera, paddle1 covered 13 fragments, the square 1 and paddle2 none.
-- Not checked: the demo on a real display.
