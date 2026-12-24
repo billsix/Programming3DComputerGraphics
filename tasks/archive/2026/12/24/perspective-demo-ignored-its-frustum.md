@@ -3,7 +3,7 @@
 **Status:** done 2026-12-24
 
 **Found and fixed:** 2026-12-24, while building
-`tasks/framebuffer-software-rasterizer-clockwise.md`
+`tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`
 
 ## The bug
 

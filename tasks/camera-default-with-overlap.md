@@ -1,7 +1,6 @@
 # Choose a default camera that makes two objects overlap
 
-**Status:** proposed — needs go-ahead; follows the inside-triangle task, reopened for
-its Resume button
+**Status:** proposed — needs go-ahead
 
 **Priority:** 6
 
@@ -9,7 +8,8 @@ its Resume button
 
 **Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
 
-**Depends on:** `tasks/framebuffer-software-rasterizer-clockwise.md`
+**Depends on:** `tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`
+(done)
 
 **Related:** `tasks/fragment-depth-test-visualization.md`
 
