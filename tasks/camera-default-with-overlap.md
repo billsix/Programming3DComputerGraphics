@@ -1,6 +1,6 @@
 # Choose a default camera that makes two objects overlap
 
-**Status:** proposed — needs go-ahead
+**Status:** built 2026-12-24 — waiting for the maintainer's look
 
 **Priority:** 6
 
@@ -8,41 +8,43 @@
 
 **Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
 
-**Depends on:** `tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`
-(done)
+**Next:** `tasks/fragment-depth-test-visualization.md`
 
-**Related:** `tasks/fragment-depth-test-visualization.md`
+## The request
 
-## BLUF
+*"make a follow up task to determine a default position and orientation of the camera to
+cause an overlap"* (2026-12-24). It revisited decision 2 of
+`tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`, which had kept
+the old camera for that task.
 
-Find a default position and orientation for the virtual camera of the perspective demo
-from which two objects cover some of the same fragments, so the depth test has something
-to decide without the viewer moving the camera. Done = the demo starts with that camera,
-and the overlap is counted at the default 20x10 framebuffer.
+## Result
 
-## Context
+The perspective demo's camera starts at (-14, 3.5, 5.5), turned -60 degrees about y and
+-20 about x. It was at (-1.5, 0, 8.5), turned 25 and 15. At the default 20x10:
 
-- **The request** (2026-12-24, verbatim): *"make a follow up task to determine a default
-  position and orientation of the camera to cause an overlap"*. It revisits decision 2
-  of the inside-triangle task, which kept the default camera for that task.
-- The camera is `camera_edge` in
-  `src/programming3dcomputergraphics/mvpvisualization/modelviewperspectiveprojection.py`:
-  position (-1.5, 0, 8.5), then 25 degrees about y and 15 about x. The same values are
-  written again in `controls`, so both places change together.
-- From there, at 20x10, paddle1 covers 13 fragments, the square 1 and paddle2 none.
-- The square is placed relative to paddle1, 5 units behind it in z, so a camera looking
-  at paddle1 from the front is the first place to search.
+| Camera | paddle1 | square | paddle2 | shared by paddle1 and the square |
+| -- | -- | -- | -- | -- |
+| before | 13 | 1 | 0 | 0 |
+| now | 29 | 4 | 2 | 3 |
 
-## Plan
+The square is behind paddle1 and is drawn after it, so without a depth test the square
+is painted over the paddle in those 3 fragments, which is visibly wrong.
 
-1. Search positions and the two angles by counting covered fragments, with the
-   projection and test functions in
-   `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`. Score by: all three
-   objects visible, several fragments shared by two objects, and each object still
-   covering fragments of its own.
-2. Render the best few and let the maintainer choose. The numbers do not say whether the
-   rest of the demo (the camera placed as an object, its frustum, the squash) still
-   reads well.
-3. Change `camera_edge` and `controls`, and check the book pages that send readers to
-   this demo (`book/docs/ch10.rst`, `book/docs/ch17.rst`) for text or figures that
-   describe the old view.
+## Decisions (the agent's; the maintainer has not seen them yet)
+
+1. **This camera, over (-11, 3.5, 5.5) turned -35 and -20**, which shares 3 fragments
+   too and turns less, but cuts paddle1 off at the frame and has paddle2 at its edge.
+2. **The square and paddle1 overlap, not the two paddles.** The square is 1 unit wide,
+   so few fragments are shared at 20x10; a larger framebuffer shares more.
+3. **The values are written once** (`CAMERA_POSITION`, `CAMERA_ROT_Y`, `CAMERA_ROT_X`),
+   not in both the edge and the controls.
+4. **The other demos keep their cameras**; they have no fragment tests.
+5. **`book/docs/ch10.rst`** said that the reader sees this camera "rotate up". It now
+   tilts down, so the two places say "down".
+
+## How it was found
+
+`tasks/adhoc/camera-default-with-overlap/search_cameras.py` counted the fragments
+covered and shared for a grid of positions and angles, then in smaller steps around the
+best. `render_camera.py` beside it drew the two finalists in the demo itself, and its
+counts, from the demo's own tests, agreed with the search's.

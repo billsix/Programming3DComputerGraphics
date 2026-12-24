@@ -94,13 +94,19 @@ class Space(Enum):
     camera = auto()
 
 
+# Where the virtual camera starts.  From here paddle1 is in front of part of the
+# square, which is drawn after it, so the depth test has something to decide.
+CAMERA_POSITION: tuple[float, float, float] = (-14.0, 3.5, 5.5)
+CAMERA_ROT_Y: float = math.radians(-60.0)
+CAMERA_ROT_X: float = math.radians(-20.0)
+
 camera_edge: cayleygraph.Edge = cayleygraph.Edge(
     src=Space.camera,
     dst=Space.world,
     steps=[
-        ("T", translate(b=Vector(-1.5, 0.0, 8.5))),
-        ("R_y", rotate_y(math.radians(25.0))),
-        ("R_x", rotate_x(math.radians(15.0))),
+        ("T", translate(b=Vector(*CAMERA_POSITION))),
+        ("R_y", rotate_y(CAMERA_ROT_Y)),
+        ("R_x", rotate_x(CAMERA_ROT_X)),
     ],
 )
 
@@ -186,11 +192,11 @@ controls: cayleyscene.CameraControls = cayleyscene.CameraControls(
     translate_step=camera_edge.steps[0],
     rot_y_step=camera_edge.steps[1],
     rot_x_step=camera_edge.steps[2],
-    px=-1.5,
-    py=0.0,
-    pz=8.5,
-    rot_y=math.radians(25.0),
-    rot_x=math.radians(15.0),
+    px=CAMERA_POSITION[0],
+    py=CAMERA_POSITION[1],
+    pz=CAMERA_POSITION[2],
+    rot_y=CAMERA_ROT_Y,
+    rot_x=CAMERA_ROT_X,
 )
 DRAW: dict[Space, str] = {
     Space.paddle1: "paddle1",
