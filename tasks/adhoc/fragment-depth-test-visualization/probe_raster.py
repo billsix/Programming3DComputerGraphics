@@ -7,7 +7,7 @@ Runs the demo in this process with ``glfw.swap_buffers`` wrapped, so each step
 below sees a drawn frame.  It checks:
 
 * the CPU projection against the shader: the same view is drawn once from the
-  demo's meshes and once from ``Projection.to_framebuffer``'s vertices, and the
+  demo's meshes and once from ``Projection.to_ndc``'s vertices, and the
   two silhouettes must agree;
 * the clock: which tests count as finished at each time, stepping included;
 * the framebuffer window's buttons and pixels, by clicking them.
@@ -31,7 +31,7 @@ from gacalc.g3 import Vector
 from gacalc.gl import _pipeline as _p
 from gacalc.gl import matrix_stack as ms
 from gacalc.gl.cayley_gl import imgui
-from gacalc.transforms import compose, scale_non_uniform, translate
+from gacalc.transforms import compose
 from PIL import Image
 
 OUT: pathlib.Path = pathlib.Path(sys.argv[1])
@@ -71,37 +71,22 @@ def silhouettes(
     objects: typing.Any = g["standard_objects"]
     animation: typing.Any = g["animation"]
     end: float = g["DEMO_DUR"]
-    state: dict[str, typing.Any] = g["state"]
-    half_w: float = state["fb_w"] / 2.0
-    half_h: float = state["fb_h"] / 2.0
     GL.glClearColor(0.0, 0.0, 0.0, 1.0)
     GL.glDisable(GL.GL_CULL_FACE)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    with ms.push_matrix(ms.MatrixStack.view):
-        ms.multiply(
-            ms.MatrixStack.view,
+    for space, mesh in g["DRAW"].items():
+        ms.set_current_matrix(
+            ms.MatrixStack.model,
             cayleyscene.to_matrix(
                 compose(
                     [
-                        translate(b=Vector(half_w, half_h, 0.0)),
-                        scale_non_uniform(half_w, half_h, 1.0),
+                        animation.inverse_transform(end),
+                        animation.transform(space, end),
                     ]
                 )
             ),
         )
-        for space, mesh in g["DRAW"].items():
-            ms.set_current_matrix(
-                ms.MatrixStack.model,
-                cayleyscene.to_matrix(
-                    compose(
-                        [
-                            animation.inverse_transform(end),
-                            animation.transform(space, end),
-                        ]
-                    )
-                ),
-            )
-            objects.draw_mesh(mesh, end)
+        objects.draw_mesh(mesh, end)
     shader: np.ndarray = pixels(window).any(axis=2)
 
     fr: typing.Any = objects.frustum
@@ -109,14 +94,13 @@ def silhouettes(
         field_of_view=fr.field_of_view,
         near_z=fr.near_z,
         far_z=fr.far_z,
-        width=state["fb_w"],
-        height=state["fb_h"],
+        aspect_ratio=fr.aspect_ratio,
     )
     vertices: np.ndarray = np.array(
         [
             [
                 float(c)
-                for c in projection.to_framebuffer(
+                for c in projection.to_ndc(
                     animation.inverse_transform(end)(
                         animation.transform(space, end)(
                             Vector(*(float(c) for c in corner))
@@ -160,7 +144,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
         differ: int = int((shader != cpu).sum())
         check(
             f"projection matches the shader, {name}",
-            int(shader.sum()) > 500 and differ <= 0.002 * shader.sum(),
+            int(shader.sum()) > 100 and differ <= 0.002 * shader.sum(),
             f"{int(shader.sum())} pixels, {differ} differ",
         )
 
@@ -191,7 +175,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     shot(window, "inside")
 
     began: float = time.perf_counter()
-    state["time"] = g["total_duration"]()
+    state["time"] = g["walk_end"]() + 0.5
     for _ in range(20):
         yield
     print(f"finished: {(time.perf_counter() - began) / 20 * 1000:.1f} ms/frame")
@@ -201,6 +185,28 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
         for i, name in enumerate(g["raster"].names)
     }
     print("inside:", counts)
+
+    # the epilogue follows, with every pixel still lit
+    check(
+        "the epilogue waits for the tests",
+        g["epilogue_start"]() > g["walk_end"]() > start,
+    )
+    state["time"] = g["total_duration"]()
+    yield
+    yield
+    shot(window, "epilogue")
+    check("still finished in the epilogue", g["raster"].finished() == 1200)
+    g["controls"].px += 0.5
+    g["controls"].apply()
+    yield
+    check(
+        "moving the camera there stays there",
+        abs(state["time"] - g["total_duration"]()) < 1e-6,
+    )
+    g["controls"].px -= 0.5
+    g["controls"].apply()
+    state["time"] = g["walk_end"]() + 0.5
+    yield
 
     # select a lit pixel
     state["selected_pixel"] = (tests[inside].x, tests[inside].y)
@@ -229,6 +235,17 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
         state["selected_pixel"],
     )
     shot(window, "clicked")
+    yield from click(left + 268, 81)
+    check("Face NDC moves the view", g["camera"].r == 4.0, g["camera"].r)
+    yield
+    shot(window, "faced")
+    compare("facing NDC")
+    state["selected_pixel"] = (7, 3)
+    state["selected_triangle"] = 0
+    yield
+    yield
+    shot(window, "faced_outside")
+    state["selected_pixel"] = (5, 4)
     yield from click(left + 8 + 23 * 5.5, 168 + 23 * 5.5)
     check("clicking it again clears it", state["selected_pixel"] is None)
     state["time"] = start + 10.0 / state["tests_per_second"]
@@ -237,11 +254,11 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield from click(left + 105, 81)
     yield from click(left + 105, 81)
     check("< Test steps back", g["raster"].finished() == 10)
-    state["time"] = g["total_duration"]()
+    state["time"] = g["walk_end"]() + 0.5
     yield from click(left + 105, 81)
     check(
         "< Test from the end shows the last test",
-        g["shown_test"]() is tests[-1],
+        g["shown_test"]() is g["raster"].tests[-1],
     )
 
     # the play button, in every state that used to look stuck
@@ -270,15 +287,16 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     check("Resume follows the tests again", state["selected_pixel"] is None)
     for paused in (False, True):
         state["paused"] = paused
-        state["time"] = g["total_duration"]()
+        state["time"] = g["walk_end"]() + 0.5
         yield
         yield from plays(f"Replay, paused={paused}", "plays")
         check("Replay starts over", state["time"] < start + 2.0)
     state["paused"] = True
-    state["time"] = g["total_duration"]()
+    state["time"] = g["walk_end"]() + 0.5
     yield
 
     # the option, the camera and the size each redo the tests
+    state["time"] = start + 1.0
     state["bounding_box_only"] = True
     yield
     check(
@@ -309,7 +327,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     print(f"40x40 rebuild frame: {time.perf_counter() - began:.2f} s")
     compare("40x40")
-    state["time"] = g["total_duration"]()
+    state["time"] = g["walk_end"]() + 0.5
     began = time.perf_counter()
     for _ in range(10):
         yield

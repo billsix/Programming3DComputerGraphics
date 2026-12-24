@@ -22,8 +22,8 @@ and why the nearer one won.
 
 - **The request** (2026-12-24, verbatim): *"after that's all done, I want a follow up
   task to show somehow visually the depth, and a depth test"*
-- The epilogue of `modelviewperspectiveprojection.py` scales only x and y, so the scene
-  still has its NDC depth, z in [-1, 1], when it reaches the pixel grid.
+- The inside-triangle phase runs while the scene is in the NDC cube, so depth is z in
+  [-1, 1]. The epilogue that follows scales only x and y and keeps it.
 - In this demo's NDC the near plane is z = +1, so the nearer fragment has the larger z.
 - The three wedge coefficients from the inside-triangle test, each divided by their sum,
   are the barycentric weights. They give the fragment's depth from the three vertex
@@ -43,9 +43,9 @@ answer about the camera: *"when a user selects the pixel, they can see the depth
 
 ## Where the code is
 
-- `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`:
-  `Projection.to_framebuffer` already returns the NDC depth as z, but `Triangle` keeps
-  only x and y, so the depths have to be carried through.
+- `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`: `Projection.to_ndc`
+  already returns the depth as z, but `Triangle` keeps only x and y, so the depths have
+  to be carried through.
 - `framebuffer_window` in `modelviewperspectiveprojection.py` has the pixel selection
   and a row for each triangle, which is where the depths go.
 - `tasks/adhoc/fragment-depth-test-visualization/run_probe.sh` drives the phase

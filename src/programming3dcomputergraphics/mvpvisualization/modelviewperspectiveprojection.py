@@ -13,9 +13,9 @@ editable virtual camera, frustum sliders, and focus buttons.  ALL of that
 choreography + panel is OWNED HERE; ``cayley_gl`` supplies only the generic
 mechanisms.
 
-It ends by rasterizing: once the scene is on the framebuffer's pixel grid, each
-fragment is tested against each triangle with three wedge products, and the
-"Framebuffer" window lights up the ones that are inside."""
+Once the scene is in NDC it is rasterized: each fragment is tested against each
+triangle with three wedge products of NDC vectors, and the "Framebuffer" window
+lights up the ones that are inside."""
 
 import dataclasses
 import math
@@ -51,6 +51,7 @@ from programming3dcomputergraphics.framebuffer.fragmenttests import (
     FragmentTest,
     Projection,
     Triangle,
+    pixel_center,
     wedge_tests,
 )
 from programming3dcomputergraphics.mathutils import rotate_x, rotate_y, rotate_z
@@ -220,12 +221,10 @@ EPILOGUE_TRANSLATE: float = MORPH_DUR  # centre -> framebuffer bottom-left
 EPILOGUE_HOLD: float = 3.0
 
 # --- rasterizing: is each fragment inside each triangle? -------------------
-# With the scene on the pixel grid, the last phase tests the fragments one at a
-# time.  Its length depends on how many tests there are, so it has no constant
-# duration (see total_duration).
-RASTER_START: float = (
-    PROLOGUE_DUR + DEMO_DUR + EPILOGUE_WARP + EPILOGUE_TRANSLATE + EPILOGUE_HOLD
-)
+# With the scene in NDC, and before the epilogue warps it to the framebuffer,
+# this phase tests the fragments one at a time.  Its length depends on how many
+# tests there are, so the epilogue has no constant start (see epilogue_start).
+RASTER_START: float = PROLOGUE_DUR + DEMO_DUR
 RASTER_HOLD: float = 3.0  # keep the finished framebuffer on screen
 # The colors cayley_gl.build_standard gives the meshes.
 MESH_COLORS: dict[Space, tuple[float, float, float]] = {
@@ -390,6 +389,7 @@ def raster_inputs() -> tuple[float, ...]:
         fr.field_of_view,
         fr.near_z,
         fr.far_z,
+        fr.aspect_ratio,
         state["fb_w"],
         state["fb_h"],
         state["bounding_box_only"],
@@ -408,8 +408,7 @@ def build_raster() -> Raster:
         field_of_view=fr.field_of_view,
         near_z=fr.near_z,
         far_z=fr.far_z,
-        width=state["fb_w"],
-        height=state["fb_h"],
+        aspect_ratio=fr.aspect_ratio,
     )
     triangles: list[Triangle] = []
     spaces: list[Space] = []
@@ -437,7 +436,7 @@ def build_raster() -> Raster:
             v3: g2.Vector
             v1, v2, v3 = (
                 g2.Vector(float(p.coeff_e_1), float(p.coeff_e_2))
-                for p in map(projection.to_framebuffer, in_camera)
+                for p in map(projection.to_ndc, in_camera)
             )
             triangles.append((v1, v2, v3))
             spaces.append(space)
@@ -462,14 +461,20 @@ raster: Raster = build_raster()
 def update_raster() -> None:
     """Redo the tests if anything they depend on has changed.
 
-    The tests shown so far were for the old values, so a walk that has started
-    goes back to its first test.
+    The tests shown so far were for the old values, so a walk in progress goes
+    back to its first test.  After the walk, the clock stays at the same point
+    of the epilogue, whose start moves with the number of tests.
     """
     global raster
     if raster.inputs == raster_inputs():
         return
+    # after_walk: how long ago the last test was over; negative before that
+    after_walk: float = state["time"] - walk_end()
     raster = build_raster()
-    state["time"] = min(state["time"], RASTER_START)
+    if after_walk >= 0.0:
+        state["time"] = walk_end() + after_walk
+    else:
+        state["time"] = min(state["time"], RASTER_START)
     state["selected_pixel"] = None
 
 
@@ -478,8 +483,12 @@ def walk_end() -> float:
     return RASTER_START + len(raster.tests) / state["tests_per_second"]
 
 
-def total_duration() -> float:
+def epilogue_start() -> float:
     return walk_end() + RASTER_HOLD
+
+
+def total_duration() -> float:
+    return epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE + EPILOGUE_HOLD
 
 
 def _toggle_pause() -> None:
@@ -688,7 +697,7 @@ def imgui_menubar() -> None:
         # translate finish.  Derived from the phase durations, so it still
         # means "after the framebuffer is home" if more steps are added later.
         fb_settled: bool = state["time"] >= (
-            PROLOGUE_DUR + DEMO_DUR + EPILOGUE_WARP + EPILOGUE_TRANSLATE
+            epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE
         )
         cayley_gl.menu_action(
             "Framebuffer",
@@ -834,9 +843,18 @@ def framebuffer_window() -> None:
             step(1)
         imgui.same_line()
         if imgui.button("Finish"):
-            state["time"] = total_duration()
+            state["time"] = walk_end()
+        imgui.same_line()
+        if imgui.button("Face NDC"):
+            # Straight at the front of the NDC cube, which then fits between
+            # this window and the graph panel.
+            state["center_on"] = None
+            camera.r = 4.0
+            camera.rot_x = 0.0
+            camera.rot_y = 0.0
         imgui.text(f"{status}: {finished} of {len(raster.tests)} tests")
         old_rate: float = state["tests_per_second"]
+        after_walk: float = state["time"] - walk_end()
         imgui.set_next_item_width(200.0)
         changed: bool
         changed, state["tests_per_second"] = imgui.slider_float(
@@ -848,9 +866,12 @@ def framebuffer_window() -> None:
             imgui.SliderFlags_.logarithmic | imgui.SliderFlags_.always_clamp,
         )
         if changed:
-            # stay at the same test
-            state["time"] = RASTER_START + (
-                (state["time"] - RASTER_START)
+            # stay at the same test, or at the same point after the last one
+            state["time"] = (
+                walk_end() + after_walk
+                if after_walk >= 0.0
+                else RASTER_START
+                + (state["time"] - RASTER_START)
                 * old_rate
                 / state["tests_per_second"]
             )
@@ -927,17 +948,24 @@ def framebuffer_window() -> None:
         """The three wedge products of the test being shown."""
 
         def vector(v: g2.Vector) -> str:
-            return f"({float(v.coeff_e_1):.2f}, {float(v.coeff_e_2):.2f})"
+            return f"({float(v.coeff_e_1):.3f}, {float(v.coeff_e_2):.3f})"
 
         assert test is not None  # the caller checks
         imgui.text(
             f"{raster.names[test.triangle]}, fragment ({test.x}, {test.y})"
         )
+        center: g2.Vector = pixel_center(
+            test.x,
+            test.y,
+            state["fb_w"],
+            state["fb_h"],
+        )
+        imgui.text(f"center in NDC: {vector(center)}")
         for number, edge in enumerate(test.edges, start=1):
             imgui.text_colored(
                 imgui.ImVec4(*wedge_color(edge), 1.0),
                 f"edge {number}: {vector(edge.edge)} ^ "
-                f"{vector(edge.to_fragment)} = {edge.signed_area:.2f} e_12",
+                f"{vector(edge.to_fragment)} = {edge.signed_area:.4f} e_12",
             )
         imgui.text(
             "Inside: the signs agree."
@@ -999,7 +1027,7 @@ def wedge_color(edge: EdgeTest) -> tuple[float, float, float]:
 
 
 def draw_test(test: FragmentTest) -> None:
-    """Draw one fragment test on the front of the pixel grid.
+    """Draw one fragment test on the front of the NDC cube.
 
     For each edge: the edge and the vector to the fragment as arrows, and the
     parallelogram they span, colored by the sign of its area.
@@ -1010,7 +1038,7 @@ def draw_test(test: FragmentTest) -> None:
         color: tuple[float, float, float],
         alpha: float,
     ) -> None:
-        # z = 1 is the front of the grid; the tests have only x and y
+        # z = 1 is the front of the cube; the tests have only x and y
         vertices: np.ndarray = np.array(
             [(float(v.coeff_e_1), float(v.coeff_e_2), 1.0) for v in triangles],
             dtype=np.float32,
@@ -1048,19 +1076,21 @@ def draw_test(test: FragmentTest) -> None:
             float(along.coeff_e_1),
         )
         # neck: where the shaft meets the head
-        head: float = min(0.4, length)
+        head: float = min(5.0 * thickness, length)
         neck: g2.Vector = start + (length - head) * along
         return [
             *quad(
-                start - 0.04 * across,
+                start - 0.5 * thickness * across,
                 (length - head) * along,
-                0.08 * across,
+                thickness * across,
             ),
-            neck - 0.15 * across,
+            neck - 2.0 * thickness * across,
             start + v,
-            neck + 0.15 * across,
+            neck + 2.0 * thickness * across,
         ]
 
+    # the arrows' thickness: about the same on screen at any zoom
+    thickness: float = 0.0025 * camera.r
     p: _p.Pipeline = standard_objects.cube_pipeline
     GL.glUseProgram(p.program)
     GL.glBindVertexArray(_overlay_vao)
@@ -1078,9 +1108,10 @@ def draw_test(test: FragmentTest) -> None:
         )
     draw_polygons(
         quad(
-            g2.Vector(float(test.x), float(test.y)),
-            g2.Vector(1.0, 0.0),
-            g2.Vector(0.0, 1.0),
+            pixel_center(test.x, test.y, state["fb_w"], state["fb_h"])
+            - g2.Vector(1.0 / state["fb_w"], 1.0 / state["fb_h"]),
+            g2.Vector(2.0 / state["fb_w"], 0.0),
+            g2.Vector(0.0, 2.0 / state["fb_h"]),
         ),
         MESH_COLORS[raster.spaces[test.triangle]]
         if test.inside
@@ -1121,7 +1152,7 @@ def frame(w: int, h: int) -> None:
             return cayleyscene.GuiButton(label, start, start <= t < start + dur)
 
         def epilogue_group(t: float) -> cayleyscene.GuiGroup:
-            start: float = PROLOGUE_DUR + DEMO_DUR
+            start: float = epilogue_start()
             return cayleyscene.GuiGroup(
                 "NDC -> Framebuffer (epilogue)",
                 [
@@ -1218,8 +1249,8 @@ def frame(w: int, h: int) -> None:
         # above the scene's own two trees (its jumps are already in global
         # time).
         cayley_gl.render_tree(prologue_group(t), jump)
-        cayley_gl.render_tree(epilogue_group(t), jump)
         cayley_gl.render_tree(raster_group(t), jump)
+        cayley_gl.render_tree(epilogue_group(t), jump)
         imgui.set_next_item_open(True, imgui.Cond_.once)
         if imgui.tree_node("From World Space, Against Arrows, Read Bottom Up"):
             for grp in animation.frame_tree(demo_t):
@@ -1256,7 +1287,7 @@ def frame(w: int, h: int) -> None:
         """
         hw: float = state["fb_w"] / 2.0
         hh: float = state["fb_h"] / 2.0
-        epi: float = PROLOGUE_DUR + DEMO_DUR
+        epi: float = epilogue_start()
         r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
         r_trans: float = cayleyscene.interp(
             t,
@@ -1322,7 +1353,7 @@ def frame(w: int, h: int) -> None:
             )
             return cayleyscene.to_matrix(f), True
         # epi: the time the epilogue starts
-        if t >= PROLOGUE_DUR + DEMO_DUR:
+        if t >= epilogue_start():
             # Reverse the viewport transform onto the grid: _warp puts the
             # (prism) mesh at NDC, then the SAME ndc->framebuffer transform
             # the scene uses is applied, so the grid outline and squashed
@@ -1355,7 +1386,7 @@ def frame(w: int, h: int) -> None:
         ``None`` outside the epilogue.
         """
         # epi: the time the epilogue starts
-        if t < PROLOGUE_DUR + DEMO_DUR:
+        if t < epilogue_start():
             return None
         return cayleyscene.to_matrix(_epilogue_ndc_to_fb(t))
 
@@ -1514,8 +1545,9 @@ def frame(w: int, h: int) -> None:
         draw_grid(grid_m)
 
     # test: the fragment test to show, if the rasterizing phase has begun
+    # and the scene is still in NDC
     test: FragmentTest | None = shown_test()
-    if test is not None:
+    if test is not None and t < epilogue_start():
         draw_test(test)
 
 

@@ -95,17 +95,19 @@ ______________________________________________________________________
 
 ### The same test, shown one fragment at a time — `framebuffer/fragmenttests.py`
 
-`mvpvisualization/modelviewperspectiveprojection.py` ends by rasterizing its own scene:
-each fragment is tested against each triangle, an imgui "Framebuffer" window lights up
-the ones inside, and the three wedge products are drawn on the pixel grid and printed.
-`fragmenttests.py` holds the calculation, without OpenGL, and reuses the predicates
-above.
+`mvpvisualization/modelviewperspectiveprojection.py` rasterizes its own scene once it is
+in NDC, before the epilogue warps it to the framebuffer: each fragment is tested against
+each triangle, an imgui "Framebuffer" window lights up the ones inside, and the three
+wedge products are drawn on the front of the NDC cube and printed. `fragmenttests.py`
+holds the calculation, without OpenGL, and reuses the predicates above.
 
 - **It records, it does not draw.** `wedge_tests` returns a `FragmentTest` per test, in
   drawing order, with the edge and the vector to the fragment for each edge.
-- **A pixel's sample point is its center**, `(x + 0.5, y + 0.5)`, because a pixel is a
-  unit cell of the demo's grid. `draw_filled_triangle` tests whole-number coordinates.
-- **`Projection.to_framebuffer` repeats the shader's projection on the CPU**, since the
+- **The test is in NDC**, by the maintainer's decision, and a pixel's sample point is
+  its center taken to NDC (`pixel_center`). `draw_filled_triangle` works in framebuffer
+  coordinates and samples at whole numbers. An NDC area is the pixel area times
+  `4 / (width * height)`, so the signs are the same in either space.
+- **`Projection.to_ndc` repeats the shader's projection on the CPU**, since the
   projected vertices never leave the GPU. `probe_raster.py` in
   `tasks/adhoc/fragment-depth-test-visualization/` compares the two by drawing both; run
   it after changing either.

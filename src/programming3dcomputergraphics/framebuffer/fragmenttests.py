@@ -10,9 +10,9 @@
 ``softwarerendering`` fills a triangle; this module keeps the numbers behind
 each decision, so a visualization can show them.  Nothing here calls OpenGL.
 
-Framebuffer coordinates are one unit per pixel with the origin at the bottom
-left, so pixel ``(x, y)`` is a unit square whose center, the point tested, is
-``(x + 0.5, y + 0.5)``.
+The tests are done in NDC, where the framebuffer covers -1 to 1 in x and in y
+whatever its size in pixels.  Pixel ``(x, y)``, counted from the bottom left, is
+tested at its center (see ``pixel_center``).
 """
 
 import dataclasses
@@ -29,61 +29,56 @@ from programming3dcomputergraphics.framebuffer.softwarerendering import (
 
 @dataclasses.dataclass(frozen=True)
 class Projection:
-    """A perspective frustum and the framebuffer it is drawn to.
+    """A perspective frustum.
 
     Attributes:
         field_of_view: the vertical field of view, in degrees.
+        aspect_ratio: the width of the near plane over its height.
         near_z: camera-space z of the near plane (negative).
         far_z: camera-space z of the far plane (negative).
-        width: the framebuffer's width, in pixels.
-        height: the framebuffer's height, in pixels.
     """
 
     field_of_view: float
+    aspect_ratio: float
     near_z: float
     far_z: float
-    width: int
-    height: int
 
-    def to_framebuffer(self, position_cs: g3.Vector) -> g3.Vector:
-        """Take a camera-space position to framebuffer coordinates.
+    def to_ndc(self, position_cs: g3.Vector) -> g3.Vector:
+        """Take a camera-space position to NDC.
 
-        The same steps as gacalc's ``project_perspective.glsl``, then the
-        viewport transform.  x and y are in pixels; z stays in NDC, where the
-        near plane is 1 and the far plane is -1.
+        The same steps as gacalc's ``project_perspective.glsl``.  The near
+        plane is z = 1 and the far plane is z = -1.
 
         Args:
             position_cs: a camera-space position in front of the camera
                 (negative z).
 
         Returns:
-            g3.Vector: the position in the framebuffer.
+            g3.Vector: the position in NDC.
 
         Raises:
             ValueError: if the position is not in front of the camera, where
                 the division by z has no meaning.
 
         Example:
-            The middle of the near plane is the middle of the framebuffer:
+            The middle of the near plane:
 
             >>> from gacalc import g3
             >>> projection: Projection = Projection(
             ...     field_of_view=90.0,
+            ...     aspect_ratio=2.0,
             ...     near_z=-1.0,
             ...     far_z=-3.0,
-            ...     width=20,
-            ...     height=10,
             ... )
-            >>> p: g3.Vector
-            >>> p = projection.to_framebuffer(g3.Vector(0.0, 0.0, -1.0))
+            >>> p: g3.Vector = projection.to_ndc(g3.Vector(0.0, 0.0, -1.0))
             >>> [round(float(c), 6) for c in p]
-            [10.0, 5.0, 1.0]
+            [0.0, 0.0, 1.0]
 
-            At twice the distance, the same height is half as tall:
+            The top right corner of the frustum, halfway to the far plane:
 
-            >>> p = projection.to_framebuffer(g3.Vector(0.0, 1.0, -2.0))
+            >>> p = projection.to_ndc(g3.Vector(4.0, 2.0, -2.0))
             >>> [round(float(c), 6) for c in p]
-            [10.0, 7.5, 0.0]
+            [1.0, 1.0, 0.0]
         """
         x: float
         y: float
@@ -95,13 +90,36 @@ class Projection:
         top: float = -self.near_z * math.tan(
             math.radians(self.field_of_view) / 2.0
         )
-        right: float = top * self.width / self.height
         squash: float = self.near_z / z
         return g3.Vector(
-            (x * squash / right + 1.0) * self.width / 2.0,
-            (y * squash / top + 1.0) * self.height / 2.0,
+            x * squash / (top * self.aspect_ratio),
+            y * squash / top,
             (2.0 * z - self.near_z - self.far_z) / (self.near_z - self.far_z),
         )
+
+
+def pixel_center(x: int, y: int, width: int, height: int) -> g2.Vector:
+    """The center of a pixel, in NDC.
+
+    Args:
+        x: the pixel's column, from the left.
+        y: the pixel's row, from the bottom.
+        width: the framebuffer's width, in pixels.
+        height: the framebuffer's height, in pixels.
+
+    Returns:
+        g2.Vector: the center, with x and y between -1 and 1.
+
+    Example:
+        >>> [float(c) for c in pixel_center(0, 0, 4, 2)]
+        [-0.75, -0.5]
+        >>> [float(c) for c in pixel_center(3, 1, 4, 2)]
+        [0.75, 0.5]
+    """
+    return g2.Vector(
+        (x + 0.5) * 2.0 / width - 1.0,
+        (y + 0.5) * 2.0 / height - 1.0,
+    )
 
 
 @dataclasses.dataclass(frozen=True)
@@ -166,6 +184,8 @@ def wedge_test(
     triangle: Triangle,
     x: int,
     y: int,
+    width: int,
+    height: int,
 ) -> FragmentTest:
     """Test the center of pixel ``(x, y)`` against a triangle.
 
@@ -176,43 +196,48 @@ def wedge_test(
 
     Args:
         triangle_index: recorded in the result.
-        triangle: the vertices, in framebuffer coordinates.
+        triangle: the vertices, in NDC.
         x: the pixel's column.
         y: the pixel's row.
+        width: the framebuffer's width, in pixels.
+        height: the framebuffer's height, in pixels.
 
     Returns:
         FragmentTest: the three edge tests and the decision.
 
     Example:
+        The lower left half of NDC, on a framebuffer of 4 by 4 pixels:
+
         >>> from gacalc.g2 import Vector
         >>> triangle: Triangle = (
-        ...     Vector(0.0, 0.0),
-        ...     Vector(4.0, 0.0),
-        ...     Vector(0.0, 4.0),
+        ...     Vector(-1.0, -1.0),
+        ...     Vector(1.0, -1.0),
+        ...     Vector(-1.0, 1.0),
         ... )
-        >>> t: FragmentTest = wedge_test(0, triangle, 0, 1)
+        >>> t: FragmentTest = wedge_test(0, triangle, 0, 1, 4, 4)
         >>> [e.signed_area for e in t.edges], t.inside
-        ([6.0, 8.0, 2.0], True)
-        >>> t = wedge_test(0, triangle, 3, 3)
+        ([1.5, 2.0, 0.5], True)
+        >>> t = wedge_test(0, triangle, 3, 3, 4, 4)
         >>> [e.signed_area for e in t.edges], t.inside
-        ([14.0, -12.0, 14.0], False)
+        ([3.5, -3.0, 3.5], False)
 
         The other winding changes every sign and not the answer:
 
-        >>> t = wedge_test(0, triangle[::-1], 0, 1)
+        >>> t = wedge_test(0, triangle[::-1], 0, 1, 4, 4)
         >>> [e.signed_area for e in t.edges], t.inside
-        ([-8.0, -6.0, -2.0], True)
+        ([-2.0, -1.5, -0.5], True)
 
-        Three equal vertices give three zeros, which is still not inside:
+        Three equal vertices enclose nothing, not even a fragment there:
 
-        >>> wedge_test(0, (triangle[0],) * 3, 0, 0).inside
+        >>> center: Vector = pixel_center(0, 0, 4, 4)
+        >>> wedge_test(0, (center, center, center), 0, 0, 4, 4).inside
         False
     """
     v1: g2.Vector
     v2: g2.Vector
     v3: g2.Vector
     v1, v2, v3 = triangle
-    center: g2.Vector = g2.Vector(x + 0.5, y + 0.5)
+    center: g2.Vector = pixel_center(x, y, width, height)
     edges: tuple[EdgeTest, EdgeTest, EdgeTest] = (
         EdgeTest(start=v1, edge=v2 - v1, to_fragment=center - v1),
         EdgeTest(start=v2, edge=v3 - v2, to_fragment=center - v2),
@@ -245,7 +270,7 @@ def wedge_tests(
     to right.
 
     Args:
-        triangles: the triangles, in framebuffer coordinates.
+        triangles: the triangles, in NDC.
         width: the framebuffer's width, in pixels.
         height: the framebuffer's height, in pixels.
         bounding_box_only: test only the fragments whose centers are in the
@@ -257,15 +282,15 @@ def wedge_tests(
     Example:
         >>> from gacalc.g2 import Vector
         >>> triangles: list[Triangle] = [
-        ...     (Vector(0.0, 0.0), Vector(2.0, 0.0), Vector(0.0, 2.0)),
+        ...     (Vector(-1.0, -1.0), Vector(0.0, -1.0), Vector(-1.0, 0.0)),
         ... ]
-        >>> tests: list[FragmentTest] = wedge_tests(triangles, 4, 3)
+        >>> tests: list[FragmentTest] = wedge_tests(triangles, 4, 4)
         >>> len(tests), [(t.x, t.y) for t in tests if t.inside]
-        (12, [(0, 0), (1, 0), (0, 1)])
+        (16, [(0, 0), (1, 0), (0, 1)])
 
         The bounding box saves tests and finds the same fragments:
 
-        >>> tests = wedge_tests(triangles, 4, 3, bounding_box_only=True)
+        >>> tests = wedge_tests(triangles, 4, 4, bounding_box_only=True)
         >>> len(tests), [(t.x, t.y) for t in tests if t.inside]
         (4, [(0, 0), (1, 0), (0, 1)])
     """
@@ -274,13 +299,17 @@ def wedge_tests(
         """The pixels along one axis whose centers the triangle spans."""
         if not bounding_box_only:
             return range(size)
+        # (c + 1) * size / 2 takes NDC to pixels
         return range(
-            max(0, math.ceil(min(coordinates) - 0.5)),
-            min(size, math.floor(max(coordinates) - 0.5) + 1),
+            max(0, math.ceil((min(coordinates) + 1.0) * size / 2.0 - 0.5)),
+            min(
+                size,
+                math.floor((max(coordinates) + 1.0) * size / 2.0 - 0.5) + 1,
+            ),
         )
 
     return [
-        wedge_test(index, triangle, x, y)
+        wedge_test(index, triangle, x, y, width, height)
         for index, triangle in enumerate(triangles)
         for y in pixels([float(v.coeff_e_2) for v in triangle], height)
         for x in pixels([float(v.coeff_e_1) for v in triangle], width)
