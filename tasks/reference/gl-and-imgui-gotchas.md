@@ -235,7 +235,8 @@ above.)
   and `PIPELINE_ASPECT` (1) on every call; only near and far come from the frustum.
   `modelviewperspectiveprojection.py` hides the field-of-view uniform from it
   (`MESH_FOV_LOCATION`) and uploads the frustum's own values. Remove that once gacalc
-  uploads them itself.
+  uploads them itself, which `tasks/draw-mesh-uses-the-frustum.md` in
+  github.com/billsix/geometricalgebra proposes.
 - **All 4x4s are row-major, `M @ column_vector`; the transpose happens exactly at the
   `glUniformMatrix4fv` boundary** (`GL_TRUE`). Do not "fix" that flag.
 - **Winding is CCW everywhere** and outward normals depend on it; any new geometry
