@@ -93,6 +93,29 @@ the notebook that drives it.
 
 ______________________________________________________________________
 
+### The same test, shown one fragment at a time — `framebuffer/fragmenttests.py`
+
+`mvpvisualization/modelviewperspectiveprojection.py` rasterizes its own scene once it is
+in NDC, before the epilogue warps it to the framebuffer: each fragment is tested against
+each triangle, an imgui "Framebuffer" window lights up the ones inside, and the three
+wedge products are drawn on the front of the NDC cube and printed. `fragmenttests.py`
+holds the calculation, without OpenGL, and reuses the predicates above.
+
+- **It records, it does not draw.** `wedge_tests` returns a `FragmentTest` per test, in
+  drawing order, with the edge and the vector to the fragment for each edge.
+- **The test is in NDC**, by the maintainer's decision, and a pixel's sample point is
+  its center taken to NDC (`pixel_center`). `draw_filled_triangle` works in framebuffer
+  coordinates and samples at whole numbers. An NDC area is the pixel area times
+  `4 / (width * height)`, so the signs are the same in either space.
+- **`Projection.to_ndc` repeats the shader's projection on the CPU**, since the
+  projected vertices never leave the GPU. `probe_raster.py` in
+  `tasks/adhoc/fragment-depth-test-visualization/` compares the two by drawing both; run
+  it after changing either.
+- **What is lit is worked out from the demo's clock** (`Raster.finished`), so restart,
+  the graph panel's jump buttons and a negative Sim Speed need no code of their own.
+
+______________________________________________________________________
+
 ## 2. The Cayley-graph engine — `gacalc.cayley` + `gacalc.gl.cayley_gl`
 
 **Lives in gacalc since 0.1.1** (github.com/billsix/geometricalgebra:

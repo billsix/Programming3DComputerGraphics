@@ -3,11 +3,11 @@ export GPG_TTY=$(tty)
 exit() {
     echo "Formatting on shell exit"
     # Run format.sh ONCE from the project root: its ruff steps use relative paths
-    # (`ruff check src`, `tests`, `assignments`, `ports`), so it must run from /mvp,
-    # not from a subdir (cd-ing into src/ made `ruff check src` resolve to src/src and
-    # fail).  pyproject.toml's excludes handle what shouldn't be formatted.
-    cd /mvp/ && format.sh
+    # (`ruff check src`, `tests`, `assignments`, `ports`), so from a subdirectory
+    # they would look for src/src and fail.  pyproject.toml's excludes handle what
+    # shouldn't be formatted.
+    cd /programming3dcomputergraphics/ && format.sh
     builtin exit "$@"
 }
-cd /mvp/
+cd /programming3dcomputergraphics/
 PS1='\[\e[36m\]┌─(\t) \[\e[32m\]\u@\h:\w\n\[\e[36m\]└─λ \[\e[0m\]'

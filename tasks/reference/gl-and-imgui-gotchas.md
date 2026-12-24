@@ -230,6 +230,13 @@ above.)
 - **`-1` is the "uniform/attribute not present" sentinel**, and **each check must be
   justified independently** — gating one uniform's use on *another* uniform's presence
   caused a real bug (`cayley_gl.py:190-193` documents it).
+- **`StandardObjects.draw_mesh` ignores the scene's frustum for field of view and
+  aspect.** gacalc 0.2.0's `cayley_gl._anim` uploads the constants `PIPELINE_FOV` (45)
+  and `PIPELINE_ASPECT` (1) on every call; only near and far come from the frustum.
+  `modelviewperspectiveprojection.py` hides the field-of-view uniform from it
+  (`MESH_FOV_LOCATION`) and uploads the frustum's own values. Remove that once gacalc
+  uploads them itself, which `tasks/draw-mesh-uses-the-frustum.md` in
+  github.com/billsix/geometricalgebra proposes.
 - **All 4x4s are row-major, `M @ column_vector`; the transpose happens exactly at the
   `glUniformMatrix4fv` boundary** (`GL_TRUE`). Do not "fix" that flag.
 - **Winding is CCW everywhere** and outward normals depend on it; any new geometry

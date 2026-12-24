@@ -11,16 +11,23 @@ The full demo: object placement, the world->camera inverse, the camera drawn as
 object with its frustum, the GPU perspective squash, both imgui trees, the
 editable virtual camera, frustum sliders, and focus buttons.  ALL of that
 choreography + panel is OWNED HERE; ``cayley_gl`` supplies only the generic
-mechanisms."""
+mechanisms.
 
+Once the scene is in NDC it is rasterized: each fragment is tested against each
+triangle with three wedge products of NDC vectors, and the "Framebuffer" window
+lights up the ones that are inside."""
+
+import dataclasses
 import math
 import sys
 import typing
+from collections.abc import Callable, Sequence
 from enum import Enum, auto
 
 import glfw
 import numpy as np
 import OpenGL.GL as GL
+from gacalc import g2
 from gacalc.cayley import (
     cayleygraph,
     cayleyscene,
@@ -40,7 +47,27 @@ from gacalc.transforms import (
     translate,
 )
 
+from programming3dcomputergraphics.framebuffer.fragmenttests import (
+    EdgeTest,
+    FragmentTest,
+    Projection,
+    Triangle,
+    pixel_center,
+    wedge_tests,
+)
 from programming3dcomputergraphics.mathutils import rotate_x, rotate_y, rotate_z
+from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
+    StepControls,
+)
+from programming3dcomputergraphics.mvpvisualization.vertexlabels import (
+    VertexLabels,
+)
+from programming3dcomputergraphics.util.stepping import Step, timeline_steps
+from programming3dcomputergraphics.util.vertexvalues import (
+    Stage,
+    camera_stage,
+    ndc_stage,
+)
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -205,9 +232,27 @@ DEMO_DUR: float = animation.timeline.duration  # the untouched existing demo
 EPILOGUE_WARP: float = MORPH_DUR  # NDC square -> centred prism (un-warp aspect)
 EPILOGUE_TRANSLATE: float = MORPH_DUR  # centre -> framebuffer bottom-left
 EPILOGUE_HOLD: float = 3.0
-TOTAL_DUR: float = (
-    PROLOGUE_DUR + DEMO_DUR + EPILOGUE_WARP + EPILOGUE_TRANSLATE + EPILOGUE_HOLD
-)
+
+# --- rasterizing: is each fragment inside each triangle? -------------------
+# With the scene in NDC, and before the epilogue warps it to the framebuffer,
+# this phase tests the fragments one at a time.  Its length depends on how many
+# tests there are, so the epilogue has no constant start (see epilogue_start).
+RASTER_START: float = PROLOGUE_DUR + DEMO_DUR
+RASTER_HOLD: float = 3.0  # keep the finished framebuffer on screen
+# The colors cayley_gl.build_standard gives the meshes.
+MESH_COLORS: dict[Space, tuple[float, float, float]] = {
+    Space.paddle1: (0.578123, 0.0, 1.0),
+    Space.square: (0.0, 0.0, 1.0),
+    Space.paddle2: (1.0, 1.0, 0.0),
+}
+MESH_VERTICES: dict[Space, np.ndarray] = {
+    Space.paddle1: _p.paddle_vertices,
+    Space.square: _p.square_vertices,
+    Space.paddle2: _p.paddle_vertices,
+}
+# The sign of a wedge product, as a color: counter-clockwise, clockwise.
+POSITIVE_COLOR: tuple[float, float, float] = (0.2, 0.9, 0.3)
+NEGATIVE_COLOR: tuple[float, float, float] = (1.0, 0.3, 0.2)
 
 # --- GL setup --------------------------------------------------------------
 
@@ -231,6 +276,15 @@ standard_objects: cayley_gl.StandardObjects = cayley_gl.build_standard(
     project="project_perspective.glsl",
     frustum=cayley_gl.Frustum(aspect_ratio=FB_W_DEFAULT / FB_H_DEFAULT),
 )
+# gacalc's draw_mesh uploads a fixed field of view and aspect ratio (45 degrees
+# and 1) whenever the pipeline has a field-of-view uniform, so the placed meshes
+# would not be squashed by this demo's frustum.  Keep the uniform's location and
+# hide it from draw_mesh; frame() uploads the frustum's own values.
+MESH_FOV_LOCATION: int = standard_objects.triangle_pipeline.u_fov
+standard_objects.triangle_pipeline = dataclasses.replace(
+    standard_objects.triangle_pipeline,
+    u_fov=-1,
+)
 
 state: dict[str, typing.Any] = {
     "time": 0.0,
@@ -241,6 +295,11 @@ state: dict[str, typing.Any] = {
     "center_on": None,
     "fb_w": FB_W_DEFAULT,
     "fb_h": FB_H_DEFAULT,
+    "show_fb": True,
+    "bounding_box_only": False,
+    "tests_per_second": 20.0,
+    "selected_pixel": None,  # (x, y), or None to follow the test being done
+    "selected_triangle": 0,  # which triangle's test of that pixel is drawn
 }
 win_state: cayley_gl.WindowState = cayley_gl.WindowState()
 
@@ -277,6 +336,279 @@ grid: dict[str, int] = {
 }
 
 
+# The triangles drawn over the pixel grid to show one test; re-uploaded
+# whenever it is drawn.
+_overlay_vbo: int = _p.make_vbo(
+    np.zeros(_p.floats_per_vertex, dtype=np.float32),
+    usage=GL.GL_DYNAMIC_DRAW,
+)
+_overlay_vao: int = _p.make_vao(
+    [
+        _p.AttribSpec(
+            vbo=_overlay_vbo,
+            location=standard_objects.cube_pipeline.attr_position,
+            size=_p.floats_per_vertex,
+            layout=(0, 0),
+        )
+    ]
+)
+
+
+# --- the fragment tests ----------------------------------------------------
+@dataclasses.dataclass
+class Raster:
+    """Every fragment test for one camera, frustum and framebuffer size.
+
+    Attributes:
+        inputs: the values the tests were computed from.
+        spaces: for each triangle, the space whose mesh it belongs to.
+        names: for each triangle, its name in the windows.
+        skipped: the names of triangles with a vertex behind the camera.
+        tests: the tests, in the order they are shown.
+    """
+
+    inputs: tuple[float, ...]
+    spaces: list[Space]
+    names: list[str]
+    skipped: list[str]
+    tests: list[FragmentTest]
+
+    def finished(self) -> int:
+        """How many tests have been shown at the current time.
+
+        It is worked out from the clock, not counted, so restarting, jumping
+        and playing backwards all show the right pixels.
+        """
+        # the small amount keeps a time set to exactly one test's start from
+        # rounding down to the test before it
+        elapsed: float = state["time"] - RASTER_START + 1e-6
+        if elapsed < 0.0:
+            return 0
+        return min(
+            len(self.tests),
+            math.floor(elapsed * state["tests_per_second"]) + 1,
+        )
+
+
+def raster_inputs() -> tuple[float, ...]:
+    fr: cayley_gl.Frustum | None = standard_objects.frustum
+    assert fr is not None  # this scene always has a perspective frustum
+    return (
+        controls.px,
+        controls.py,
+        controls.pz,
+        controls.rot_x,
+        controls.rot_y,
+        fr.field_of_view,
+        fr.near_z,
+        fr.far_z,
+        fr.aspect_ratio,
+        state["fb_w"],
+        state["fb_h"],
+        state["bounding_box_only"],
+    )
+
+
+def current_projection() -> Projection:
+    """The demo's frustum, for projecting on the CPU."""
+    fr: cayley_gl.Frustum | None = standard_objects.frustum
+    assert fr is not None  # this scene always has a perspective frustum
+    return Projection(
+        field_of_view=fr.field_of_view,
+        near_z=fr.near_z,
+        far_z=fr.far_z,
+        aspect_ratio=fr.aspect_ratio,
+    )
+
+
+def build_raster() -> Raster:
+    """Project the scene's triangles on the CPU and test every fragment.
+
+    The shader's projected vertices never leave the GPU, so they are computed
+    again here.
+    """
+    projection: Projection = current_projection()
+    triangles: list[Triangle] = []
+    spaces: list[Space] = []
+    names: list[str] = []
+    skipped: list[str] = []
+    for space, vertices in MESH_VERTICES.items():
+        # modelspace -> camera space, once every step of the demo is done
+        to_camera: InvertibleFunction = compose(
+            [
+                animation.inverse_transform(DEMO_DUR),
+                animation.transform(space, DEMO_DUR),
+            ]
+        )
+        for number, corners in enumerate(vertices.reshape(-1, 3, 3), start=1):
+            name: str = f"{DRAW[space]} triangle {number}"
+            in_camera: list[Vector] = [
+                to_camera(Vector(*(float(c) for c in corner)))
+                for corner in corners
+            ]
+            if any(float(v.coeff_e_3) >= 0.0 for v in in_camera):
+                skipped.append(name)
+                continue
+            v1: g2.Vector
+            v2: g2.Vector
+            v3: g2.Vector
+            v1, v2, v3 = (
+                g2.Vector(float(p.coeff_e_1), float(p.coeff_e_2))
+                for p in map(projection.to_ndc, in_camera)
+            )
+            triangles.append((v1, v2, v3))
+            spaces.append(space)
+            names.append(name)
+    return Raster(
+        inputs=raster_inputs(),
+        spaces=spaces,
+        names=names,
+        skipped=skipped,
+        tests=wedge_tests(
+            triangles,
+            state["fb_w"],
+            state["fb_h"],
+            bounding_box_only=state["bounding_box_only"],
+        ),
+    )
+
+
+raster: Raster = build_raster()
+
+
+def update_raster() -> None:
+    """Redo the tests if anything they depend on has changed.
+
+    The tests shown so far were for the old values, so a walk in progress goes
+    back to its first test.  After the walk, the clock stays at the same point
+    of the epilogue, whose start moves with the number of tests.
+    """
+    global raster
+    if raster.inputs == raster_inputs():
+        return
+    # after_walk: how long ago the last test was over; negative before that
+    after_walk: float = state["time"] - walk_end()
+    raster = build_raster()
+    if after_walk >= 0.0:
+        state["time"] = walk_end() + after_walk
+    else:
+        state["time"] = min(state["time"], RASTER_START)
+    state["selected_pixel"] = None
+
+
+def walk_end() -> float:
+    """The time at which the last fragment test is over."""
+    return RASTER_START + len(raster.tests) / state["tests_per_second"]
+
+
+def epilogue_start() -> float:
+    return walk_end() + RASTER_HOLD
+
+
+def total_duration() -> float:
+    return epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE + EPILOGUE_HOLD
+
+
+def demo_steps() -> list[Step]:
+    """Every step, from the framebuffer to NDC and back to the framebuffer."""
+
+    def morph(label: str, start: float) -> Step:
+        return Step(label, start, start + MORPH_DUR)
+
+    return [
+        morph("Framebuffer: translate to center", PROLOGUE_HOLD),
+        morph("Framebuffer: warp to NDC square", PROLOGUE_HOLD + MORPH_DUR),
+        morph("Framebuffer: extrude in Z", PROLOGUE_HOLD + 2.0 * MORPH_DUR),
+        *timeline_steps(animation.timeline, offset=PROLOGUE_DUR),
+        # the tests are discrete already, and have a clock of their own
+        Step(
+            "Fragments inside each triangle",
+            RASTER_START,
+            walk_end(),
+            continuous=True,
+        ),
+        morph("NDC -> Framebuffer: scale", epilogue_start()),
+        morph(
+            "NDC -> Framebuffer: center -> bottom-left",
+            epilogue_start() + EPILOGUE_WARP,
+        ),
+    ]
+
+
+def _place(hw: float, hh: float) -> InvertibleFunction:
+    """Centre -> framebuffer bottom-left origin (offset by half-extents)."""
+    return translate(b=Vector(hw, hh, 0.0))
+
+
+def _epilogue_ndc_to_fb(t: float) -> InvertibleFunction:
+    """The epilogue's NDC -> framebuffer transform (the viewport map).
+
+    Scale the NDC square out to the prism by the half-extents, then
+    translate to the bottom-left origin -- two phases, animated LINEARLY.
+    Used for BOTH the grid and the scene, so they follow one curve and
+    stay coincident.
+
+    We build the NDC->framebuffer scale directly
+    (``scale_non_uniform(hw, hh, 1)`` -- the half-extents) rather than
+    ``inverse(_warp).at(t)`` on purpose: gacalc's
+    ``inverse(f).at(t) == inverse(f.at(t))`` is a RECIPROCAL curve (an
+    ease-in), which is asymmetric with the linear forward prologue.
+    Linear matches the prologue and reads as the plain
+    scale-then-translate viewport transform.  (Still gacalc + realized
+    via ``to_matrix`` at the GL boundary; ``inverse()`` is used
+    elsewhere -- the center-on frame.)
+    """
+    hw: float = state["fb_w"] / 2.0
+    hh: float = state["fb_h"] / 2.0
+    epi: float = epilogue_start()
+    r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
+    r_trans: float = cayleyscene.interp(
+        t,
+        epi + EPILOGUE_WARP,
+        EPILOGUE_TRANSLATE,
+    )
+    return compose(
+        [
+            _place(hw, hh).at(r_trans),
+            scale_non_uniform(hw, hh, 1.0).at(r_scale),
+        ]
+    )
+
+
+steps: StepControls = StepControls(state, demo_steps)
+
+
+def label_stages() -> list[Stage]:
+    """The spaces the labels show after world space."""
+
+    def project(
+        ratios: Sequence[float],
+    ) -> Callable[[Vector], Vector | None]:
+        return lambda position: (
+            current_projection().squash(position, ratios)
+            if float(position.coeff_e_3) < 0.0
+            else None  # behind the camera
+        )
+
+    return [
+        camera_stage(animation),
+        ndc_stage(animation, project),
+        # after the scene's own timeline, so it reads the demo's clock
+        Stage(
+            "framebuffer",
+            lambda _: _epilogue_ndc_to_fb(steps.shown_time()),
+            lambda _: cayleyscene.interp(
+                steps.shown_time(),
+                epilogue_start(),
+                EPILOGUE_WARP + EPILOGUE_TRANSLATE,
+            ),
+        ),
+    ]
+
+
+labels: VertexLabels = VertexLabels(animation, DRAW, stages=label_stages())
+
+
 def _toggle_pause() -> None:
     state["paused"] = not state["paused"]
 
@@ -287,6 +619,10 @@ def _restart() -> None:
 
 def _toggle_graph() -> None:
     win_state.show_graph = not win_state.show_graph
+
+
+def _toggle_framebuffer() -> None:
+    state["show_fb"] = not state["show_fb"]
 
 
 # camera moves in cameraspace (px/pz adjusted by the heading rot_y), shared by
@@ -356,6 +692,7 @@ def imgui_menubar() -> None:
             selected=state["paused"],
         )
         cayley_gl.menu_action("Restart", "R", _restart)
+        steps.menu()
         _, state["speed"] = imgui.slider_float(
             "Sim Speed",
             state["speed"],
@@ -363,7 +700,7 @@ def imgui_menubar() -> None:
             10.0,
         )
         imgui.menu_item(
-            f"t = {state['time']:.1f}s / {TOTAL_DUR:.0f}s",
+            f"t = {state['time']:.1f}s / {total_duration():.0f}s",
             "",
             False,
             False,
@@ -478,8 +815,8 @@ def imgui_menubar() -> None:
         # at its original bottom-left space -- after the epilogue warp AND
         # translate finish.  Derived from the phase durations, so it still
         # means "after the framebuffer is home" if more steps are added later.
-        fb_settled: bool = state["time"] >= (
-            PROLOGUE_DUR + DEMO_DUR + EPILOGUE_WARP + EPILOGUE_TRANSLATE
+        fb_settled: bool = steps.shown_time() >= (
+            epilogue_start() + EPILOGUE_WARP + EPILOGUE_TRANSLATE
         )
         cayley_gl.menu_action(
             "Framebuffer",
@@ -501,6 +838,12 @@ def imgui_menubar() -> None:
             "G",
             _toggle_graph,
             selected=win_state.show_graph,
+        )
+        cayley_gl.menu_action(
+            "Show Framebuffer",
+            "B",
+            _toggle_framebuffer,
+            selected=state["show_fb"],
         )
         _, state["line_width"] = imgui.slider_float(
             "Line Width",
@@ -537,6 +880,375 @@ def on_key(
             _restart()
         elif key == glfw.KEY_G:
             _toggle_graph()
+        elif key == glfw.KEY_B:
+            _toggle_framebuffer()
+        else:
+            steps.on_key(key)
+            labels.on_key(key)
+
+
+def shown_test() -> FragmentTest | None:
+    """The test to draw: of the selected pixel, or else the one being done."""
+    finished: int = raster.finished()
+    if finished == 0:
+        return None
+    if state["selected_pixel"] is not None:
+        return next(
+            (
+                test
+                for test in raster.tests[:finished]
+                if (test.x, test.y) == state["selected_pixel"]
+                and test.triangle == state["selected_triangle"]
+            ),
+            None,
+        )
+    # Once the clock is past the last test there is no test being done.
+    if state["time"] >= walk_end():
+        return None
+    return raster.tests[finished - 1]
+
+
+def framebuffer_window() -> None:
+    """The framebuffer, its pixels lit by the tests done so far."""
+
+    def controls_row() -> None:
+        def step(tests: int) -> None:
+            """Pause, and move the clock by whole tests."""
+            state["paused"] = True
+            state["selected_pixel"] = None
+            # position: the test the clock is at, or one past the last test
+            position: int = min(
+                len(raster.tests),
+                math.floor(
+                    (state["time"] - RASTER_START + 1e-6)
+                    * state["tests_per_second"]
+                ),
+            )
+            state["time"] = RASTER_START + (
+                max(0, min(len(raster.tests), position + tests))
+                / state["tests_per_second"]
+            )
+
+        def play() -> None:
+            """Make the tests move, whatever had stopped them."""
+            state["paused"] = False
+            state["selected_pixel"] = None
+            if stopped:
+                state["speed"] = 1.0
+            if over:
+                state["time"] = RASTER_START
+                # backwards from the first test would leave this phase
+                state["speed"] = abs(state["speed"])
+
+        over: bool = state["time"] >= walk_end()
+        # a Sim Speed this close to 0 looks the same as a pause
+        stopped: bool = abs(state["speed"]) < 0.05
+        status: str = "Playing"
+        label: str = "Pause"
+        if over:
+            status, label = "Finished", "Replay"
+        elif state["paused"]:
+            status, label = "Paused", "Resume"
+        elif stopped:
+            status, label = "Stopped (Sim Speed is 0)", "Resume"
+        # "###" keeps one widget ID while the label changes
+        if imgui.button(f"{label}###play", imgui.ImVec2(64.0, 0.0)):
+            if label == "Pause":
+                _toggle_pause()
+            else:
+                play()
+        imgui.same_line()
+        if imgui.button("< Test"):
+            step(-1)
+        imgui.same_line()
+        if imgui.button("Test >"):
+            step(1)
+        imgui.same_line()
+        if imgui.button("Finish"):
+            state["time"] = walk_end()
+        imgui.same_line()
+        if imgui.button("Face NDC"):
+            # Straight at the front of the NDC cube, which then fits between
+            # this window and the graph panel.
+            state["center_on"] = None
+            camera.r = 4.0
+            camera.rot_x = 0.0
+            camera.rot_y = 0.0
+        imgui.text(f"{status}: {finished} of {len(raster.tests)} tests")
+        old_rate: float = state["tests_per_second"]
+        after_walk: float = state["time"] - walk_end()
+        imgui.set_next_item_width(200.0)
+        changed: bool
+        changed, state["tests_per_second"] = imgui.slider_float(
+            "Tests per second",
+            old_rate,
+            1.0,
+            500.0,
+            "%.0f",
+            imgui.SliderFlags_.logarithmic | imgui.SliderFlags_.always_clamp,
+        )
+        if changed:
+            # stay at the same test, or at the same point after the last one
+            state["time"] = (
+                walk_end() + after_walk
+                if after_walk >= 0.0
+                else RASTER_START
+                + (state["time"] - RASTER_START)
+                * old_rate
+                / state["tests_per_second"]
+            )
+        _, state["bounding_box_only"] = imgui.checkbox(
+            "Only test each triangle's bounding box",
+            state["bounding_box_only"],
+        )
+
+    def pixels() -> None:
+        """Draw the pixels, and select the one that is clicked."""
+
+        def color(red: float, green: float, blue: float) -> int:
+            return imgui.get_color_u32(imgui.ImVec4(red, green, blue, 1.0))
+
+        def cell(x: int, y: int) -> tuple[typing.Any, typing.Any]:
+            """The corners of a pixel; row 0 is at the bottom."""
+            left: float = origin.x + x * size
+            top: float = origin.y + (state["fb_h"] - 1 - y) * size
+            return (
+                imgui.ImVec2(left, top),
+                imgui.ImVec2(left + size, top + size),
+            )
+
+        size: float = max(
+            6.0,
+            math.floor(imgui.get_content_region_avail().x / state["fb_w"]),
+        )
+        origin: typing.Any = imgui.get_cursor_screen_pos()
+        # One button for the whole image; the pixel comes from the mouse.
+        if imgui.invisible_button(
+            "pixels",
+            imgui.ImVec2(size * state["fb_w"], size * state["fb_h"]),
+        ):
+            mouse: typing.Any = imgui.get_mouse_pos()
+            pixel: tuple[int, int] = (
+                min(state["fb_w"] - 1, int((mouse.x - origin.x) // size)),
+                state["fb_h"]
+                - 1
+                - min(state["fb_h"] - 1, int((mouse.y - origin.y) // size)),
+            )
+            if pixel == state["selected_pixel"]:
+                state["selected_pixel"] = None
+            else:
+                state["selected_pixel"] = pixel
+                # the last triangle that hit it, or else the first triangle
+                state["selected_triangle"] = lit.get(pixel, 0)
+
+        draw_list: typing.Any = imgui.get_window_draw_list()
+        for y in range(state["fb_h"]):
+            for x in range(state["fb_w"]):
+                draw_list.add_rect_filled(
+                    *cell(x, y),
+                    color(*MESH_COLORS[raster.spaces[lit[x, y]]])
+                    if (x, y) in lit
+                    else color(0.0, 0.0, 0.0),
+                )
+                draw_list.add_rect(*cell(x, y), color(0.25, 0.25, 0.25))
+        if state["selected_pixel"] is not None:
+            draw_list.add_rect(
+                *cell(*state["selected_pixel"]),
+                color(1.0, 1.0, 1.0),
+                0.0,
+                3.0,
+            )
+        elif test is not None:
+            draw_list.add_rect(
+                *cell(test.x, test.y),
+                color(1.0, 0.6, 0.0),
+                0.0,
+                3.0,
+            )
+
+    def calculation() -> None:
+        """The three wedge products of the test being shown."""
+
+        def vector(v: g2.Vector) -> str:
+            return f"({float(v.coeff_e_1):.3f}, {float(v.coeff_e_2):.3f})"
+
+        assert test is not None  # the caller checks
+        imgui.text(
+            f"{raster.names[test.triangle]}, fragment ({test.x}, {test.y})"
+        )
+        center: g2.Vector = pixel_center(
+            test.x,
+            test.y,
+            state["fb_w"],
+            state["fb_h"],
+        )
+        imgui.text(f"center in NDC: {vector(center)}")
+        for number, edge in enumerate(test.edges, start=1):
+            imgui.text_colored(
+                imgui.ImVec4(*wedge_color(edge), 1.0),
+                f"edge {number}: {vector(edge.edge)} ^ "
+                f"{vector(edge.to_fragment)} = {edge.signed_area:.4f} e_12",
+            )
+        imgui.text(
+            "Inside: the signs agree."
+            if test.inside
+            else "Outside: the signs differ."
+        )
+
+    def selected_pixel() -> None:
+        """One row for each triangle's test of the selected pixel."""
+        imgui.text("Selected pixel ({}, {})".format(*state["selected_pixel"]))
+        imgui.same_line()
+        if imgui.button("Clear"):
+            state["selected_pixel"] = None
+            return
+        done: dict[int, bool] = {
+            t.triangle: t.inside
+            for t in raster.tests[:finished]
+            if (t.x, t.y) == state["selected_pixel"]
+        }
+        for index, name in enumerate(raster.names):
+            # result: what this triangle's test of the pixel found
+            result: str = "not tested"
+            if index in done:
+                result = "inside" if done[index] else "outside"
+            if imgui.selectable(
+                f"{name}: {result}###triangle {index}",
+                index == state["selected_triangle"],
+            )[0]:
+                state["selected_triangle"] = index
+
+    imgui.set_next_window_size(
+        imgui.ImVec2(480, 660),
+        imgui.Cond_.first_use_ever,
+    )
+    imgui.set_next_window_pos(
+        imgui.ImVec2(imgui.get_io().display_size.x - 500, 40),
+        imgui.Cond_.first_use_ever,
+    )
+    state["show_fb"] = imgui.begin("Framebuffer", True)[1]
+    finished: int = raster.finished()
+    controls_row()
+    for name in raster.skipped:
+        imgui.text(f"{name} is skipped: part of it is behind the camera")
+    # lit: the triangle whose color each pixel holds (a later one overwrites)
+    lit: dict[tuple[int, int], int] = {
+        (t.x, t.y): t.triangle for t in raster.tests[:finished] if t.inside
+    }
+    test: FragmentTest | None = shown_test()
+    pixels()
+    if test is not None:
+        calculation()
+    if state["selected_pixel"] is not None:
+        selected_pixel()
+    imgui.end()
+
+
+def wedge_color(edge: EdgeTest) -> tuple[float, float, float]:
+    return POSITIVE_COLOR if edge.signed_area >= 0.0 else NEGATIVE_COLOR
+
+
+def draw_test(test: FragmentTest) -> None:
+    """Draw one fragment test on the front of the NDC cube.
+
+    For each edge: the edge and the vector to the fragment as arrows, and the
+    parallelogram they span, colored by the sign of its area.
+    """
+
+    def draw_polygons(
+        triangles: list[g2.Vector],
+        color: tuple[float, float, float],
+        alpha: float,
+    ) -> None:
+        # z = 1 is the front of the cube; the tests have only x and y
+        vertices: np.ndarray = np.array(
+            [(float(v.coeff_e_1), float(v.coeff_e_2), 1.0) for v in triangles],
+            dtype=np.float32,
+        )
+        GL.glBindBuffer(GL.GL_ARRAY_BUFFER, _overlay_vbo)
+        GL.glBufferData(
+            GL.GL_ARRAY_BUFFER,
+            vertices.nbytes,
+            vertices,
+            GL.GL_DYNAMIC_DRAW,
+        )
+        GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
+        GL.glUniform3f(p.u_color, *color)
+        GL.glBlendColor(0.0, 0.0, 0.0, alpha)
+        GL.glDrawArrays(GL.GL_TRIANGLES, 0, len(triangles))
+
+    def quad(corner: g2.Vector, a: g2.Vector, b: g2.Vector) -> list[g2.Vector]:
+        """Two triangles covering the parallelogram that a and b span."""
+        return [
+            corner,
+            corner + a,
+            corner + a + b,
+            corner + a + b,
+            corner + b,
+            corner,
+        ]
+
+    def arrow(start: g2.Vector, v: g2.Vector) -> list[g2.Vector]:
+        length: float = math.hypot(float(v.coeff_e_1), float(v.coeff_e_2))
+        if length == 0.0:
+            return []
+        along: g2.Vector = (1.0 / length) * v
+        across: g2.Vector = g2.Vector(
+            -float(along.coeff_e_2),
+            float(along.coeff_e_1),
+        )
+        # neck: where the shaft meets the head
+        head: float = min(5.0 * thickness, length)
+        neck: g2.Vector = start + (length - head) * along
+        return [
+            *quad(
+                start - 0.5 * thickness * across,
+                (length - head) * along,
+                thickness * across,
+            ),
+            neck - 2.0 * thickness * across,
+            start + v,
+            neck + 2.0 * thickness * across,
+        ]
+
+    # the arrows' thickness: about the same on screen at any zoom
+    thickness: float = 0.0025 * camera.r
+    p: _p.Pipeline = standard_objects.cube_pipeline
+    GL.glUseProgram(p.program)
+    GL.glBindVertexArray(_overlay_vao)
+    ms.set_to_identity_matrix(ms.MatrixStack.model)
+    _p.set_uniforms(p.u_m, p.u_v, p.u_p)
+    # Everything here is in one plane and drawn back to front.
+    GL.glDisable(GL.GL_DEPTH_TEST)
+    GL.glEnable(GL.GL_BLEND)
+    GL.glBlendFunc(GL.GL_CONSTANT_ALPHA, GL.GL_ONE_MINUS_CONSTANT_ALPHA)
+    for edge in test.edges:
+        draw_polygons(
+            quad(edge.start, edge.edge, edge.to_fragment),
+            wedge_color(edge),
+            0.25,
+        )
+    draw_polygons(
+        quad(
+            pixel_center(test.x, test.y, state["fb_w"], state["fb_h"])
+            - g2.Vector(1.0 / state["fb_w"], 1.0 / state["fb_h"]),
+            g2.Vector(2.0 / state["fb_w"], 0.0),
+            g2.Vector(0.0, 2.0 / state["fb_h"]),
+        ),
+        MESH_COLORS[raster.spaces[test.triangle]]
+        if test.inside
+        else (0.5, 0.5, 0.5),
+        1.0,
+    )
+    for edge in test.edges:
+        draw_polygons(arrow(edge.start, edge.edge), (1.0, 1.0, 1.0), 1.0)
+        draw_polygons(
+            arrow(edge.start, edge.to_fragment),
+            wedge_color(edge),
+            1.0,
+        )
+    GL.glDisable(GL.GL_BLEND)
+    GL.glEnable(GL.GL_DEPTH_TEST)
 
 
 def frame(w: int, h: int) -> None:
@@ -562,7 +1274,7 @@ def frame(w: int, h: int) -> None:
             return cayleyscene.GuiButton(label, start, start <= t < start + dur)
 
         def epilogue_group(t: float) -> cayleyscene.GuiGroup:
-            start: float = PROLOGUE_DUR + DEMO_DUR
+            start: float = epilogue_start()
             return cayleyscene.GuiGroup(
                 "NDC -> Framebuffer (epilogue)",
                 [
@@ -606,6 +1318,36 @@ def frame(w: int, h: int) -> None:
                 ],
             )
 
+        def raster_group(t: float) -> cayleyscene.GuiGroup:
+            """A button for each triangle, jumping to its first test."""
+            # starts: the time of each triangle's first test, and the end
+            starts: list[float] = [
+                RASTER_START
+                + sum(test.triangle < index for test in raster.tests)
+                / state["tests_per_second"]
+                for index in range(len(raster.names) + 1)
+            ]
+            return cayleyscene.GuiGroup(
+                "Fragments inside each triangle",
+                [],
+                [
+                    cayleyscene.GuiGroup(
+                        DRAW[space],
+                        [
+                            _bracket_button(
+                                name.removeprefix(DRAW[space]).strip(),
+                                starts[index],
+                                starts[index + 1] - starts[index],
+                                t,
+                            )
+                            for index, name in enumerate(raster.names)
+                            if raster.spaces[index] is space
+                        ],
+                    )
+                    for space in DRAW
+                ],
+            )
+
         def jump(start: float) -> None:
             state["time"] = start
 
@@ -629,6 +1371,7 @@ def frame(w: int, h: int) -> None:
         # above the scene's own two trees (its jumps are already in global
         # time).
         cayley_gl.render_tree(prologue_group(t), jump)
+        cayley_gl.render_tree(raster_group(t), jump)
         cayley_gl.render_tree(epilogue_group(t), jump)
         imgui.set_next_item_open(True, imgui.Cond_.once)
         if imgui.tree_node("From World Space, Against Arrows, Read Bottom Up"):
@@ -641,44 +1384,6 @@ def frame(w: int, h: int) -> None:
                 cayley_gl.render_tree(grp, jump_demo)
             imgui.tree_pop()
         imgui.end()
-
-    def _place(hw: float, hh: float) -> InvertibleFunction:
-        """Centre -> framebuffer bottom-left origin (offset by half-extents)."""
-        return translate(b=Vector(hw, hh, 0.0))
-
-    def _epilogue_ndc_to_fb(t: float) -> InvertibleFunction:
-        """The epilogue's NDC -> framebuffer transform (the viewport map).
-
-        Scale the NDC square out to the prism by the half-extents, then
-        translate to the bottom-left origin -- two phases, animated LINEARLY.
-        Used for BOTH the grid and the scene, so they follow one curve and
-        stay coincident.
-
-        We build the NDC->framebuffer scale directly
-        (``scale_non_uniform(hw, hh, 1)`` -- the half-extents) rather than
-        ``inverse(_warp).at(t)`` on purpose: gacalc's
-        ``inverse(f).at(t) == inverse(f.at(t))`` is a RECIPROCAL curve (an
-        ease-in), which is asymmetric with the linear forward prologue.
-        Linear matches the prologue and reads as the plain
-        scale-then-translate viewport transform.  (Still gacalc + realized
-        via ``to_matrix`` at the GL boundary; ``inverse()`` is used
-        elsewhere -- the center-on frame.)
-        """
-        hw: float = state["fb_w"] / 2.0
-        hh: float = state["fb_h"] / 2.0
-        epi: float = PROLOGUE_DUR + DEMO_DUR
-        r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
-        r_trans: float = cayleyscene.interp(
-            t,
-            epi + EPILOGUE_WARP,
-            EPILOGUE_TRANSLATE,
-        )
-        return compose(
-            [
-                _place(hw, hh).at(r_trans),
-                scale_non_uniform(hw, hh, 1.0).at(r_scale),
-            ]
-        )
 
     def _warp(hw: float, hh: float) -> InvertibleFunction:
         """Centred prism -> NDC square: the aspect scale (x/hw, y/hh)."""
@@ -732,7 +1437,7 @@ def frame(w: int, h: int) -> None:
             )
             return cayleyscene.to_matrix(f), True
         # epi: the time the epilogue starts
-        if t >= PROLOGUE_DUR + DEMO_DUR:
+        if t >= epilogue_start():
             # Reverse the viewport transform onto the grid: _warp puts the
             # (prism) mesh at NDC, then the SAME ndc->framebuffer transform
             # the scene uses is applied, so the grid outline and squashed
@@ -765,17 +1470,25 @@ def frame(w: int, h: int) -> None:
         ``None`` outside the epilogue.
         """
         # epi: the time the epilogue starts
-        if t < PROLOGUE_DUR + DEMO_DUR:
+        if t < epilogue_start():
             return None
         return cayleyscene.to_matrix(_epilogue_ndc_to_fb(t))
 
     if not state["paused"]:
-        state["time"] = min(TOTAL_DUR, state["time"] + state["speed"] / 60.0)
-    t: float = state["time"]
+        state["time"] = min(
+            total_duration(),
+            state["time"] + state["speed"] / 60.0,
+        )
+    update_raster()
+    if state["show_fb"] and state["time"] >= RASTER_START:
+        framebuffer_window()
+    # the clock, or the end of its step when the steps are discrete
+    t: float = steps.shown_time()
     # The existing demo is driven by demo-local time; the prologue plays before
     # it (demo frozen at 0) and the epilogue after it (frozen at its end).
     demo_t: float = max(0.0, min(DEMO_DUR, t - PROLOGUE_DUR))
-    graph_panel(t)
+    graph_panel(steps.panel_time())
+    steps.window(labels.options)
 
     # Drive the perspective squash from the timeline, not hardcoded shader
     # times: one progress value per squash step (Animation.gpu_progress) ->
@@ -795,6 +1508,15 @@ def frame(w: int, h: int) -> None:
         if p is not None and p.u_squash != -1:
             GL.glUseProgram(p.program)
             GL.glUniform4f(p.u_squash, sx, sy, tz, sc)
+    # the frustum that squashes the placed meshes (see MESH_FOV_LOCATION)
+    fr: cayley_gl.Frustum | None = standard_objects.frustum
+    assert fr is not None  # this scene always has a perspective frustum
+    p = standard_objects.triangle_pipeline
+    GL.glUseProgram(p.program)
+    GL.glUniform1f(MESH_FOV_LOCATION, fr.field_of_view)
+    GL.glUniform1f(p.u_aspect, fr.aspect_ratio)
+    GL.glUniform1f(p.u_near, fr.near_z)
+    GL.glUniform1f(p.u_far, fr.far_z)
 
     state["mouse"] = cayley_gl.orbit_input(
         window,
@@ -908,6 +1630,15 @@ def frame(w: int, h: int) -> None:
         GL.glClear(GL.GL_DEPTH_BUFFER_BIT)
         draw_grid(grid_m)
 
+    # test: the fragment test to show, if the rasterizing phase has begun
+    # and the scene is still in NDC
+    test: FragmentTest | None = shown_test()
+    if test is not None and t < epilogue_start():
+        draw_test(test)
+
+    if steps.enabled:
+        labels.draw(demo_t)
+
 
 # The event loop.  The key callback goes in after cayley_gl.setup created the
 # GlfwRenderer, so it replaces imgui's key handling.  The menubar is drawn
@@ -920,4 +1651,5 @@ while not glfw.window_should_close(window):
     w, h = cayley_gl.clear_viewport(window)
     frame(w, h)
     cayley_gl.end_frame(window, impl)
+labels.close()
 cayley_gl.shutdown()

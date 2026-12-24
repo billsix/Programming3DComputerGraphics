@@ -30,6 +30,13 @@ from gacalc.gl import matrix_stack as ms
 from gacalc.transforms import translate
 
 from programming3dcomputergraphics.mathutils import rotate_z
+from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
+    StepControls,
+)
+from programming3dcomputergraphics.mvpvisualization.vertexlabels import (
+    VertexLabels,
+)
+from programming3dcomputergraphics.util.stepping import timeline_steps
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -140,6 +147,11 @@ state: dict[str, typing.Any] = {
     "mouse": None,
 }
 win_state: cayley_gl.WindowState = cayley_gl.WindowState()
+steps: StepControls = StepControls(
+    state,
+    lambda: timeline_steps(animation.timeline),
+)
+labels: VertexLabels = VertexLabels(animation, DRAW)
 
 
 def _toggle_pause() -> None:
@@ -172,6 +184,7 @@ def imgui_menubar() -> None:
             selected=state["paused"],
         )
         cayley_gl.menu_action("Restart", "R", _restart)
+        steps.menu()
         _, state["speed"] = imgui.slider_float(
             "Sim Speed",
             state["speed"],
@@ -226,6 +239,9 @@ def on_key(
         _restart()
     elif key == glfw.KEY_G:
         _toggle_graph()
+    else:
+        steps.on_key(key)
+        labels.on_key(key)
 
 
 def frame(w: int, h: int) -> None:
@@ -255,8 +271,10 @@ def frame(w: int, h: int) -> None:
             animation.timeline.duration,
             state["time"] + state["speed"] / 60.0,
         )
-    t: float = state["time"]
-    graph_panel(t)
+    # the clock, or the end of its step when the steps are discrete
+    t: float = steps.shown_time()
+    graph_panel(steps.panel_time())
+    steps.window(labels.options)
 
     # --- input + view ---
     state["mouse"] = cayley_gl.orbit_input(
@@ -286,6 +304,9 @@ def frame(w: int, h: int) -> None:
             ms.set_current_matrix(ms.MatrixStack.model, m)
             standard_objects.draw_mesh(mesh)
 
+    if steps.enabled:
+        labels.draw(t)
+
 
 # The event loop.  The key callback goes in after cayley_gl.setup created the
 # GlfwRenderer, so it replaces imgui's key handling.  The menubar is drawn
@@ -298,4 +319,5 @@ while not glfw.window_should_close(window):
     w, h = cayley_gl.clear_viewport(window)
     frame(w, h)
     cayley_gl.end_frame(window, impl)
+labels.close()
 cayley_gl.shutdown()

@@ -110,6 +110,16 @@ each demo file keeps only its pipeline creation, `draw_*` functions, and main lo
 by path
 (`python src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py`).
 
+**Discrete steps and vertex values.** The six demos with a timeline can show each
+transformation fully applied, with nothing in between (`T`, then Right and Left). The
+clock is unchanged; `StepControls.shown_time()` snaps the time that is drawn to the end
+of its step. In that mode TeX labels give each corner's coordinates in every space it
+has been taken to (`V`). The shared parts are `mvpvisualization/stepcontrols.py` and
+`vertexlabels.py`; their GL-free halves, with the doctests, are `util/stepping.py` and
+`util/vertexvalues.py`. A new demo builds a `StepControls` and a `VertexLabels`, draws
+at `shown_time()`, and passes `VertexLabels` a `Stage` for each space after world space,
+which must place a position exactly as the demo's shader does.
+
 ### `graphingcalculator/` — standalone function graphers
 
 Two run-by-path programs that plot first-class Python functions graphing-calculator
@@ -254,6 +264,7 @@ here.)
 | Interactive pipeline / coordinate-system visualizations | `src/programming3dcomputergraphics/mvpvisualization/` (shared setup in `gacalc.gl._pipeline`, GL toolkit in `gacalc.gl.cayley_gl`) |
 | Graphing-calculator programs (`f(x)`, `f(x,y)` surface) | `src/programming3dcomputergraphics/graphingcalculator/grapher{2,3}d.py` (runners over `gacalc.gl.grapher{2,3}d`) |
 | The software rasterizer & 2D orientation predicates | `src/programming3dcomputergraphics/framebuffer/softwarerendering.py` |
+| The per-fragment inside-triangle tests the perspective demo shows | `src/programming3dcomputergraphics/framebuffer/fragmenttests.py` |
 | Cayley-graph data structure / path routing (no GL) | `gacalc.cayley.cayleygraph` (`gacalc.cayley.cayleyscene` for scene→render) |
 | Shared demo helpers (axes, windowing, clipping, camera, colors, shading) | `src/programming3dcomputergraphics/util/` |
 | Notebook generation / static book figures | `src/programming3dcomputergraphics/notebooksrc/` (jupytext); ePiX figures in `book/figures/epix/` (rendered by `tools/render_epix_figures.py`) |
