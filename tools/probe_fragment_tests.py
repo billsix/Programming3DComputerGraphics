@@ -9,11 +9,13 @@ below sees a drawn frame.  It checks:
 * the CPU projection against the shader: the same view is drawn once from the
   demo's meshes and once from ``Projection.to_ndc``'s vertices, and the
   two silhouettes must agree;
+* the pixels and depths against OpenGL: the scene is drawn by OpenGL, with its
+  own depth test, into a viewport of the framebuffer's size;
 * the clock: which tests count as finished at each time, stepping included;
 * the framebuffer window's buttons and pixels, by clicking them.
 
-Usage: ``probe_raster.py OUTPUT_DIRECTORY`` (screenshots go there).  Run it with
-``run_probe.sh``.
+Usage: ``probe_fragment_tests.py OUTPUT_DIRECTORY`` (screenshots go there).  Run it with
+``probe_fragment_tests.sh``.
 """
 
 import pathlib
@@ -36,7 +38,7 @@ from PIL import Image
 
 OUT: pathlib.Path = pathlib.Path(sys.argv[1])
 DEMO: pathlib.Path = (
-    pathlib.Path(__file__).resolve().parents[3]
+    pathlib.Path(__file__).resolve().parents[1]
     / "src/programming3dcomputergraphics/mvpvisualization"
     / "modelviewperspectiveprojection.py"
 )

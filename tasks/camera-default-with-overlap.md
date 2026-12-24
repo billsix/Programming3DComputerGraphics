@@ -1,14 +1,10 @@
 # Choose a default camera that makes two objects overlap
 
-**Status:** built 2026-12-24 — waiting for the maintainer's look
-
-**Priority:** 6
-
-**Difficulty:** 3
+**Status:** done 2026-12-24; the maintainer ran it and said it looked fine
 
 **Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
 
-**Next:** `tasks/fragment-depth-test-visualization.md`
+**Next:** `tasks/archive/2026/12/24/fragment-depth-test-visualization.md`
 
 ## The request
 
@@ -30,7 +26,7 @@ The perspective demo's camera starts at (-14, 3.5, 5.5), turned -60 degrees abou
 The square is behind paddle1 and is drawn after it, so without a depth test the square
 is painted over the paddle in those 3 fragments, which is visibly wrong.
 
-## Decisions (the agent's; the maintainer has not seen them yet)
+## Decisions (the agent's, accepted by the maintainer)
 
 1. **This camera, over (-11, 3.5, 5.5) turned -35 and -20**, which shares 3 fragments
    too and turns less, but cuts paddle1 off at the frame and has paddle2 at its edge.
@@ -47,4 +43,5 @@ is painted over the paddle in those 3 fragments, which is visibly wrong.
 `tasks/adhoc/camera-default-with-overlap/search_cameras.py` counted the fragments
 covered and shared for a grid of positions and angles, then in smaller steps around the
 best. `render_camera.py` beside it drew the two finalists in the demo itself, and its
-counts, from the demo's own tests, agreed with the search's.
+counts, from the demo's own tests, agreed with the search's. Both were removed when this
+was archived and are in the git history.

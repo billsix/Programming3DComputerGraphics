@@ -108,9 +108,9 @@ holds the calculation, without OpenGL, and reuses the predicates above.
   coordinates and samples at whole numbers. An NDC area is the pixel area times
   `4 / (width * height)`, so the signs are the same in either space.
 - **`Projection.to_ndc` repeats the shader's projection on the CPU**, since the
-  projected vertices never leave the GPU. `probe_raster.py` in
-  `tasks/adhoc/fragment-depth-test-visualization/` compares the two by drawing both; run
-  it after changing either.
+  projected vertices never leave the GPU. `tools/probe_fragment_tests.sh` compares the
+  two by drawing both, and the pixels and depths with OpenGL's own; run it after
+  changing either.
 - **What is lit is worked out from the demo's clock** (`Raster.finished`), so restart,
   the graph panel's jump buttons and a negative Sim Speed need no code of their own.
 
