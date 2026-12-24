@@ -473,12 +473,13 @@ def update_raster() -> None:
     state["selected_pixel"] = None
 
 
+def walk_end() -> float:
+    """The time at which the last fragment test is over."""
+    return RASTER_START + len(raster.tests) / state["tests_per_second"]
+
+
 def total_duration() -> float:
-    return (
-        RASTER_START
-        + len(raster.tests) / state["tests_per_second"]
-        + RASTER_HOLD
-    )
+    return walk_end() + RASTER_HOLD
 
 
 def _toggle_pause() -> None:
@@ -771,10 +772,7 @@ def shown_test() -> FragmentTest | None:
             None,
         )
     # Once the clock is past the last test there is no test being done.
-    if (
-        state["time"] - RASTER_START
-        >= len(raster.tests) / state["tests_per_second"]
-    ):
+    if state["time"] >= walk_end():
         return None
     return raster.tests[finished - 1]
 
@@ -786,6 +784,7 @@ def framebuffer_window() -> None:
         def step(tests: int) -> None:
             """Pause, and move the clock by whole tests."""
             state["paused"] = True
+            state["selected_pixel"] = None
             # position: the test the clock is at, or one past the last test
             position: int = min(
                 len(raster.tests),
@@ -799,8 +798,34 @@ def framebuffer_window() -> None:
                 / state["tests_per_second"]
             )
 
-        if imgui.button("Resume" if state["paused"] else "Pause"):
-            _toggle_pause()
+        def play() -> None:
+            """Make the tests move, whatever had stopped them."""
+            state["paused"] = False
+            state["selected_pixel"] = None
+            if stopped:
+                state["speed"] = 1.0
+            if over:
+                state["time"] = RASTER_START
+                # backwards from the first test would leave this phase
+                state["speed"] = abs(state["speed"])
+
+        over: bool = state["time"] >= walk_end()
+        # a Sim Speed this close to 0 looks the same as a pause
+        stopped: bool = abs(state["speed"]) < 0.05
+        status: str = "Playing"
+        label: str = "Pause"
+        if over:
+            status, label = "Finished", "Replay"
+        elif state["paused"]:
+            status, label = "Paused", "Resume"
+        elif stopped:
+            status, label = "Stopped (Sim Speed is 0)", "Resume"
+        # "###" keeps one widget ID while the label changes
+        if imgui.button(f"{label}###play", imgui.ImVec2(64.0, 0.0)):
+            if label == "Pause":
+                _toggle_pause()
+            else:
+                play()
         imgui.same_line()
         if imgui.button("< Test"):
             step(-1)
@@ -810,6 +835,7 @@ def framebuffer_window() -> None:
         imgui.same_line()
         if imgui.button("Finish"):
             state["time"] = total_duration()
+        imgui.text(f"{status}: {finished} of {len(raster.tests)} tests")
         old_rate: float = state["tests_per_second"]
         imgui.set_next_item_width(200.0)
         changed: bool
@@ -953,7 +979,6 @@ def framebuffer_window() -> None:
     state["show_fb"] = imgui.begin("Framebuffer", True)[1]
     finished: int = raster.finished()
     controls_row()
-    imgui.text(f"{finished} of {len(raster.tests)} tests")
     for name in raster.skipped:
         imgui.text(f"{name} is skipped: part of it is behind the camera")
     # lit: the triangle whose color each pixel holds (a later one overwrites)

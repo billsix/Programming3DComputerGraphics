@@ -1,6 +1,6 @@
 # Show the inside-triangle test per fragment, in the perspective visualization
 
-**Status:** reopened 2026-12-24 — built; Resume can do nothing, fix needs go-ahead
+**Status:** built 2026-12-24
 
 **Started:** 2026-09-17; declined 2026-12-01; reopened with a new target 2026-12-24
 (William Emerison Six <billsix@gmail.com>)
@@ -43,34 +43,16 @@ the "fragment" light up with that color"*, using the wedge product.
 
 The design is in `tasks/reference/notable-subsystems.md`, section 1.
 
-## Open: Resume can appear to do nothing
+## Resume looked dead in three states (fixed 2026-12-24)
 
-Reported 2026-12-24 (William Emerison Six <billsix@gmail.com>): *"when I pause, I can
-hit forward or back one, and it looks good, but resume doesn't seem to make it go again.
-maybe I paused the simulation"*.
+Reported by the maintainer: after a pause, stepping worked and Resume did nothing. There
+was one paused flag, and Resume always cleared it, but nothing appeared to move when Sim
+Speed was 0, when the tests were finished, or while a pixel was selected.
 
-Clicking the real buttons in the headless probe, Resume restarted the clock after every
-pause and step. There is one paused flag, shared by the window's button, Playback >
-Pause and the space bar, so there is no second pause to be stuck in. Three states make
-Resume look dead:
-
-1. **Sim Speed is 0** (Playback menu). Stepping sets the clock directly and works;
-   Resume clears the flag and the clock advances by 0. This matches the report exactly.
-   The window does not mention Sim Speed.
-2. **The tests are finished, or nearly.** At the end the button still says "Pause" and
-   has nothing left to play. After stepping back a few tests, Resume plays them in a
-   fraction of a second.
-3. **A pixel is selected.** The numbers and the drawing stay on that pixel while the
-   clock runs; only the test count and newly lit pixels change.
-
-Proposed fix, in `framebuffer_window`:
-
-- One button with three states: Pause while playing, Resume when paused or when Sim
-  Speed is 0 (it then sets the speed to 1), and Replay when the tests are finished (it
-  goes back to the first test).
-- Resume, Replay and the step buttons clear the selected pixel.
-- A line saying which state it is: playing, paused or finished.
-- Add these clicks to `probe_raster.py`, which tested stepping but never Resume.
+The button now says Pause, Resume or Replay. Resume sets a Sim Speed of 0 back to 1,
+Replay goes back to the first test, and both, like the step buttons, clear the selected
+pixel. A line says whether the tests are playing, paused, stopped or finished. The probe
+clicks the button in each of those states.
 
 ## An older bug, fixed on the way
 

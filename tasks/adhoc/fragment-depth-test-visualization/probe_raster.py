@@ -232,17 +232,51 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield from click(left + 8 + 23 * 5.5, 168 + 23 * 5.5)
     check("clicking it again clears it", state["selected_pixel"] is None)
     state["time"] = start + 10.0 / state["tests_per_second"]
-    yield from click(left + 150, 81)
+    yield from click(left + 160, 81)
     check("Test > steps one", g["raster"].finished() == 12)
-    yield from click(left + 95, 81)
-    yield from click(left + 95, 81)
+    yield from click(left + 105, 81)
+    yield from click(left + 105, 81)
     check("< Test steps back", g["raster"].finished() == 10)
     state["time"] = g["total_duration"]()
-    yield from click(left + 95, 81)
+    yield from click(left + 105, 81)
     check(
         "< Test from the end shows the last test",
         g["shown_test"]() is tests[-1],
     )
+
+    # the play button, in every state that used to look stuck
+    def plays(name: str, expect: str) -> Iterator[None]:
+        yield from click(left + 40, 81)
+        before: float = state["time"]
+        for _ in range(10):
+            yield
+        moved: bool = state["time"] > before
+        check(f"{name}: {expect}", moved == (expect == "plays"))
+
+    state["paused"] = False
+    state["time"] = start + 1.0
+    yield from plays("Pause", "stops")
+    yield from click(left + 160, 81)
+    yield from click(left + 105, 81)
+    yield from plays("Resume after stepping", "plays")
+    state["speed"] = 0.0
+    yield from plays("Resume with Sim Speed 0", "plays")
+    state["paused"] = True
+    state["speed"] = 0.0
+    yield from plays("Resume, paused and Sim Speed 0", "plays")
+    state["paused"] = True
+    state["selected_pixel"] = (5, 4)
+    yield from plays("Resume with a pixel selected", "plays")
+    check("Resume follows the tests again", state["selected_pixel"] is None)
+    for paused in (False, True):
+        state["paused"] = paused
+        state["time"] = g["total_duration"]()
+        yield
+        yield from plays(f"Replay, paused={paused}", "plays")
+        check("Replay starts over", state["time"] < start + 2.0)
+    state["paused"] = True
+    state["time"] = g["total_duration"]()
+    yield
 
     # the option, the camera and the size each redo the tests
     state["bounding_box_only"] = True
@@ -313,6 +347,8 @@ real_new_frame: typing.Callable[[], None] = imgui.new_frame
 
 
 def new_frame() -> None:
+    # neither read nor write the layout the demo's user saved in imgui.ini
+    imgui.get_io().set_ini_filename("")
     if events:
         x: float
         y: float
