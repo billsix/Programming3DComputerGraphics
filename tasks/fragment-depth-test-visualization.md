@@ -33,6 +33,7 @@ and why the nearer one won.
 - With the default camera no fragment is covered by two objects, and that camera stays
   (decision 2 of the inside-triangle task). To see the depth test decide something, the
   viewer moves the camera until two objects overlap.
+- `tasks/camera-default-with-overlap.md` looks for a default camera that has an overlap.
 
 ## Decision (William Emerison Six <billsix@gmail.com>, 2026-12-24)
 
