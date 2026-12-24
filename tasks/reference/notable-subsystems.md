@@ -114,8 +114,6 @@ holds the calculation, without OpenGL, and reuses the predicates above.
 - **What is lit is worked out from the demo's clock** (`Raster.finished`), so restart,
   the graph panel's jump buttons and a negative Sim Speed need no code of their own.
 
-______________________________________________________________________
-
 **Depth.** A fragment's depth is its triangle's z in NDC, interpolated with the wedge
 products of the inside test as weights (`fragment_depth`): each vertex is weighted by
 the edge opposite it. `depth_tests` then runs the depth test in drawing order. The near
@@ -124,6 +122,8 @@ one, and the buffer is cleared to -1; OpenGL's defaults are the other way round.
 the test off passes every fragment and stores nothing, as OpenGL does. The demo keeps
 both results, so its switch does not restart the tests. The demo starts with a camera
 from which paddle1 hides part of the square, which is drawn after it.
+
+______________________________________________________________________
 
 ## 2. The Cayley-graph engine — `gacalc.cayley` + `gacalc.gl.cayley_gl`
 
