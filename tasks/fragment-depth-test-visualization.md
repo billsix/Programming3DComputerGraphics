@@ -1,6 +1,6 @@
 # Show fragment depth and the depth test, in the perspective visualization
 
-**Status:** proposed — needs go-ahead
+**Status:** built 2026-12-24 — waiting for the maintainer's look
 
 **Priority:** 6
 
@@ -31,32 +31,38 @@ and why the nearer one won.
 - The demo's projection divides x and y by z but maps z linearly, unlike a standard
   perspective matrix. Interpolating z this way matches the flat triangles the demo
   draws; it is not the exact depth of the original surface.
-- With the default camera no fragment is covered by two objects, and that camera stays
-  (decision 2 of the inside-triangle task). To see the depth test decide something, the
-  viewer moves the camera until two objects overlap.
-- `tasks/camera-default-with-overlap.md` looks for a default camera that has an overlap.
+- The demo starts with a camera from which paddle1 hides part of the square
+  (`tasks/camera-default-with-overlap.md`).
 
 ## Decision (William Emerison Six <billsix@gmail.com>, 2026-12-24)
 
 **Depth is shown by selecting a pixel** in the framebuffer window. This came with the
 answer about the camera: *"when a user selects the pixel, they can see the depth"*.
 
-## Where the code is
+## Decisions (the agent's; the maintainer has not seen them yet)
 
-- `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`: `Projection.to_ndc`
-  already returns the depth as z, but `Triangle` keeps only x and y, so the depths have
-  to be carried through.
-- `framebuffer_window` in `modelviewperspectiveprojection.py` has the pixel selection
-  and a row for each triangle, which is where the depths go.
-- `tasks/adhoc/fragment-depth-test-visualization/run_probe.sh` drives the phase
-  headlessly, clicks included, and saves screenshots. Extend it for this task and
-  `git rm` it when this task is archived.
+1. **Selecting a pixel lists each triangle's comparison**, for example "inside, 0.664
+   \<= 0.854, hidden". The test being shown prints its depth and its comparison too.
+2. **The depth test is on by default**, with a switch in the window. Switching it does
+   not restart the tests, so the same pixels can be compared both ways.
+3. **The window shows the color buffer or the depth buffer.** The depths are close
+   together, so the grays are spread over the stored ones: nearest white, farthest dark,
+   and black where nothing was stored.
+4. **In the scene, a line goes from the fragment, on the front of the NDC cube, back to
+   a cross on its triangle** at the fragment's depth. It shows best from the side, not
+   after "Face NDC".
+5. **A fragment at the same depth as the stored one fails**, as with OpenGL's default
+   `GL_LESS`.
 
-## Design notes (the agent's proposals)
+## Built
 
-- For the selected pixel, list each triangle that hit it, in drawing order: its depth,
-  the depth stored at that moment, and whether it passed.
-- Add a switch in the window between the color buffer and the depth buffer drawn in
-  gray, so the depth of all pixels can be seen at once.
-- Add an option to turn the depth test off, so the viewer can see the last triangle
-  drawn win instead of the nearest.
+`fragment_depth` and `depth_tests`, with doctests, in
+`src/programming3dcomputergraphics/framebuffer/fragmenttests.py`, and the window and the
+line in `modelviewperspectiveprojection.py`. The explanation is in
+`tasks/reference/notable-subsystems.md`, section 1.
+
+**Checked** with `tasks/adhoc/fragment-depth-test-visualization/run_probe.sh`: the scene
+was also drawn by OpenGL, with its own depth test, into a viewport of the framebuffer's
+size. The covered pixels, the colors and the depths (within 1e-5) were the same for the
+default camera, a moved camera, a wider field of view and 40x40, with the test on and
+off.

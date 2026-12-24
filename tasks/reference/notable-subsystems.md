@@ -116,6 +116,15 @@ holds the calculation, without OpenGL, and reuses the predicates above.
 
 ______________________________________________________________________
 
+**Depth.** A fragment's depth is its triangle's z in NDC, interpolated with the wedge
+products of the inside test as weights (`fragment_depth`): each vertex is weighted by
+the edge opposite it. `depth_tests` then runs the depth test in drawing order. The near
+plane is z = 1 here, so a fragment passes when its depth is **greater** than the stored
+one, and the buffer is cleared to -1; OpenGL's defaults are the other way round. Turning
+the test off passes every fragment and stores nothing, as OpenGL does. The demo keeps
+both results, so its switch does not restart the tests. The demo starts with a camera
+from which paddle1 hides part of the square, which is drawn after it.
+
 ## 2. The Cayley-graph engine — `gacalc.cayley` + `gacalc.gl.cayley_gl`
 
 **Lives in gacalc since 0.1.1** (github.com/billsix/geometricalgebra:
