@@ -14,8 +14,8 @@ below sees a drawn frame.  It checks:
 * the clock: which tests count as finished at each time, stepping included;
 * the framebuffer window's buttons and pixels, by clicking them.
 
-Usage: ``probe_fragment_tests.py OUTPUT_DIRECTORY`` (screenshots go there).  Run it with
-``probe_fragment_tests.sh``.
+Usage: ``probe_fragment_tests.py OUTPUT_DIRECTORY`` (screenshots go there).
+Run it with ``probe_fragment_tests.sh``.
 """
 
 import pathlib
