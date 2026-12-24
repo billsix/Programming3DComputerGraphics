@@ -8,7 +8,7 @@
 
 **Created:** 2026-12-24 (William Emerison Six <billsix@gmail.com>)
 
-**Depends on:** `tasks/framebuffer-software-rasterizer-clockwise.md`
+**Depends on:** `tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`
 
 **Related:** `tasks/fragment-depth-test-visualization.md`
 
