@@ -1,6 +1,6 @@
 # Show the inside-triangle test per fragment, in the perspective visualization
 
-**Status:** reopened 2026-12-24 — not started, waiting on the open questions
+**Status:** reopened 2026-12-24 — questions answered, needs go-ahead to implement
 
 **Priority:** 5
 
@@ -15,9 +15,10 @@
 
 At the end of the interactive perspective demo, once the scene has been warped onto the
 framebuffer's pixel grid, go through the triangles one at a time and the fragments one
-at a time, show the wedge-product calculation that decides whether the fragment is
-inside the triangle, and light the fragment in the triangle's color when it passes. Done
-= every triangle has been rasterized on screen this way, with the calculation visible.
+at a time, and show the wedge-product calculation that decides whether the fragment is
+inside the triangle. An imgui window shows the framebuffer, and a pixel in it lights up
+in the triangle's color when the test passes. Done = every triangle has been rasterized
+this way, with the calculation visible, and selecting a pixel shows its calculation.
 
 ## Context
 
@@ -65,19 +66,47 @@ the coordinate system the test needs, so the new phase starts there.
 - The scene is six triangles: two each for paddle1, square and paddle2.
 - `softwarerendering.py` tests whole-number coordinates. In the demo's grid a pixel is a
   unit cell, so its sample point is the cell's centre, `(x + 0.5, y + 0.5)`.
-- **The default camera is a poor view for this.** Calculated 2026-12-24 outside the demo
-  (not checked against a running window), at 20x10: paddle1 covers 13 fragments, the
-  square 1, and paddle2 none (it is off screen). No fragment is covered by two objects.
+- **The default camera shows few hits.** Calculated 2026-12-24 outside the demo (not
+  checked against a running window), at 20x10: paddle1 covers 13 fragments, the square
+  1, and paddle2 none (it is off screen). No fragment is covered by two objects. The
+  camera stays as it is (decision 2); the demo's Camera menu and W/S/A/D already move
+  it.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-24)
 
-1. Is the target `modelviewperspectiveprojection.py`, as a new phase after its last
-   step? (Recommend: yes.)
-2. May the demo's default camera change, so all three objects cover a useful number of
-   fragments and the square overlaps a paddle? (Recommend: yes; the depth task needs the
-   overlap.)
-3. Should the calculation be both drawn (the edge vector, the vector to the fragment,
-   the parallelogram colored by sign) and printed as numbers in a panel? (Recommend:
-   both.)
-4. Should the walk visit only each triangle's bounding box, as `draw_filled_triangle`
-   does, instead of all 200 fragments per triangle? (Recommend: bounding box.)
+1. **Where:** `modelviewperspectiveprojection.py`, as a new phase after its last step.
+2. **The default camera does not change.** Instead, an imgui window shows the
+   framebuffer, its pixels lighting up on each hit. Selecting a pixel shows its details;
+   its depth is added by `tasks/fragment-depth-test-visualization.md`.
+3. **The calculation is drawn and printed.** The maintainer left this to the agent,
+   given the other answers. Drawn on the 3D pixel grid: the edge, the vector to the
+   fragment, and their parallelogram colored by sign. Printed in the framebuffer window:
+   the three `e_12` coefficients and the result, for the fragment being tested or the
+   selected pixel.
+4. **All fragments are tested by default.** An option in an imgui window limits the walk
+   to each triangle's bounding box.
+
+## Design notes (the agent's proposals)
+
+- **Derive what is lit from the time, not from stored progress.** Restart, the graph
+  panel's jump buttons and a negative Sim Speed all move the clock, so the lit pixels
+  should be a function of how many tests have finished by time `t`.
+- **`TOTAL_DUR` stops being a constant.** The number of tests depends on the pixel
+  dimensions and the bounding-box option: 1,200 at the default 20x10 (200 fragments for
+  each of six triangles), and 9,600 at the 40x40 maximum. The window needs a
+  tests-per-second setting and a way to step one test at a time.
+- **Compute the results when an input changes** (camera, frustum, pixel dimensions), not
+  every frame, and restart the phase then, since its earlier results no longer apply.
+- **Draw the framebuffer window as one widget**: one invisible button with the pixels
+  painted over it, and the selected pixel found from the mouse position. That avoids an
+  imgui ID per pixel.
+- **Reuse `is_counter_clockwise` and `is_clockwise`** from `softwarerendering.py`, so
+  the demo and the notebook share one test.
+- **Write the vertex projection and the test walk as functions without GL**, with
+  doctests. The demo file opens a window when run and exits when imported, so they need
+  a module of their own. Check the projected vertices against what the shader draws.
+- **Colors:** a later triangle overwrites an earlier one where both hit. That is correct
+  until the depth task adds the test.
+- **Moving the camera can put a vertex behind it.** The demo does no clipping, and the
+  divide by z then gives a meaningless position. Skip such a triangle and say so in the
+  window.
