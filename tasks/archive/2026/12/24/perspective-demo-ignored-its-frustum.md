@@ -32,8 +32,8 @@ the fix there, after which this workaround can go.
 
 ## Verification
 
-`tasks/adhoc/fragment-depth-test-visualization/probe_raster.py` drew the scene once
-through the shader and once from vertices projected on the CPU, and compared the
-silhouettes. At 20x10, 89,288 pixels differed before the fix and 0 after. They also
-matched for a moved camera, a 70 degree field of view, and a 40x40 framebuffer, which
-has an aspect ratio of 1 and had matched before the fix as well.
+`tools/probe_fragment_tests.py` drew the scene once through the shader and once from
+vertices projected on the CPU, and compared the silhouettes. At 20x10, 89,288 pixels
+differed before the fix and 0 after. They also matched for a moved camera, a 70 degree
+field of view, and a 40x40 framebuffer, which has an aspect ratio of 1 and had matched
+before the fix as well.

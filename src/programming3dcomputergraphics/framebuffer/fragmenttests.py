@@ -367,3 +367,134 @@ def wedge_tests(
         for y in pixels([float(v.coeff_e_2) for v in triangle], height)
         for x in pixels([float(v.coeff_e_1) for v in triangle], width)
     ]
+
+
+# What every pixel of the depth buffer is cleared to: the far plane.  The near
+# plane is z = 1 in this NDC, so the nearer of two fragments has the larger z.
+CLEARED_DEPTH: float = -1.0
+
+
+def fragment_depth(
+    test: FragmentTest,
+    vertex_depths: tuple[float, float, float],
+) -> float:
+    """The depth of a fragment, from the depths of its triangle's vertices.
+
+    Each vertex's weight is the wedge product of the edge opposite it, over the
+    sum of the three: the wedge products of the inside test are reused.
+
+    Args:
+        test: the fragment's test, which found it inside the triangle.
+        vertex_depths: z in NDC of the triangle's vertices, in order.
+
+    Returns:
+        float: z in NDC of the triangle at the fragment's center.
+
+    Example:
+        A triangle whose depth is the same as its x:
+
+        >>> from gacalc.g2 import Vector
+        >>> triangle: Triangle = (
+        ...     Vector(-1.0, -1.0),
+        ...     Vector(1.0, -1.0),
+        ...     Vector(-1.0, 1.0),
+        ... )
+        >>> t: FragmentTest = wedge_test(0, triangle, 1, 0, 4, 4)
+        >>> fragment_depth(t, (-1.0, 1.0, -1.0))
+        -0.25
+        >>> float(pixel_center(1, 0, 4, 4).coeff_e_1)
+        -0.25
+    """
+    edge1: float
+    edge2: float
+    edge3: float
+    edge1, edge2, edge3 = (edge.signed_area for edge in test.edges)
+    z1: float
+    z2: float
+    z3: float
+    z1, z2, z3 = vertex_depths
+    # the first edge joins the first two vertices, so it is opposite the third
+    return (edge2 * z1 + edge3 * z2 + edge1 * z3) / (edge1 + edge2 + edge3)
+
+
+@dataclasses.dataclass(frozen=True)
+class DepthTest:
+    """The depth test of one fragment that is inside a triangle.
+
+    Attributes:
+        index: the fragment's place in the list of inside tests.
+        fragment: the inside test.
+        depth: the fragment's depth.
+        stored: the depth buffer's value when the fragment was tested.
+        passed: whether the pixel takes the fragment's color.
+    """
+
+    index: int
+    fragment: FragmentTest
+    depth: float
+    stored: float
+    passed: bool
+
+
+def depth_tests(
+    tests: Sequence[FragmentTest],
+    vertex_depths: Sequence[tuple[float, float, float]],
+    *,
+    enabled: bool = True,
+) -> list[DepthTest]:
+    """Run the depth test on the fragments inside triangles, in drawing order.
+
+    A fragment passes if it is nearer than the depth stored for its pixel, and
+    then its depth is stored.  As in OpenGL, turning the test off passes every
+    fragment and stores nothing.
+
+    Args:
+        tests: the inside tests, in drawing order.
+        vertex_depths: for each triangle, the depths of its vertices.
+        enabled: whether the depth test is on.
+
+    Returns:
+        list[DepthTest]: one entry for each fragment inside a triangle.
+
+    Example:
+        A near triangle is drawn, and then a far one over the same pixel:
+
+        >>> from gacalc.g2 import Vector
+        >>> triangle: Triangle = (
+        ...     Vector(-1.0, -1.0),
+        ...     Vector(1.0, -1.0),
+        ...     Vector(-1.0, 1.0),
+        ... )
+        >>> tests: list[FragmentTest] = wedge_tests([triangle, triangle], 1, 1)
+        >>> depths: list[tuple[float, float, float]] = [
+        ...     (0.5, 0.5, 0.5),
+        ...     (0.0, 0.0, 0.0),
+        ... ]
+        >>> [(d.depth, d.stored, d.passed) for d in depth_tests(tests, depths)]
+        [(0.5, -1.0, True), (0.0, 0.5, False)]
+
+        Without the depth test, the last one drawn wins:
+
+        >>> [d.passed for d in depth_tests(tests, depths, enabled=False)]
+        [True, True]
+    """
+    # buffer: the depth stored for each pixel that is no longer clear
+    buffer: dict[tuple[int, int], float] = {}
+    results: list[DepthTest] = []
+    for index, test in enumerate(tests):
+        if not test.inside:
+            continue
+        depth: float = fragment_depth(test, vertex_depths[test.triangle])
+        stored: float = buffer.get((test.x, test.y), CLEARED_DEPTH)
+        results.append(
+            DepthTest(
+                index=index,
+                fragment=test,
+                depth=depth,
+                stored=stored,
+                passed=not enabled or depth > stored,
+            )
+        )
+        if enabled and depth > stored:
+            buffer[test.x, test.y] = depth
+    return results

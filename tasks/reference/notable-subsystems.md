@@ -108,11 +108,20 @@ holds the calculation, without OpenGL, and reuses the predicates above.
   coordinates and samples at whole numbers. An NDC area is the pixel area times
   `4 / (width * height)`, so the signs are the same in either space.
 - **`Projection.to_ndc` repeats the shader's projection on the CPU**, since the
-  projected vertices never leave the GPU. `probe_raster.py` in
-  `tasks/adhoc/fragment-depth-test-visualization/` compares the two by drawing both; run
-  it after changing either.
+  projected vertices never leave the GPU. `tools/probe_fragment_tests.sh` compares the
+  two by drawing both, and the pixels and depths with OpenGL's own; run it after
+  changing either.
 - **What is lit is worked out from the demo's clock** (`Raster.finished`), so restart,
   the graph panel's jump buttons and a negative Sim Speed need no code of their own.
+
+**Depth.** A fragment's depth is its triangle's z in NDC, interpolated with the wedge
+products of the inside test as weights (`fragment_depth`): each vertex is weighted by
+the edge opposite it. `depth_tests` then runs the depth test in drawing order. The near
+plane is z = 1 here, so a fragment passes when its depth is **greater** than the stored
+one, and the buffer is cleared to -1; OpenGL's defaults are the other way round. Turning
+the test off passes every fragment and stores nothing, as OpenGL does. The demo keeps
+both results, so its switch does not restart the tests. The demo starts with a camera
+from which paddle1 hides part of the square, which is drawn after it.
 
 ______________________________________________________________________
 

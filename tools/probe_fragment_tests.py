@@ -9,11 +9,13 @@ below sees a drawn frame.  It checks:
 * the CPU projection against the shader: the same view is drawn once from the
   demo's meshes and once from ``Projection.to_ndc``'s vertices, and the
   two silhouettes must agree;
+* the pixels and depths against OpenGL: the scene is drawn by OpenGL, with its
+  own depth test, into a viewport of the framebuffer's size;
 * the clock: which tests count as finished at each time, stepping included;
 * the framebuffer window's buttons and pixels, by clicking them.
 
-Usage: ``probe_raster.py OUTPUT_DIRECTORY`` (screenshots go there).  Run it with
-``run_probe.sh``.
+Usage: ``probe_fragment_tests.py OUTPUT_DIRECTORY`` (screenshots go there).
+Run it with ``probe_fragment_tests.sh``.
 """
 
 import pathlib
@@ -36,7 +38,7 @@ from PIL import Image
 
 OUT: pathlib.Path = pathlib.Path(sys.argv[1])
 DEMO: pathlib.Path = (
-    pathlib.Path(__file__).resolve().parents[3]
+    pathlib.Path(__file__).resolve().parents[1]
     / "src/programming3dcomputergraphics/mvpvisualization"
     / "modelviewperspectiveprojection.py"
 )
@@ -131,6 +133,118 @@ def silhouettes(
     return shader, pixels(window).any(axis=2)
 
 
+def opengl_pixels(
+    g: dict[str, typing.Any],
+    depth_test: bool,
+) -> dict[tuple[int, int], tuple[tuple[int, int, int], float]]:
+    """The color and depth of each pixel, rasterized by OpenGL itself.
+
+    The scene, squashed to NDC by the demo's shader, is drawn into a viewport
+    of the demo's framebuffer size.  Only pixels an object covers are returned.
+    """
+    animation: typing.Any = g["animation"]
+    end: float = g["DEMO_DUR"]
+    w: int = g["state"]["fb_w"]
+    h: int = g["state"]["fb_h"]
+    old: typing.Any = GL.glGetIntegerv(GL.GL_VIEWPORT)
+    GL.glViewport(0, 0, w, h)
+    GL.glDisable(GL.GL_MULTISAMPLE)
+    GL.glDisable(GL.GL_CULL_FACE)
+    GL.glClearColor(0.0, 0.0, 0.0, 1.0)
+    GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
+    if depth_test:
+        GL.glEnable(GL.GL_DEPTH_TEST)
+    else:
+        GL.glDisable(GL.GL_DEPTH_TEST)
+    GL.glDepthFunc(GL.GL_LESS)
+    with (
+        ms.push_matrix(ms.MatrixStack.view),
+        ms.push_matrix(ms.MatrixStack.projection),
+    ):
+        ms.set_to_identity_matrix(ms.MatrixStack.view)
+        # near is z = 1 in the demo's NDC and z = -1 in OpenGL's
+        ms.set_current_matrix(
+            ms.MatrixStack.projection,
+            np.diag([1.0, 1.0, -1.0, 1.0]),
+        )
+        for space, mesh in g["DRAW"].items():
+            ms.set_current_matrix(
+                ms.MatrixStack.model,
+                cayleyscene.to_matrix(
+                    compose(
+                        [
+                            animation.inverse_transform(end),
+                            animation.transform(space, end),
+                        ]
+                    )
+                ),
+            )
+            g["standard_objects"].draw_mesh(mesh, end)
+    colors: np.ndarray = np.frombuffer(
+        GL.glReadPixels(0, 0, w, h, GL.GL_RGBA, GL.GL_UNSIGNED_BYTE),
+        dtype=np.uint8,
+    ).reshape(h, w, 4)
+    depths: np.ndarray = np.frombuffer(
+        GL.glReadPixels(0, 0, w, h, GL.GL_DEPTH_COMPONENT, GL.GL_FLOAT),
+        dtype=np.float32,
+    ).reshape(h, w)
+    GL.glEnable(GL.GL_MULTISAMPLE)
+    GL.glEnable(GL.GL_DEPTH_TEST)
+    GL.glViewport(*old)
+    return {
+        (x, y): (
+            tuple(int(c) for c in colors[y, x, :3]),
+            1.0 - 2.0 * float(depths[y, x]),  # window depth to this NDC
+        )
+        for y in range(h)
+        for x in range(w)
+        if colors[y, x, :3].any()
+    }
+
+
+def compare_with_opengl(g: dict[str, typing.Any], name: str) -> None:
+    """Check the demo's pixels, with and without the depth test."""
+    for enabled in (True, False):
+        theirs: typing.Any = opengl_pixels(g, enabled)
+        ours: dict[tuple[int, int], typing.Any] = {
+            (d.fragment.x, d.fragment.y): d
+            for d in g["raster"].depth_tests[enabled]
+            if d.passed
+        }
+        wrong_color: list[tuple[int, int]] = [
+            at
+            for at in ours.keys() & theirs.keys()
+            if max(
+                abs(255 * a - b)
+                for a, b in zip(
+                    g["MESH_COLORS"][
+                        g["raster"].spaces[ours[at].fragment.triangle]
+                    ],
+                    theirs[at][0],
+                    strict=True,
+                )
+            )
+            > 2
+        ]
+        off: float = max(
+            (
+                abs(ours[at].depth - theirs[at][1])
+                for at in ours.keys() & theirs.keys()
+            ),
+            default=0.0,
+        )
+        check(
+            f"OpenGL draws the same, {name}, depth test {enabled}",
+            len(ours) > 0
+            and ours.keys() == theirs.keys()
+            and not wrong_color
+            and (not enabled or off < 1e-4),
+            f"{len(ours)} pixels, {len(ours.keys() ^ theirs.keys())} covered "
+            f"by one only, {len(wrong_color)} other colors, "
+            f"depths within {off:.1e}",
+        )
+
+
 def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     """The steps, one drawn frame per ``yield``."""
     state: dict[str, typing.Any] = g["state"]
@@ -158,6 +272,25 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     check("the first test shows at once", g["raster"].finished() == 1)
     check("all fragments by default", len(g["raster"].tests) == 1200)
     compare("default camera")
+    compare_with_opengl(g, "default camera")
+    hidden: list[typing.Any] = [
+        d for d in g["raster"].depth_tests[True] if not d.passed
+    ]
+    check(
+        "the square is hidden behind the paddle",
+        len(
+            [
+                d
+                for d in hidden
+                if g["raster"].names[d.fragment.triangle].startswith("square")
+            ]
+        )
+        >= 3,
+        [
+            (d.fragment.x, d.fragment.y, round(d.depth, 3), round(d.stored, 3))
+            for d in hidden
+        ],
+    )
     for index in range(1200):
         state["time"] = start + index / state["tests_per_second"]
         if g["raster"].finished() != index + 1:
@@ -216,6 +349,26 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     check("the selected pixel's test is drawn", g["shown_test"]() is not None)
     state["selected_pixel"] = None
 
+    # the depth test: a pixel that both objects cover
+    both: tuple[int, int] = (hidden[-1].fragment.x, hidden[-1].fragment.y)
+    state["selected_pixel"] = both
+    state["selected_triangle"] = hidden[-1].fragment.triangle
+    g["camera"].r, g["camera"].rot_x, g["camera"].rot_y = 5.0, 0.3, 0.6
+    yield
+    yield
+    shot(window, "depth_on")
+    state["show_depth"] = True
+    yield
+    yield
+    shot(window, "depth_buffer")
+    state["show_depth"] = False
+    state["depth_test"] = False
+    yield
+    yield
+    shot(window, "depth_off")
+    state["depth_test"] = True
+    state["selected_pixel"] = None
+
     # click: the pixel at the middle of the window's image, then a button
     io: typing.Any = g["imgui"].get_io()
 
@@ -226,9 +379,9 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
         yield
 
     # the window is 480 wide at (display width - 500, 40); its image starts
-    # 128 down, with 23-pixel cells (read off the "finished" screenshot)
+    # 151 down, with 23-pixel cells (read off the "finished" screenshot)
     left: float = io.display_size.x - 500
-    yield from click(left + 8 + 23 * 5.5, 168 + 23 * 5.5)
+    yield from click(left + 8 + 23 * 5.5, 191 + 23 * 5.5)
     check(
         "clicking a pixel selects it",
         state["selected_pixel"] == (5, 4),
@@ -246,7 +399,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     shot(window, "faced_outside")
     state["selected_pixel"] = (5, 4)
-    yield from click(left + 8 + 23 * 5.5, 168 + 23 * 5.5)
+    yield from click(left + 8 + 23 * 5.5, 191 + 23 * 5.5)
     check("clicking it again clears it", state["selected_pixel"] is None)
     state["time"] = start + 10.0 / state["tests_per_second"]
     yield from click(left + 160, 81)
@@ -313,13 +466,18 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     )
     state["bounding_box_only"] = False
     g["controls"].px = 5.0
+    g["controls"].py = 0.0
     g["controls"].pz = 20.0
+    g["controls"].rot_y = np.radians(25.0)
+    g["controls"].rot_x = np.radians(15.0)
     g["controls"].apply()
     yield
     compare("moved camera")
+    compare_with_opengl(g, "moved camera")
     g["standard_objects"].frustum.field_of_view = 70.0
     yield
     compare("wider field of view")
+    compare_with_opengl(g, "wider field of view")
     g["standard_objects"].frustum.field_of_view = 45.0
     state["fb_w"] = state["fb_h"] = 40
     g["standard_objects"].frustum.aspect_ratio = 1.0
@@ -327,6 +485,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     print(f"40x40 rebuild frame: {time.perf_counter() - began:.2f} s")
     compare("40x40")
+    compare_with_opengl(g, "40x40")
     state["time"] = g["walk_end"]() + 0.5
     began = time.perf_counter()
     for _ in range(10):

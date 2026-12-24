@@ -48,10 +48,12 @@ from gacalc.transforms import (
 )
 
 from programming3dcomputergraphics.framebuffer.fragmenttests import (
+    DepthTest,
     EdgeTest,
     FragmentTest,
     Projection,
     Triangle,
+    depth_tests,
     pixel_center,
     wedge_tests,
 )
@@ -94,13 +96,19 @@ class Space(Enum):
     camera = auto()
 
 
+# Where the virtual camera starts.  From here paddle1 is in front of part of the
+# square, which is drawn after it, so the depth test has something to decide.
+CAMERA_POSITION: tuple[float, float, float] = (-14.0, 3.5, 5.5)
+CAMERA_ROT_Y: float = math.radians(-60.0)
+CAMERA_ROT_X: float = math.radians(-20.0)
+
 camera_edge: cayleygraph.Edge = cayleygraph.Edge(
     src=Space.camera,
     dst=Space.world,
     steps=[
-        ("T", translate(b=Vector(-1.5, 0.0, 8.5))),
-        ("R_y", rotate_y(math.radians(25.0))),
-        ("R_x", rotate_x(math.radians(15.0))),
+        ("T", translate(b=Vector(*CAMERA_POSITION))),
+        ("R_y", rotate_y(CAMERA_ROT_Y)),
+        ("R_x", rotate_x(CAMERA_ROT_X)),
     ],
 )
 
@@ -186,11 +194,11 @@ controls: cayleyscene.CameraControls = cayleyscene.CameraControls(
     translate_step=camera_edge.steps[0],
     rot_y_step=camera_edge.steps[1],
     rot_x_step=camera_edge.steps[2],
-    px=-1.5,
-    py=0.0,
-    pz=8.5,
-    rot_y=math.radians(25.0),
-    rot_x=math.radians(15.0),
+    px=CAMERA_POSITION[0],
+    py=CAMERA_POSITION[1],
+    pz=CAMERA_POSITION[2],
+    rot_y=CAMERA_ROT_Y,
+    rot_x=CAMERA_ROT_X,
 )
 DRAW: dict[Space, str] = {
     Space.paddle1: "paddle1",
@@ -297,6 +305,8 @@ state: dict[str, typing.Any] = {
     "fb_h": FB_H_DEFAULT,
     "show_fb": True,
     "bounding_box_only": False,
+    "depth_test": True,
+    "show_depth": False,  # the depth buffer, instead of the color buffer
     "tests_per_second": 20.0,
     "selected_pixel": None,  # (x, y), or None to follow the test being done
     "selected_triangle": 0,  # which triangle's test of that pixel is drawn
@@ -365,6 +375,8 @@ class Raster:
         names: for each triangle, its name in the windows.
         skipped: the names of triangles with a vertex behind the camera.
         tests: the tests, in the order they are shown.
+        depth_tests: the depth tests of the fragments inside a triangle, with
+            the depth test on (True) and off (False).
     """
 
     inputs: tuple[float, ...]
@@ -372,6 +384,7 @@ class Raster:
     names: list[str]
     skipped: list[str]
     tests: list[FragmentTest]
+    depth_tests: dict[bool, list[DepthTest]]
 
     def finished(self) -> int:
         """How many tests have been shown at the current time.
@@ -427,11 +440,16 @@ def build_raster() -> Raster:
     The shader's projected vertices never leave the GPU, so they are computed
     again here.
     """
+
+    def flat(v: Vector) -> g2.Vector:
+        return g2.Vector(float(v.coeff_e_1), float(v.coeff_e_2))
+
     projection: Projection = current_projection()
     triangles: list[Triangle] = []
     spaces: list[Space] = []
     names: list[str] = []
     skipped: list[str] = []
+    vertex_depths: list[tuple[float, float, float]] = []
     for space, vertices in MESH_VERTICES.items():
         # modelspace -> camera space, once every step of the demo is done
         to_camera: InvertibleFunction = compose(
@@ -449,27 +467,37 @@ def build_raster() -> Raster:
             if any(float(v.coeff_e_3) >= 0.0 for v in in_camera):
                 skipped.append(name)
                 continue
-            v1: g2.Vector
-            v2: g2.Vector
-            v3: g2.Vector
-            v1, v2, v3 = (
-                g2.Vector(float(p.coeff_e_1), float(p.coeff_e_2))
-                for p in map(projection.to_ndc, in_camera)
+            v1: Vector
+            v2: Vector
+            v3: Vector
+            v1, v2, v3 = map(projection.to_ndc, in_camera)
+            # the inside test has only x and y; the depth test needs z
+            vertex_depths.append(
+                (
+                    float(v1.coeff_e_3),
+                    float(v2.coeff_e_3),
+                    float(v3.coeff_e_3),
+                )
             )
-            triangles.append((v1, v2, v3))
+            triangles.append((flat(v1), flat(v2), flat(v3)))
             spaces.append(space)
             names.append(name)
+    tests: list[FragmentTest] = wedge_tests(
+        triangles,
+        state["fb_w"],
+        state["fb_h"],
+        bounding_box_only=state["bounding_box_only"],
+    )
     return Raster(
         inputs=raster_inputs(),
         spaces=spaces,
         names=names,
         skipped=skipped,
-        tests=wedge_tests(
-            triangles,
-            state["fb_w"],
-            state["fb_h"],
-            bounding_box_only=state["bounding_box_only"],
-        ),
+        tests=tests,
+        depth_tests={
+            enabled: depth_tests(tests, vertex_depths, enabled=enabled)
+            for enabled in (True, False)
+        },
     )
 
 
@@ -1001,6 +1029,26 @@ def framebuffer_window() -> None:
             "Only test each triangle's bounding box",
             state["bounding_box_only"],
         )
+        _, state["depth_test"] = imgui.checkbox(
+            "Depth test",
+            state["depth_test"],
+        )
+        imgui.same_line()
+        if imgui.radio_button("Color buffer", not state["show_depth"]):
+            state["show_depth"] = False
+        imgui.same_line()
+        if imgui.radio_button("Depth buffer", state["show_depth"]):
+            state["show_depth"] = True
+
+    def depth_result(d: DepthTest) -> str:
+        """What the depth test decided, with the numbers it compared."""
+        if not state["depth_test"]:
+            return "kept, the depth test is off"
+        return (
+            f"{d.depth:.3f} > {d.stored:.3f}, kept"
+            if d.passed
+            else f"{d.depth:.3f} <= {d.stored:.3f}, hidden"
+        )
 
     def pixels() -> None:
         """Draw the pixels, and select the one that is clicked."""
@@ -1038,17 +1086,39 @@ def framebuffer_window() -> None:
                 state["selected_pixel"] = None
             else:
                 state["selected_pixel"] = pixel
-                # the last triangle that hit it, or else the first triangle
-                state["selected_triangle"] = lit.get(pixel, 0)
+                # the triangle whose color it has, or else the first triangle
+                state["selected_triangle"] = (
+                    lit[pixel].fragment.triangle if pixel in lit else 0
+                )
 
+        def pixel_color(d: DepthTest | None) -> int:
+            """A pixel's color, or its depth as a gray, given what it holds."""
+            if d is None:
+                return color(0.0, 0.0, 0.0)
+            if not state["show_depth"]:
+                return color(*MESH_COLORS[raster.spaces[d.fragment.triangle]])
+            if not state["depth_test"]:
+                return color(0.0, 0.0, 0.0)  # nothing was stored
+            # The depths are close together, so the grays are spread over the
+            # ones that are stored: the farthest is dark, the nearest white.
+            return color(
+                *(
+                    [0.25 + 0.75 * (d.depth - farthest) / (nearest - farthest)]
+                    if nearest > farthest
+                    else [1.0]
+                )
+                * 3
+            )
+
+        depths: list[float] = [d.depth for d in lit.values()]
+        farthest: float = min(depths, default=0.0)
+        nearest: float = max(depths, default=0.0)
         draw_list: typing.Any = imgui.get_window_draw_list()
         for y in range(state["fb_h"]):
             for x in range(state["fb_w"]):
                 draw_list.add_rect_filled(
                     *cell(x, y),
-                    color(*MESH_COLORS[raster.spaces[lit[x, y]]])
-                    if (x, y) in lit
-                    else color(0.0, 0.0, 0.0),
+                    pixel_color(lit.get((x, y))),
                 )
                 draw_list.add_rect(*cell(x, y), color(0.25, 0.25, 0.25))
         if state["selected_pixel"] is not None:
@@ -1094,6 +1164,14 @@ def framebuffer_window() -> None:
             if test.inside
             else "Outside: the signs differ."
         )
+        d: DepthTest | None = next(
+            (d for d in tested if d.fragment is test),
+            None,
+        )
+        if d is not None:
+            imgui.text(f"depth, weighted by the wedges: {d.depth:.3f}")
+            imgui.text("(z in NDC: 1 is near, -1 is far)")
+            imgui.text(f"depth test: {depth_result(d)}")
 
     def selected_pixel() -> None:
         """One row for each triangle's test of the selected pixel."""
@@ -1107,11 +1185,18 @@ def framebuffer_window() -> None:
             for t in raster.tests[:finished]
             if (t.x, t.y) == state["selected_pixel"]
         }
+        depth_here: dict[int, DepthTest] = {
+            d.fragment.triangle: d
+            for d in tested
+            if (d.fragment.x, d.fragment.y) == state["selected_pixel"]
+        }
         for index, name in enumerate(raster.names):
             # result: what this triangle's test of the pixel found
             result: str = "not tested"
             if index in done:
                 result = "inside" if done[index] else "outside"
+            if index in depth_here:
+                result = f"inside, {depth_result(depth_here[index])}"
             if imgui.selectable(
                 f"{name}: {result}###triangle {index}",
                 index == state["selected_triangle"],
@@ -1119,7 +1204,7 @@ def framebuffer_window() -> None:
                 state["selected_triangle"] = index
 
     imgui.set_next_window_size(
-        imgui.ImVec2(480, 660),
+        imgui.ImVec2(480, 740),
         imgui.Cond_.first_use_ever,
     )
     imgui.set_next_window_pos(
@@ -1131,9 +1216,13 @@ def framebuffer_window() -> None:
     controls_row()
     for name in raster.skipped:
         imgui.text(f"{name} is skipped: part of it is behind the camera")
-    # lit: the triangle whose color each pixel holds (a later one overwrites)
-    lit: dict[tuple[int, int], int] = {
-        (t.x, t.y): t.triangle for t in raster.tests[:finished] if t.inside
+    # tested: the depth tests done so far
+    tested: list[DepthTest] = [
+        d for d in raster.depth_tests[state["depth_test"]] if d.index < finished
+    ]
+    # lit: the fragment that each pixel holds (one that passes overwrites)
+    lit: dict[tuple[int, int], DepthTest] = {
+        (d.fragment.x, d.fragment.y): d for d in tested if d.passed
     }
     test: FragmentTest | None = shown_test()
     pixels()
@@ -1211,6 +1300,41 @@ def draw_test(test: FragmentTest) -> None:
             neck + 2.0 * thickness * across,
         ]
 
+    def draw_depth(test: FragmentTest, depth: float) -> None:
+        """A line from the fragment, back to its triangle at its depth."""
+        center: g2.Vector = pixel_center(
+            test.x,
+            test.y,
+            state["fb_w"],
+            state["fb_h"],
+        )
+        x: float = float(center.coeff_e_1)
+        y: float = float(center.coeff_e_2)
+        size: float = 4.0 * thickness
+        # the line, and a cross where it meets the triangle
+        vertices: np.ndarray = np.array(
+            [
+                (x, y, 1.0),
+                (x, y, depth),
+                (x - size, y - size, depth),
+                (x + size, y + size, depth),
+                (x - size, y + size, depth),
+                (x + size, y - size, depth),
+            ],
+            dtype=np.float32,
+        )
+        GL.glBindBuffer(GL.GL_ARRAY_BUFFER, _overlay_vbo)
+        GL.glBufferData(
+            GL.GL_ARRAY_BUFFER,
+            vertices.nbytes,
+            vertices,
+            GL.GL_DYNAMIC_DRAW,
+        )
+        GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
+        GL.glUniform3f(p.u_color, 1.0, 0.6, 0.0)
+        GL.glBlendColor(0.0, 0.0, 0.0, 1.0)
+        GL.glDrawArrays(GL.GL_LINES, 0, len(vertices))
+
     # the arrows' thickness: about the same on screen at any zoom
     thickness: float = 0.0025 * camera.r
     p: _p.Pipeline = standard_objects.cube_pipeline
@@ -1240,6 +1364,16 @@ def draw_test(test: FragmentTest) -> None:
         else (0.5, 0.5, 0.5),
         1.0,
     )
+    depth: float | None = next(
+        (
+            d.depth
+            for d in raster.depth_tests[state["depth_test"]]
+            if d.fragment is test
+        ),
+        None,
+    )
+    if depth is not None:
+        draw_depth(test, depth)
     for edge in test.edges:
         draw_polygons(arrow(edge.start, edge.edge), (1.0, 1.0, 1.0), 1.0)
         draw_polygons(

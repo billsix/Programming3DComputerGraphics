@@ -237,7 +237,7 @@ ______________________________________________________________________
 - **The inside-triangle test is its own task** (William Emerison Six
   <billsix@gmail.com>, 2026-12-24): a new last phase of the perspective demo,
   `tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`, followed by
-  the depth test, `tasks/fragment-depth-test-visualization.md`.
+  the depth test, `tasks/archive/2026/12/24/fragment-depth-test-visualization.md`.
 
 ## Open questions
 

@@ -6,8 +6,8 @@ reopen it if issues turn up
 **Started:** 2026-09-17; declined 2026-12-01; reopened with a new target 2026-12-24
 (William Emerison Six <billsix@gmail.com>)
 
-**Next:** `tasks/fragment-depth-test-visualization.md`,
-`tasks/camera-default-with-overlap.md`
+**Next:** `tasks/archive/2026/12/24/fragment-depth-test-visualization.md`,
+`tasks/archive/2026/12/24/camera-default-with-overlap.md`
 
 ## The request
 
@@ -83,9 +83,9 @@ frustum. Record: `tasks/archive/2026/12/24/perspective-demo-ignored-its-frustum.
 
 ## Verification
 
-- `tasks/adhoc/fragment-depth-test-visualization/run_probe.sh`, under Xvfb: the shader's
-  silhouette and the CPU projection's differed by 0 pixels for the default camera, a
-  moved camera, a wider field of view, and 40x40. Before the fix they differed at 20x10.
+- `tools/probe_fragment_tests.sh`, under Xvfb: the shader's silhouette and the CPU
+  projection's differed by 0 pixels for the default camera, a moved camera, a wider
+  field of view, and 40x40. Before the fix they differed at 20x10.
 - The same probe checked the clock at all 1,200 tests, the step buttons, pixel selection
   by clicking, and that the bounding box (44 tests) found the same fragments as all
   1,200.
