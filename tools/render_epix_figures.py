@@ -101,16 +101,30 @@ def main() -> int:
             )
 
         def eepic_to_pdf(eepic: Path, pdf: Path) -> None:
-            """``elaps --pdf`` in a scratch dir (elaps leaves TeX logs)."""
+            """``elaps --pdf`` in a scratch dir, then move the PDF to its place.
+
+            elaps leaves TeX logs, and its Ghostscript may write only under /tmp
+            on an Ubuntu host, whose AppArmor rule for /usr/bin/gs applies in a
+            container too. elaps exits with 0 even when it wrote nothing.
+            """
             with tempfile.TemporaryDirectory() as d:
                 shutil.copy(eepic, Path(d) / eepic.name)
-                subprocess.run(
-                    ["elaps", "--pdf", "-o", str(pdf), eepic.name],
+                written: Path = Path(d) / pdf.name
+                run: subprocess.CompletedProcess[str] = subprocess.run(
+                    ["elaps", "--pdf", "-o", written.name, eepic.name],
                     cwd=d,
                     check=True,
                     capture_output=True,
                     text=True,
                 )
+                if not written.exists() or written.stat().st_size == 0:
+                    raise subprocess.CalledProcessError(
+                        returncode=run.returncode,
+                        cmd=run.args,
+                        output=run.stdout,
+                        stderr=f"elaps wrote no PDF:\n{run.stdout}{run.stderr}",
+                    )
+                shutil.move(written, pdf)
 
         name: str = src.stem.replace("_", "-")
         dark: bool = theme == "dark"
@@ -180,7 +194,9 @@ def main() -> int:
         )
         return 2
 
-    (DARK_OUT if args.theme == "dark" else OUT).mkdir(parents=True, exist_ok=True)
+    (DARK_OUT if args.theme == "dark" else OUT).mkdir(
+        parents=True, exist_ok=True
+    )
     sources: list[Path] = sorted(
         p for p in FIGURES.glob("*.py") if not p.name.startswith("_")
     )  # _-prefixed files are shared helpers, not figures
