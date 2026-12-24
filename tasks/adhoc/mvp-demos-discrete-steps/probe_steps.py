@@ -63,6 +63,8 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
         yield
         shots.append(pixels(window))
 
+    # they appear when they are typeset, which would change a picture
+    g["labels"].enabled = False
     shots: list[np.ndarray] = []
     press(glfw.KEY_RIGHT)
     check("the arrows do nothing without the option", state["time"] < 1.0)
@@ -84,7 +86,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
             continue
         # without the panels, whose text and highlight may differ
         window_drawn: typing.Any = controls.window
-        controls.window = lambda: None
+        controls.window = lambda options=None: None
         g["win_state"].show_graph = False
         shots.clear()
         yield from picture()
@@ -117,7 +119,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     # play: the pictures change only from step to step
     # (without the window, which takes a frame more to fit a longer label)
     g["win_state"].show_graph = False
-    controls.window = lambda: None
+    controls.window = lambda options=None: None
     press(glfw.KEY_RIGHT)
     press(glfw.KEY_SPACE)
     state["speed"] = 20.0

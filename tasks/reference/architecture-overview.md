@@ -110,6 +110,16 @@ each demo file keeps only its pipeline creation, `draw_*` functions, and main lo
 by path
 (`python src/programming3dcomputergraphics/mvpvisualization/coordinatesystems.py`).
 
+**Discrete steps and vertex values.** The six demos with a timeline can show each
+transformation fully applied, with nothing in between (`T`, then Right and Left). The
+clock is unchanged; `StepControls.shown_time()` snaps the time that is drawn to the end
+of its step. In that mode TeX labels give each corner's coordinates in every space it
+has been taken to (`V`). The shared parts are `mvpvisualization/stepcontrols.py` and
+`vertexlabels.py`; their GL-free halves, with the doctests, are `util/stepping.py` and
+`util/vertexvalues.py`. A new demo builds a `StepControls` and a `VertexLabels`, draws
+at `shown_time()`, and passes `VertexLabels` a `Stage` for each space after world space,
+which must place a position exactly as the demo's shader does.
+
 ### `graphingcalculator/` — standalone function graphers
 
 Two run-by-path programs that plot first-class Python functions graphing-calculator

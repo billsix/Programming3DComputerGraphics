@@ -38,13 +38,20 @@ from gacalc.gl import (
     cayley_gl,
 )
 from gacalc.gl import matrix_stack as ms
-from gacalc.transforms import translate
+from gacalc.transforms import scale_non_uniform, translate
 
 from programming3dcomputergraphics.mathutils import rotate_y, rotate_z
 from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
     StepControls,
 )
+from programming3dcomputergraphics.mvpvisualization.vertexlabels import (
+    VertexLabels,
+)
 from programming3dcomputergraphics.util.stepping import timeline_steps
+from programming3dcomputergraphics.util.vertexvalues import (
+    camera_stage,
+    ndc_stage,
+)
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -194,6 +201,19 @@ steps: StepControls = StepControls(
     state,
     lambda: timeline_steps(animation.timeline),
 )
+labels: VertexLabels = VertexLabels(
+    animation,
+    DRAW,
+    stages=[
+        camera_stage(animation),
+        # the same scale as project_modelview2d.glsl
+        ndc_stage(
+            animation,
+            lambda ratios: scale_non_uniform(0.1, 0.1, 1.0).at(ratios[0]),
+        ),
+    ],
+    dimensions=2,
+)
 
 
 def apply_camera() -> None:
@@ -338,6 +358,7 @@ def on_key(
             _toggle_ndc()
         else:
             steps.on_key(key)
+            labels.on_key(key)
 
 
 def frame(w: int, h: int) -> None:
@@ -375,7 +396,7 @@ def frame(w: int, h: int) -> None:
     # the clock, or the end of its step when the steps are discrete
     t: float = steps.shown_time()
     graph_panel(steps.panel_time())
-    steps.window()
+    steps.window(labels.options)
 
     cayley_gl.setup_ortho_2d_view(
         w,
@@ -427,6 +448,9 @@ def frame(w: int, h: int) -> None:
             ms.set_current_matrix(ms.MatrixStack.model, m)
             standard_objects.draw_mesh(mesh, t)
 
+    if steps.enabled:
+        labels.draw(t)
+
 
 # The event loop.  The key callback goes in after cayley_gl.setup created the
 # GlfwRenderer, so it replaces imgui's key handling.  The menubar is drawn
@@ -439,4 +463,5 @@ while not glfw.window_should_close(window):
     w, h = cayley_gl.clear_viewport(window)
     frame(w, h)
     cayley_gl.end_frame(window, impl)
+labels.close()
 cayley_gl.shutdown()

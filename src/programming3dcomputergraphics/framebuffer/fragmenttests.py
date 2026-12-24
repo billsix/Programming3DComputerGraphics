@@ -80,6 +80,52 @@ class Projection:
             >>> [round(float(c), 6) for c in p]
             [1.0, 1.0, 0.0]
         """
+        return self.squash(position_cs, (1.0, 1.0, 1.0, 1.0))
+
+    def squash(
+        self,
+        position_cs: g3.Vector,
+        ratios: Sequence[float],
+    ) -> g3.Vector:
+        """Take a camera-space position part of the way to NDC.
+
+        Args:
+            position_cs: a camera-space position in front of the camera
+                (negative z).
+            ratios: how much of each step is done, from 0 to 1: scaling x by
+                the near plane over z, scaling y so, moving the frustum's
+                middle to the origin, and scaling to NDC.
+
+        Returns:
+            g3.Vector: where the position has been taken.
+
+        Raises:
+            ValueError: if the position is not in front of the camera, where
+                the division by z has no meaning.
+
+        Example:
+            The first two steps make the frustum a box, twice as wide as it
+            is tall here:
+
+            >>> from gacalc import g3
+            >>> projection: Projection = Projection(
+            ...     field_of_view=90.0,
+            ...     aspect_ratio=2.0,
+            ...     near_z=-1.0,
+            ...     far_z=-3.0,
+            ... )
+            >>> p: g3.Vector = projection.squash(
+            ...     g3.Vector(4.0, 2.0, -2.0),
+            ...     (1.0, 1.0, 0.0, 0.0),
+            ... )
+            >>> [round(float(c), 6) for c in p]
+            [2.0, 1.0, -2.0]
+        """
+
+        def part(factor: float, ratio: float) -> float:
+            """A scale's factor when only part of the scale is applied."""
+            return 1.0 + (factor - 1.0) * ratio
+
         x: float
         y: float
         z: float
@@ -90,11 +136,18 @@ class Projection:
         top: float = -self.near_z * math.tan(
             math.radians(self.field_of_view) / 2.0
         )
-        squash: float = self.near_z / z
+        squash_x: float
+        squash_y: float
+        center: float
+        scale: float
+        squash_x, squash_y, center, scale = ratios
         return g3.Vector(
-            x * squash / (top * self.aspect_ratio),
-            y * squash / top,
-            (2.0 * z - self.near_z - self.far_z) / (self.near_z - self.far_z),
+            x
+            * part(self.near_z / z, squash_x)
+            * part(1.0 / (top * self.aspect_ratio), scale),
+            y * part(self.near_z / z, squash_y) * part(1.0 / top, scale),
+            (z - (self.near_z + self.far_z) / 2.0 * center)
+            * part(2.0 / (self.near_z - self.far_z), scale),
         )
 
 

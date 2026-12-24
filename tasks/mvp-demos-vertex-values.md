@@ -1,6 +1,6 @@
 # Show each vertex's value in several spaces, in discrete steps
 
-**Status:** next, after the discrete steps
+**Status:** first version built 2026-12-24 — waiting for the maintainer's feedback
 
 **Priority:** 4
 
@@ -47,3 +47,33 @@ at it in each demo and says it reads well.
    step can need 12 new ones, so they appear as they become ready and the window does
    not freeze. Each run needs a directory of its own: texExpToPng writes `formula.tex`
    in the current one.
+
+## Built (first version)
+
+- `src/programming3dcomputergraphics/util/vertexvalues.py`: the coordinates in each
+  space, the LaTeX, and where a label goes. Doctested, no GL.
+- `src/programming3dcomputergraphics/mvpvisualization/vertexlabels.py`: typesets and
+  draws, shared by the six demos.
+- **Drawn with ImGui, not `gacalc.gl.labels.LabelRenderer`.** The labels need a backing,
+  a line to their corner, places that do not overlap and typesetting that does not
+  block, and `LabelRenderer` has none of those. They are in front of the scene and
+  behind the windows.
+- `Projection.squash` in
+  `src/programming3dcomputergraphics/framebuffer/fragmenttests.py` takes a position part
+  of the way to NDC, as the shader does; `to_ndc` uses it.
+- A corner that is behind the camera has no label once the projection starts.
+- **Checked headlessly** with `tasks/adhoc/mvp-demos-vertex-values/probe_labels.py`, at
+  every step of all six: each labelled corner is where the shader drew it. Of 665
+  corners 8 differed; at each of them a grid line or an axis covers the object, or the
+  object is seen edge on, and the dot is on the corner. All labels of a step are ready
+  within half a second, and drawing them takes up to 7 ms a frame.
+- **texExpToPng is needed**, from the image's docs layer (`BUILD_DOCS=1`, the default).
+  Without it the Discrete Steps window says so.
+
+## To ask the maintainer
+
+1. Are the rows right: every space from the object's own to the current one, or only the
+   last two?
+2. Is the size right, and should a label have its object's color?
+3. In NDC the objects are small and 12 labels crowd the cube. Is choosing the objects in
+   the window enough, or should only the object under the pointer be labelled?

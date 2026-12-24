@@ -21,6 +21,7 @@ import dataclasses
 import math
 import sys
 import typing
+from collections.abc import Callable, Sequence
 from enum import Enum, auto
 
 import glfw
@@ -58,7 +59,15 @@ from programming3dcomputergraphics.mathutils import rotate_x, rotate_y, rotate_z
 from programming3dcomputergraphics.mvpvisualization.stepcontrols import (
     StepControls,
 )
+from programming3dcomputergraphics.mvpvisualization.vertexlabels import (
+    VertexLabels,
+)
 from programming3dcomputergraphics.util.stepping import Step, timeline_steps
+from programming3dcomputergraphics.util.vertexvalues import (
+    Stage,
+    camera_stage,
+    ndc_stage,
+)
 
 if typing.TYPE_CHECKING:
     # glfw types every window parameter as `_GLFWwindowPointerT`; it is private
@@ -400,20 +409,25 @@ def raster_inputs() -> tuple[float, ...]:
     )
 
 
+def current_projection() -> Projection:
+    """The demo's frustum, for projecting on the CPU."""
+    fr: cayley_gl.Frustum | None = standard_objects.frustum
+    assert fr is not None  # this scene always has a perspective frustum
+    return Projection(
+        field_of_view=fr.field_of_view,
+        near_z=fr.near_z,
+        far_z=fr.far_z,
+        aspect_ratio=fr.aspect_ratio,
+    )
+
+
 def build_raster() -> Raster:
     """Project the scene's triangles on the CPU and test every fragment.
 
     The shader's projected vertices never leave the GPU, so they are computed
     again here.
     """
-    fr: cayley_gl.Frustum | None = standard_objects.frustum
-    assert fr is not None  # this scene always has a perspective frustum
-    projection: Projection = Projection(
-        field_of_view=fr.field_of_view,
-        near_z=fr.near_z,
-        far_z=fr.far_z,
-        aspect_ratio=fr.aspect_ratio,
-    )
+    projection: Projection = current_projection()
     triangles: list[Triangle] = []
     spaces: list[Space] = []
     names: list[str] = []
@@ -521,7 +535,78 @@ def demo_steps() -> list[Step]:
     ]
 
 
+def _place(hw: float, hh: float) -> InvertibleFunction:
+    """Centre -> framebuffer bottom-left origin (offset by half-extents)."""
+    return translate(b=Vector(hw, hh, 0.0))
+
+
+def _epilogue_ndc_to_fb(t: float) -> InvertibleFunction:
+    """The epilogue's NDC -> framebuffer transform (the viewport map).
+
+    Scale the NDC square out to the prism by the half-extents, then
+    translate to the bottom-left origin -- two phases, animated LINEARLY.
+    Used for BOTH the grid and the scene, so they follow one curve and
+    stay coincident.
+
+    We build the NDC->framebuffer scale directly
+    (``scale_non_uniform(hw, hh, 1)`` -- the half-extents) rather than
+    ``inverse(_warp).at(t)`` on purpose: gacalc's
+    ``inverse(f).at(t) == inverse(f.at(t))`` is a RECIPROCAL curve (an
+    ease-in), which is asymmetric with the linear forward prologue.
+    Linear matches the prologue and reads as the plain
+    scale-then-translate viewport transform.  (Still gacalc + realized
+    via ``to_matrix`` at the GL boundary; ``inverse()`` is used
+    elsewhere -- the center-on frame.)
+    """
+    hw: float = state["fb_w"] / 2.0
+    hh: float = state["fb_h"] / 2.0
+    epi: float = epilogue_start()
+    r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
+    r_trans: float = cayleyscene.interp(
+        t,
+        epi + EPILOGUE_WARP,
+        EPILOGUE_TRANSLATE,
+    )
+    return compose(
+        [
+            _place(hw, hh).at(r_trans),
+            scale_non_uniform(hw, hh, 1.0).at(r_scale),
+        ]
+    )
+
+
 steps: StepControls = StepControls(state, demo_steps)
+
+
+def label_stages() -> list[Stage]:
+    """The spaces the labels show after world space."""
+
+    def project(
+        ratios: Sequence[float],
+    ) -> Callable[[Vector], Vector | None]:
+        return lambda position: (
+            current_projection().squash(position, ratios)
+            if float(position.coeff_e_3) < 0.0
+            else None  # behind the camera
+        )
+
+    return [
+        camera_stage(animation),
+        ndc_stage(animation, project),
+        # after the scene's own timeline, so it reads the demo's clock
+        Stage(
+            "framebuffer",
+            lambda _: _epilogue_ndc_to_fb(steps.shown_time()),
+            lambda _: cayleyscene.interp(
+                steps.shown_time(),
+                epilogue_start(),
+                EPILOGUE_WARP + EPILOGUE_TRANSLATE,
+            ),
+        ),
+    ]
+
+
+labels: VertexLabels = VertexLabels(animation, DRAW, stages=label_stages())
 
 
 def _toggle_pause() -> None:
@@ -799,6 +884,7 @@ def on_key(
             _toggle_framebuffer()
         else:
             steps.on_key(key)
+            labels.on_key(key)
 
 
 def shown_test() -> FragmentTest | None:
@@ -1299,44 +1385,6 @@ def frame(w: int, h: int) -> None:
             imgui.tree_pop()
         imgui.end()
 
-    def _place(hw: float, hh: float) -> InvertibleFunction:
-        """Centre -> framebuffer bottom-left origin (offset by half-extents)."""
-        return translate(b=Vector(hw, hh, 0.0))
-
-    def _epilogue_ndc_to_fb(t: float) -> InvertibleFunction:
-        """The epilogue's NDC -> framebuffer transform (the viewport map).
-
-        Scale the NDC square out to the prism by the half-extents, then
-        translate to the bottom-left origin -- two phases, animated LINEARLY.
-        Used for BOTH the grid and the scene, so they follow one curve and
-        stay coincident.
-
-        We build the NDC->framebuffer scale directly
-        (``scale_non_uniform(hw, hh, 1)`` -- the half-extents) rather than
-        ``inverse(_warp).at(t)`` on purpose: gacalc's
-        ``inverse(f).at(t) == inverse(f.at(t))`` is a RECIPROCAL curve (an
-        ease-in), which is asymmetric with the linear forward prologue.
-        Linear matches the prologue and reads as the plain
-        scale-then-translate viewport transform.  (Still gacalc + realized
-        via ``to_matrix`` at the GL boundary; ``inverse()`` is used
-        elsewhere -- the center-on frame.)
-        """
-        hw: float = state["fb_w"] / 2.0
-        hh: float = state["fb_h"] / 2.0
-        epi: float = epilogue_start()
-        r_scale: float = cayleyscene.interp(t, epi, EPILOGUE_WARP)
-        r_trans: float = cayleyscene.interp(
-            t,
-            epi + EPILOGUE_WARP,
-            EPILOGUE_TRANSLATE,
-        )
-        return compose(
-            [
-                _place(hw, hh).at(r_trans),
-                scale_non_uniform(hw, hh, 1.0).at(r_scale),
-            ]
-        )
-
     def _warp(hw: float, hh: float) -> InvertibleFunction:
         """Centred prism -> NDC square: the aspect scale (x/hw, y/hh)."""
         return scale_non_uniform(1.0 / hw, 1.0 / hh, 1.0)
@@ -1440,7 +1488,7 @@ def frame(w: int, h: int) -> None:
     # it (demo frozen at 0) and the epilogue after it (frozen at its end).
     demo_t: float = max(0.0, min(DEMO_DUR, t - PROLOGUE_DUR))
     graph_panel(steps.panel_time())
-    steps.window()
+    steps.window(labels.options)
 
     # Drive the perspective squash from the timeline, not hardcoded shader
     # times: one progress value per squash step (Animation.gpu_progress) ->
@@ -1588,6 +1636,9 @@ def frame(w: int, h: int) -> None:
     if test is not None and t < epilogue_start():
         draw_test(test)
 
+    if steps.enabled:
+        labels.draw(demo_t)
+
 
 # The event loop.  The key callback goes in after cayley_gl.setup created the
 # GlfwRenderer, so it replaces imgui's key handling.  The menubar is drawn
@@ -1600,4 +1651,5 @@ while not glfw.window_should_close(window):
     w, h = cayley_gl.clear_viewport(window)
     frame(w, h)
     cayley_gl.end_frame(window, impl)
+labels.close()
 cayley_gl.shutdown()
