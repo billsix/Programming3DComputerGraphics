@@ -31,6 +31,13 @@ after — every Sphinx target). The ePiX figures are driven **separately**, by
 
 Mechanics worth knowing before touching any of it:
 
+- **Ghostscript's files stay under `/tmp`, and a missing PDF is an error.** Ubuntu 26.04
+  has an AppArmor rule for `/usr/bin/gs` that allows files under `/home`, `/mnt`,
+  `/media` and `/tmp` only. The host's kernel applies it inside a container too,
+  GitHub's runners included. So `elaps` writes each PDF in a temporary directory and
+  `render_epix_figures.py` moves it to `_static/epix/`. `elaps` exits with 0 even when
+  it wrote nothing, so the script checks that the file is there; without that, Sphinx
+  quietly puts the PNG in the PDF book.
 - **The ePiX figures are a separate pipeline** (added 2026-10-11, replacing the gnuplot
   plots and the `generate_plots.py` matplotlib frames — see
   `tasks/archive/2026/10/12/replace-book-figures-with-epix.md`). Each figure is one
