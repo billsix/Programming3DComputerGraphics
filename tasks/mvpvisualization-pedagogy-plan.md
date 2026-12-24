@@ -234,11 +234,10 @@ ______________________________________________________________________
 
 ## Related decisions
 
-- **The software-rasterizer remainder is declined** (William Emerison Six
-  <billsix@gmail.com>, 2026-12-01): the interactive framebuffer↔NDC bracket in the
-  perspective visualization (`tasks/archive/2026/09/17/framebuffer-in-perspective.md`)
-  covers it. Record:
-  `tasks/archive/2026/12/01/framebuffer-software-rasterizer-clockwise.md`.
+- **The inside-triangle test is its own task** (William Emerison Six
+  <billsix@gmail.com>, 2026-12-24): a new last phase of the perspective demo,
+  `tasks/framebuffer-software-rasterizer-clockwise.md`, followed by the depth test,
+  `tasks/fragment-depth-test-visualization.md`.
 
 ## Open questions
 
