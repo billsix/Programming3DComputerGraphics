@@ -1,6 +1,6 @@
 # Choose a default camera that makes two objects overlap
 
-**Status:** proposed — needs go-ahead; follows the inside-triangle task
+**Status:** proposed — needs go-ahead; the inside-triangle task it follows is done
 
 **Priority:** 6
 
@@ -35,8 +35,9 @@ and the overlap is counted at the default 20x10 framebuffer.
 ## Plan
 
 1. Search positions and the two angles by counting covered fragments, with the
-   projection and test functions that the inside-triangle task writes. Score by: all
-   three objects visible, several fragments shared by two objects, and each object still
+   projection and test functions in
+   `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`. Score by: all three
+   objects visible, several fragments shared by two objects, and each object still
    covering fragments of its own.
 2. Render the best few and let the maintainer choose. The numbers do not say whether the
    rest of the demo (the camera placed as an object, its frustum, the squash) still

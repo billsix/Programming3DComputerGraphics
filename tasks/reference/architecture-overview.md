@@ -254,6 +254,7 @@ here.)
 | Interactive pipeline / coordinate-system visualizations | `src/programming3dcomputergraphics/mvpvisualization/` (shared setup in `gacalc.gl._pipeline`, GL toolkit in `gacalc.gl.cayley_gl`) |
 | Graphing-calculator programs (`f(x)`, `f(x,y)` surface) | `src/programming3dcomputergraphics/graphingcalculator/grapher{2,3}d.py` (runners over `gacalc.gl.grapher{2,3}d`) |
 | The software rasterizer & 2D orientation predicates | `src/programming3dcomputergraphics/framebuffer/softwarerendering.py` |
+| The per-fragment inside-triangle tests the perspective demo shows | `src/programming3dcomputergraphics/framebuffer/fragmenttests.py` |
 | Cayley-graph data structure / path routing (no GL) | `gacalc.cayley.cayleygraph` (`gacalc.cayley.cayleyscene` for scene→render) |
 | Shared demo helpers (axes, windowing, clipping, camera, colors, shading) | `src/programming3dcomputergraphics/util/` |
 | Notebook generation / static book figures | `src/programming3dcomputergraphics/notebooksrc/` (jupytext); ePiX figures in `book/figures/epix/` (rendered by `tools/render_epix_figures.py`) |

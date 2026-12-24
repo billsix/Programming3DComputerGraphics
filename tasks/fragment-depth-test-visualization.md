@@ -1,6 +1,6 @@
 # Show fragment depth and the depth test, in the perspective visualization
 
-**Status:** proposed — needs go-ahead; follows the inside-triangle task
+**Status:** proposed — needs go-ahead; the inside-triangle task it follows is done
 
 **Priority:** 6
 
@@ -39,6 +39,17 @@ and why the nearer one won.
 
 **Depth is shown by selecting a pixel** in the framebuffer window. This came with the
 answer about the camera: *"when a user selects the pixel, they can see the depth"*.
+
+## Where the code is
+
+- `src/programming3dcomputergraphics/framebuffer/fragmenttests.py`:
+  `Projection.to_framebuffer` already returns the NDC depth as z, but `Triangle` keeps
+  only x and y, so the depths have to be carried through.
+- `framebuffer_window` in `modelviewperspectiveprojection.py` has the pixel selection
+  and a row for each triangle, which is where the depths go.
+- `tasks/adhoc/fragment-depth-test-visualization/run_probe.sh` drives the phase
+  headlessly, clicks included, and saves screenshots. Extend it for this task and
+  `git rm` it when this task is archived.
 
 ## Design notes (the agent's proposals)
 
