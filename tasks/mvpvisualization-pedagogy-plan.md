@@ -234,6 +234,10 @@ ______________________________________________________________________
 
 ## Related decisions
 
+- **Discrete steps exist** (2026-12-24): the six demos with a timeline can show each
+  step fully applied and name it, with each corner's coordinates beside it
+  (`tasks/reference/architecture-overview.md`, "Discrete steps and vertex values"). The
+  in-scene step labels proposed above should build on that.
 - **The inside-triangle test is its own task** (William Emerison Six
   <billsix@gmail.com>, 2026-12-24): a new last phase of the perspective demo,
   `tasks/archive/2026/12/24/framebuffer-software-rasterizer-clockwise.md`, followed by

@@ -32,15 +32,16 @@ also the CI gates. The gates, in the order they bite:
    annotation checker (`tools/check_local_annotations.py --include-module`) over
    src/tests/ports.
 1. **`make format`** — the standing code gate. Runs in-container: `loadpackages.sh`
-   (activate `/venv`, `cd /mvp`, editable install) then `entrypoint/format.sh` (ruff
-   check `--fix`, ruff format, `ty check` over `src` and `tests`, the ePiX keyword check
-   `tools/check_epix_keywords.py`, and mdformat). Every step always runs; the script
-   exits nonzero if *any* step failed (see `design-decisions.md` › "format.sh fails on
-   ANY step"). Since 2026-08-04 there is also a **`make test`** target — in-container
-   pytest (glfw present, so the windowing modules and their doctests actually run), venv
-   activated, `pythonpath = src` from `pytest.ini` (no editable install), and WITHOUT
-   `--exitfirst` so it reports every failure. It does **not** replace the book build's
-   own inline pytest gate (gate 2 below); both exist.
+   (activate `/venv`, `cd` to the mounted repo, editable install) then
+   `entrypoint/format.sh` (ruff check `--fix`, ruff format, `ty check` over `src` and
+   `tests`, the ePiX keyword check `tools/check_epix_keywords.py`, and mdformat). Every
+   step always runs; the script exits nonzero if *any* step failed (see
+   `design-decisions.md` › "format.sh fails on ANY step"). Since 2026-08-04 there is
+   also a **`make test`** target — in-container pytest (glfw present, so the windowing
+   modules and their doctests actually run), venv activated, `pythonpath = src` from
+   `pytest.ini` (no editable install), and WITHOUT `--exitfirst` so it reports every
+   failure. It does **not** replace the book build's own inline pytest gate (gate 2
+   below); both exist.
 2. **`entrypoint.sh`'s pytest gate** — `pytest --exitfirst` runs before the book builds;
    a failing test (doctests included) aborts the whole build.
 3. **`tools/check_doc_regions.py`** — the anchor checker, run in-container after
@@ -57,17 +58,17 @@ Dockerfile installs it explicitly; mvp's didn't). 71 `ty` diagnostics had accumu
 behind the dead gate. When the gate looks quiet, first confirm it actually *ran*.
 (`tasks/archive/2026/07/24/make-format-gate-is-red.md`)
 
-**Makefile gotcha:** the `format` recipe must `cd /mvp` in the `bash -c` itself —
-`loadpackages.sh`'s own `cd` is subprocess-local and does not carry to `format.sh`. As
-of 2026-08-14 `format.sh` uses **relative paths for every step** (ruff *and* ty — ty's
-paths were absolute `/mvp/...` before) and guards its venv activation, so it runs from
-the repo root **in the container and on the host**; the exit hook is now a single
-`cd /mvp && format.sh`. The outer `cd` to the root is therefore required for the ty
-steps too now, not just ruff.
+**Makefile gotcha:** the `format` recipe must `cd` to the repo root in the `bash -c`
+itself — `loadpackages.sh`'s own `cd` is subprocess-local and does not carry to
+`format.sh`. As of 2026-08-14 `format.sh` uses **relative paths for every step** (ruff
+*and* ty — ty's paths were absolute before) and guards its venv activation, so it runs
+from the repo root **in the container and on the host**; the exit hook is
+`cd /programming3dcomputergraphics && format.sh`. The outer `cd` to the root is
+therefore required for the ty steps too now, not just ruff.
 
 ## 2. Shape of the test suite
 
-Six files under `tests/`, 25 test functions, **no `conftest.py` anywhere** — imports
+Five files under `tests/`, 23 test functions, **no `conftest.py` anywhere** — imports
 work solely via `pythonpath = src` in `pytest.ini`.
 
 - **`pytest.ini` collects `tests` and all of `src` minus the programs** (William
