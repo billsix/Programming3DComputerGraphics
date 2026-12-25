@@ -284,15 +284,6 @@ standard_objects: cayley_gl.StandardObjects = cayley_gl.build_standard(
     project="project_perspective.glsl",
     frustum=cayley_gl.Frustum(aspect_ratio=FB_W_DEFAULT / FB_H_DEFAULT),
 )
-# gacalc's draw_mesh uploads a fixed field of view and aspect ratio (45 degrees
-# and 1) whenever the pipeline has a field-of-view uniform, so the placed meshes
-# would not be squashed by this demo's frustum.  Keep the uniform's location and
-# hide it from draw_mesh; frame() uploads the frustum's own values.
-MESH_FOV_LOCATION: int = standard_objects.triangle_pipeline.u_fov
-standard_objects.triangle_pipeline = dataclasses.replace(
-    standard_objects.triangle_pipeline,
-    u_fov=-1,
-)
 
 state: dict[str, typing.Any] = {
     "time": 0.0,
@@ -1642,15 +1633,6 @@ def frame(w: int, h: int) -> None:
         if p is not None and p.u_squash != -1:
             GL.glUseProgram(p.program)
             GL.glUniform4f(p.u_squash, sx, sy, tz, sc)
-    # the frustum that squashes the placed meshes (see MESH_FOV_LOCATION)
-    fr: cayley_gl.Frustum | None = standard_objects.frustum
-    assert fr is not None  # this scene always has a perspective frustum
-    p = standard_objects.triangle_pipeline
-    GL.glUseProgram(p.program)
-    GL.glUniform1f(MESH_FOV_LOCATION, fr.field_of_view)
-    GL.glUniform1f(p.u_aspect, fr.aspect_ratio)
-    GL.glUniform1f(p.u_near, fr.near_z)
-    GL.glUniform1f(p.u_far, fr.far_z)
 
     state["mouse"] = cayley_gl.orbit_input(
         window,

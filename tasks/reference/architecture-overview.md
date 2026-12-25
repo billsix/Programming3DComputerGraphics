@@ -219,7 +219,7 @@ is a graphics-math layer around them, not a re-export façade.
 Two artifacts of the **same released version** are consumed, both from PyPI:
 
 - **The wheel** is the runtime dependency — pinned in `requirements.txt`
-  (`gacalc[gl]==0.2.0` as of 2026-12-23; the number moves with each bump, the lockstep
+  (`gacalc[gl]==0.3.0` as of 2026-12-25; the number moves with each bump, the lockstep
   rule below does not) — and is what the code imports.
 - **The sdist** is pulled in **docs-only** so the book can `literalinclude` gacalc's own
   `doc-region` markers (the `Vector`/`translate`/`InvertibleFunction` listings the
