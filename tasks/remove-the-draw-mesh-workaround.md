@@ -1,11 +1,7 @@
 # Move to gacalc 0.3.0, and remove the perspective demo's `draw_mesh` workaround
 
-**Status:** blocked
-
-**Blocked on:** gacalc 0.3.0 being published on PyPI
-
-**Recheck:** `curl -s https://pypi.org/pypi/gacalc/json | jq -r .info.version` prints
-0.3.0 or later
+**Status:** in progress (2026-12-25): gacalc 0.3.0 is on PyPI; approved by William
+Emerison Six <billsix@gmail.com>
 
 **Priority:** 8
 
