@@ -1,6 +1,6 @@
 # Put the perspective demo's camera back at ground level, with the square partly behind paddle1
 
-**Status:** approved, not started; question 1 below blocks step 3 only
+**Status:** approved, not started
 
 **Priority:** 3
 
@@ -62,6 +62,11 @@ choice.
 3. **paddle2 may be skipped.** Part of it is behind this camera, so its two triangles
    are not tested: 800 tests in place of 1200, and the framebuffer window says why.
 
+4. **Where things outside the frustum end up does not matter**, so paddle2 needs no code
+   of its own. The shader divides by a z that is behind the camera for some of its
+   corners, so from "Squash X" on the demo draws it flipped, floating outside the NDC
+   cube. Leave that as it is; its corner labels are already left out.
+
 ## Tried and not chosen
 
 - **The old position itself, (-1.5, 0, 8.5):** the square is about one pixel there at
@@ -72,15 +77,6 @@ choice.
 - **Camera (-7, 0, 7.5), turned 30 and 5, no object turned:** one hidden and one
   visible.
 
-## Open questions
-
-1. **What should happen to paddle2 from the squash steps on?** The shader divides by a z
-   that is behind the camera for some of its corners, so from "Squash X" the demo draws
-   it flipped, floating outside the NDC cube. (Its corner labels are already left out.)
-   Found after the maintainer accepted decision 3, so they have not ruled on it. (a)
-   Stop drawing it from the squash steps on, as its triangles are skipped; the agent
-   recommends this. (b) Leave it as it is.
-
 ## Steps
 
 Work on a branch, unsigned commits.
@@ -90,8 +86,7 @@ Work on a branch, unsigned commits.
 2. **The book:** `book/docs/ch10.rst`, "For the attentive reader", says that the camera
    and its inverse "rotate down", twice. The camera tilts up again, so both become
    "rotate up", as before `afb9fddb`.
-3. **paddle2**, by the answer to question 1.
-4. **The probe**, `tools/probe_fragment_tests.py`. With the new values it stops at its
+3. **The probe**, `tools/probe_fragment_tests.py`. With the new values it stops at its
    first comparison with `ValueError: z = 4.236... is not in front of the camera`,
    because it projects paddle2 too.
    - `silhouettes` and the comparison with OpenGL have to leave out the objects whose
@@ -102,9 +97,10 @@ Work on a branch, unsigned commits.
      are 2 hidden pixels now.
    - The later setups set only `px` and the angles, so they inherit the new y and z.
      Check that each still sees paddle1 and the square.
-5. **The reference docs:** `tasks/reference/tests-and-gates.md` says that
+4. **The reference docs:** `tasks/reference/tests-and-gates.md` says that
    `tests/test_cayley_scene.py` copies this demo's numbers and must change with them.
-   That file is no longer in this repository, so correct the item.
+   That file is no longer in this repository (it moved to
+   github.com/billsix/geometricalgebra in `ffcd79e4`), so correct the item.
 
 ## Checks
 
