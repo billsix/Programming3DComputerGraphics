@@ -269,8 +269,8 @@ but then the :term:`inverse <Inverse>` was applied, moving the :term:`modelspace
 The attentive reader may notice: "Bill, you said the :term:`inverse <Inverse>` causes the operations
 to be run in opposite order, yet I saw them run in the same order.  For camera
 placement, I saw translate,
-then rotate sideways, then rotate down.  For the inverse, I saw inverse translate, then
-inverse rotate sideways, then inverse rotate down.  What gives?"
+then rotate sideways, then rotate up.  For the inverse, I saw inverse translate, then
+inverse rotate sideways, then inverse rotate up.  What gives?"
 
 Well, the answer, which we talk about later in more detail, is that we change the
 order in which we read the sequence of transformations.

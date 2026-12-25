@@ -111,10 +111,10 @@ work solely via `pythonpath = src` in `pytest.ini`.
   coercion: gacalc `magnitude()` routes through `sympy.sqrt`, and without the cast
   `np.linalg.inv` fails on `dtype=object`
   (`tasks/archive/2026/06/13/mvpviz-focus-failure.md`).
-- **`tests/test_cayley_scene.py` is a parity harness, not a unit test.** Its constants
-  are copied *verbatim* from `modelviewperspectiveprojection.py` (the header says so),
-  and it re-implements that demo's hand-coded interp. **Changing that viz demo's numbers
-  requires changing this test in lockstep** — nothing else declares the coupling.
+- **`test_cayley_scene.py` is a parity harness, not a unit test**, and moved to gacalc
+  with the module it tests. It holds its own copy of the scene that
+  `modelviewperspectiveprojection.py` had then, so this demo's numbers can change
+  without it.
 
 ## 4. Proof harnesses worth reusing
 

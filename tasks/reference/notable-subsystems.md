@@ -229,10 +229,11 @@ hand-kept parallel structures**. Three things come out of a `Scene`:
   animation.
 - **Scale interpolation is linear, `1+(m-1)·t` — on purpose.** It matches the GLSL
   squash exactly, which is what makes the CPU/GPU rewrite pixel-identical and
-  parity-testable (`tests/test_cayley_scene.py`). "Fixing" it to a geometric/exponential
-  ramp breaks that property. Related decision: **pauses are dwell annotations on
-  nodes**, realized as `identity()` for D seconds — deliberately *not* self-loop edges
-  in the graph. (`tasks/archive/2026/06/03/cayley-graph-visualizations.md`)
+  parity-testable (gacalc's `tests/test_cayley_scene.py`). "Fixing" it to a
+  geometric/exponential ramp breaks that property. Related decision: **pauses are dwell
+  annotations on nodes**, realized as `identity()` for D seconds — deliberately *not*
+  self-loop edges in the graph.
+  (`tasks/archive/2026/06/03/cayley-graph-visualizations.md`)
 - **`Scene` models exactly two shapes: a placement tree + the toward-NDC tail.** An
   operation-sequence-with-reveals demo does not fit, and the decision (Bill, 2026-07)
   was a demo-local timeline rather than force-fitting `Scene` — that's the answer to

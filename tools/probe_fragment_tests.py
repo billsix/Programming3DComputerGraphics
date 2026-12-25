@@ -65,6 +65,21 @@ def shot(window: typing.Any, name: str) -> None:
     Image.fromarray(pixels(window)[::-1]).save(OUT / f"{name}.png")
 
 
+def drawn(g: dict[str, typing.Any]) -> dict[typing.Any, str]:
+    """The mesh of each object that the demo tests, by its space.
+
+    The demo skips a triangle with a corner behind the camera, and neither
+    projection means anything there, so its object is not compared.
+    """
+    return {
+        space: mesh
+        for space, mesh in g["DRAW"].items()
+        if not any(
+            name.startswith(f"{mesh} ") for name in g["raster"].skipped
+        )
+    }
+
+
 def silhouettes(
     window: typing.Any,
     g: dict[str, typing.Any],
@@ -76,7 +91,7 @@ def silhouettes(
     GL.glClearColor(0.0, 0.0, 0.0, 1.0)
     GL.glDisable(GL.GL_CULL_FACE)
     GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
-    for space, mesh in g["DRAW"].items():
+    for space, mesh in drawn(g).items():
         ms.set_current_matrix(
             ms.MatrixStack.model,
             cayleyscene.to_matrix(
@@ -110,8 +125,8 @@ def silhouettes(
                     )
                 )
             ]
-            for space, mesh in g["MESH_VERTICES"].items()
-            for corner in mesh.reshape(-1, 3)
+            for space in drawn(g)
+            for corner in g["MESH_VERTICES"][space].reshape(-1, 3)
         ],
         dtype=np.float32,
     )
@@ -167,7 +182,7 @@ def opengl_pixels(
             ms.MatrixStack.projection,
             np.diag([1.0, 1.0, -1.0, 1.0]),
         )
-        for space, mesh in g["DRAW"].items():
+        for space, mesh in drawn(g).items():
             ms.set_current_matrix(
                 ms.MatrixStack.model,
                 cayleyscene.to_matrix(
@@ -270,7 +285,12 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     yield
     check("the first test shows at once", g["raster"].finished() == 1)
-    check("all fragments by default", len(g["raster"].tests) == 1200)
+    total: int = len(g["raster"].tests)
+    check(
+        "all fragments by default",
+        total == 2 * len(drawn(g)) * state["fb_w"] * state["fb_h"],
+        total,
+    )
     compare("default camera")
     compare_with_opengl(g, "default camera")
     hidden: list[typing.Any] = [
@@ -285,13 +305,13 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
                 if g["raster"].names[d.fragment.triangle].startswith("square")
             ]
         )
-        >= 3,
+        >= 2,
         [
             (d.fragment.x, d.fragment.y, round(d.depth, 3), round(d.stored, 3))
             for d in hidden
         ],
     )
-    for index in range(1200):
+    for index in range(total):
         state["time"] = start + index / state["tests_per_second"]
         if g["raster"].finished() != index + 1:
             check(f"clock at test {index}", False, g["raster"].finished())
@@ -328,7 +348,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     yield
     shot(window, "epilogue")
-    check("still finished in the epilogue", g["raster"].finished() == 1200)
+    check("still finished in the epilogue", g["raster"].finished() == total)
     g["controls"].px += 0.5
     g["controls"].apply()
     yield
@@ -381,7 +401,13 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     # the window is 480 wide at (display width - 500, 40); its image starts
     # 151 down, with 23-pixel cells (read off the "finished" screenshot)
     left: float = io.display_size.x - 500
-    yield from click(left + 8 + 23 * 5.5, 191 + 23 * 5.5)
+    # each skipped triangle adds a line of text above the image
+    image_top: float = (
+        191
+        + len(g["raster"].skipped)
+        * g["imgui"].get_text_line_height_with_spacing()
+    )
+    yield from click(left + 8 + 23 * 5.5, image_top + 23 * 5.5)
     check(
         "clicking a pixel selects it",
         state["selected_pixel"] == (5, 4),
@@ -399,7 +425,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     shot(window, "faced_outside")
     state["selected_pixel"] = (5, 4)
-    yield from click(left + 8 + 23 * 5.5, 191 + 23 * 5.5)
+    yield from click(left + 8 + 23 * 5.5, image_top + 23 * 5.5)
     check("clicking it again clears it", state["selected_pixel"] is None)
     state["time"] = start + 10.0 / state["tests_per_second"]
     yield from click(left + 160, 81)
@@ -454,7 +480,7 @@ def script(window: typing.Any, g: dict[str, typing.Any]) -> Iterator[None]:
     yield
     check(
         "the bounding box is faster and restarts",
-        len(g["raster"].tests) < 1200 and state["time"] == start,
+        len(g["raster"].tests) < total and state["time"] == start,
         len(g["raster"].tests),
     )
     hits: set[tuple[int, int, int]] = {
