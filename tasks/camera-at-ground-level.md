@@ -1,6 +1,7 @@
 # Put the perspective demo's camera back at ground level, with the square partly behind paddle1
 
-**Status:** approved, not started
+**Status:** built 2026-12-25 and every step done; waits for the maintainer to look at it
+on a real display
 
 **Priority:** 3
 
@@ -95,8 +96,8 @@ Work on a branch, unsigned commits.
      Use the number of tests that the demo made.
    - "the square is hidden behind the paddle" wants at least 3 hidden depth tests; there
      are 2 hidden pixels now.
-   - The later setups set only `px` and the angles, so they inherit the new y and z.
-     Check that each still sees paddle1 and the square.
+   - The probe clicks a pixel at a fixed height in the window. Each skipped triangle
+     adds a line of text above the image, so the click has to move down with them.
 4. **The reference docs:** `tasks/reference/tests-and-gates.md` says that
    `tests/test_cayley_scene.py` copies this demo's numbers and must change with them.
    That file is no longer in this repository (it moved to
