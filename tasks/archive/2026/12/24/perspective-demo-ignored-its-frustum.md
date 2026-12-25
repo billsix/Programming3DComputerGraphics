@@ -27,8 +27,9 @@ frustum.
 Commit `03397407`. The demo hid the field-of-view uniform from gacalc (`u_fov=-1`, the
 location kept in `MESH_FOV_LOCATION`), which made `draw_mesh` skip its upload, and
 uploaded the frustum's four values itself each frame. gacalc was not changed;
-`tasks/draw-mesh-uses-the-frustum.md` in github.com/billsix/geometricalgebra proposes
-the fix there, after which this workaround can go.
+`tasks/archive/2026/12/24/draw-mesh-uses-the-frustum.md` in
+github.com/billsix/geometricalgebra records the fix there, after which this workaround
+can go.
 
 ## Verification
 
