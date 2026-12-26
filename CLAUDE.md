@@ -102,9 +102,9 @@ ______________________________________________________________________
   — use *Cayley graph*, *space*, *modelspace→NDC*, *invertible function*, not
   linear-algebra vocabulary.
 - Reference the visualizations in `src/programming3dcomputergraphics/mvpvisualization/`
-  (`coordinatesystems.py`, `pushmatrix.py`, `modelviewperspectiveprojection.py`) when
-  the user wants to *show* the graph traversal interactively — pedagogical aids, not
-  demos; part of the installed package, run by path.
+  (`coordinatesystems.py`, `pushmatrix.py`, `modelviewperspectiveprojection.py`,
+  `rasterize.py`) when the user wants to *show* the graph traversal interactively —
+  pedagogical aids, not demos; part of the installed package, run by path.
 - Match the demo-era style (procedural, globals, inline comments explaining the *why*),
   not idiomatic modern Python. When porting from external sources, port *into* his style
   rather than preserving the source's structure.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # Copyright (c) 2026 William Emerison Six
 # ruff: noqa: T201 -- a command-line report: printing is its output
-"""Drive the perspective demo's fragment-test phase and check it, headlessly.
+"""Drive rasterize.py's fragment-test phase and check it, headlessly.
 
 Runs the demo in this process with ``glfw.swap_buffers`` wrapped, so each step
 below sees a drawn frame.  It checks:
@@ -40,7 +40,7 @@ OUT: pathlib.Path = pathlib.Path(sys.argv[1])
 DEMO: pathlib.Path = (
     pathlib.Path(__file__).resolve().parents[1]
     / "src/programming3dcomputergraphics/mvpvisualization"
-    / "modelviewperspectiveprojection.py"
+    / "rasterize.py"
 )
 failures: list[str] = []
 done: list[bool] = [False]
