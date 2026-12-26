@@ -95,11 +95,11 @@ ______________________________________________________________________
 
 ### The same test, shown one fragment at a time — `framebuffer/fragmenttests.py`
 
-`mvpvisualization/modelviewperspectiveprojection.py` rasterizes its own scene once it is
-in NDC, before the epilogue warps it to the framebuffer: each fragment is tested against
-each triangle, an imgui "Framebuffer" window lights up the ones inside, and the three
-wedge products are drawn on the front of the NDC cube and printed. `fragmenttests.py`
-holds the calculation, without OpenGL, and reuses the predicates above.
+`mvpvisualization/rasterize.py` rasterizes its own scene once it is in NDC, before the
+epilogue warps it to the framebuffer: each fragment is tested against each triangle, an
+imgui "Framebuffer" window lights up the ones inside, and the three wedge products are
+drawn on the front of the NDC cube and printed. `fragmenttests.py` holds the
+calculation, without OpenGL, and reuses the predicates above.
 
 - **It records, it does not draw.** `wedge_tests` returns a `FragmentTest` per test, in
   drawing order, with the edge and the vector to the fragment for each edge.
@@ -120,8 +120,8 @@ the edge opposite it. `depth_tests` then runs the depth test in drawing order. T
 plane is z = 1 here, so a fragment passes when its depth is **greater** than the stored
 one, and the buffer is cleared to -1; OpenGL's defaults are the other way round. Turning
 the test off passes every fragment and stores nothing, as OpenGL does. The demo keeps
-both results, so its switch does not restart the tests. The demo starts with a camera
-from which paddle1 hides part of the square, which is drawn after it.
+both results, so its switch does not restart the tests. `rasterize.py` starts with a
+camera from which paddle1 hides part of the square, which is drawn after it.
 
 ______________________________________________________________________
 
@@ -310,6 +310,7 @@ harvested from `tasks/mvpvisualization-pedagogy-plan.md` (which also holds the
 | `modelview` | same in full 3D, no squash | camera placed as an object (axis + NDC cube, no frustum); animated 3-step `T · R_y · R_x` camera inverse; static perspective |
 | `modelvieworthoprojection` | the projection tail, easy volume | hard-coded ortho box (half-size 5, near −0.5, far −15.5); 2-step GPU squash (`T-Center`, `Scale`) with a 10 s dwell; editable virtual camera |
 | `modelviewperspectiveprojection` | the full stack | camera drawn with its frustum; GPU perspective squash (`Squash X/Y`) → ortho (`T-Center`, `Scale`) → NDC; editable camera + frustum (FOV/aspect/near/far); the parity test copies THIS demo's constants verbatim |
+| `rasterize` | the pipeline, then fragments | the perspective demo's pipeline; in NDC each fragment is tested against each triangle (three wedge products) and depth tested; section 1 |
 
 **Why the engine is its own package, GL-free:** so more than one consumer can import it.
 It now lives in gacalc as `gacalc.cayley`, with the GL half in `gacalc.gl`, so

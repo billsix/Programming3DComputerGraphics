@@ -1,6 +1,6 @@
 # Move the rasterizing into its own demo, `rasterize.py`
 
-**Status:** in progress
+**Status:** built 2026-12-26
 
 **Priority:** 2
 
@@ -34,7 +34,7 @@ The history is in `tasks/archive/2026/12/24/` and `25/`. The rasterizing came in
 2. The original loses only the fragment tests, the depth test and what they alone
    needed. Discrete steps, the vertex labels, the frustum fix and gacalc 0.3.0 stay.
 3. The original also gets back the camera and the object angles it had before the
-   rasterizing, (-1.5, 0, 8.5) turned 25 and 15, paddle1 at 45 and the square at 30:
-   the later values were chosen to make a depth overlap, and the other demos still use
-   the old ones.
+   rasterizing, (-1.5, 0, 8.5) turned 25 and 15, paddle1 at 45 and the square at 30: the
+   later values were chosen to make a depth overlap, and the other demos still use the
+   old ones.
 4. `framebuffer/fragmenttests.py` stays where it is; `rasterize.py` imports it.
